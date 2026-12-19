@@ -14,6 +14,8 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 - `docs/LAB-COMPETITOR-LANDSCAPE-20261219.md` — what we took from AI Verify / Inspect / AILuminate etc.
 - `docs/LAB-NINE-VOICE-AUTONOMY-20261219.md` — seat duties and autonomy limits.
 - `docs/ORB-ACCEPTANCE-WINDOWS-20261219.md` — our own ORB acceptance runs and upstream issue #108.
+- `llms.txt` — an agent-readable map of the same entry points and limits.
+- GitHub Issues → "Lab test request" — the alpha outside-request form (not auto-executed).
 
 ## What is actually here
 

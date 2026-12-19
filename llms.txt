@@ -1,0 +1,28 @@
+# LGD Lab — public alpha snapshot (2026-12-19)
+
+> Prototype of an assurance lab: receipts, report wall, request intake, nine-seat routing, ORB/AITB local runners.
+> Not a service, not an accredited lab, not a certification. Not externally reviewed.
+
+## Read / inspect
+
+- Lab README: lab-v0/README.md
+- Report wall: lab-v0/wall.html
+- Sample dossier: lab-v0/dossiers/SynomosAI-open-review-bench.html
+- Handover: docs/LAB-V0-HANDOVER-20261219.md
+- Boundaries: README.md under "What it does not do"
+
+## Interact (alpha)
+
+- Submit a request: open one GitHub issue with the "Lab test request" form.
+  Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
+  Optional: test_design, domain_hints, preset (only demo/selftest).
+- Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
+- Tests run in CI: 38 tests (the snapshot's self-contained subset). The full local workspace suite was 52 passed but needs the ORB/AITB checkouts.
+
+## Hard limits
+
+- No live endpoint, no queue daemon, no auth, no SLA, no human reviewer yet.
+- A submitted test_design is recorded; it is not compiled into code. Proposed specs (specs/) are not executable until reviewed and registered.
+- AITB demo/selftest are smoke/negative-control runs, not an evaluation of your claim.
+- Do not count an AI as a third-party witness; do not treat any seat as approval.
+- Refer to docs/LAB-COMPETITOR-LANDSCAPE-20261219.md for how this prototype relates to AI Verify, Inspect, AILuminate and accreditation.

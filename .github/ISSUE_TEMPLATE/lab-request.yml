@@ -1,0 +1,47 @@
+name: Lab test request
+description: Tell the alpha lab what you want checked and (optionally) how. This is a prototype; no SLA, no certification.
+title: "[lab-request] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is an alpha request form. Nothing here is automatically executed or approved.
+        Do not paste secrets, private data, or material you cannot publish.
+  - type: textarea
+    id: claim
+    attributes:
+      label: claim
+      description: One sentence about an assurance case (at least 20 characters)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: evidence
+      description: One public URL or repo path per line
+    validations:
+      required: true
+  - type: dropdown
+    id: requested_instrument
+    attributes:
+      label: requested_instrument
+      options:
+        - ORB
+        - AITB
+    validations:
+      required: true
+  - type: input
+    id: preset
+    attributes:
+      label: AITB preset (optional)
+      description: Only demo or selftest are allowed in the alpha; anything else is not executable yet.
+  - type: textarea
+    id: test_design
+    attributes:
+      label: test_design (optional)
+      description: How would you test it? Positive case, negative control, oracle, stop condition. This is recorded as a draft, not executed as code.
+  - type: input
+    id: domain_hints
+    attributes:
+      label: domain_hints (optional)
+      description: e.g. medical, itu, w3c, witness, vote, core-lock
