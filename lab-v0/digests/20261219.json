@@ -1,0 +1,36 @@
+{
+  "schema": "lgd-lab-digest/0.1",
+  "generated_at": "2026-12-19T08:10:05+08:00",
+  "sample_receipts": {
+    "total": 3,
+    "by_verdict": {
+      "PASS": 2,
+      "EXPECTED_RED": 1
+    },
+    "independent": 0
+  },
+  "external_ledger": {
+    "bench_outside_run": 6,
+    "sister_repo_outside_run": 16,
+    "pending_classification": 1
+  },
+  "requests": {
+    "total": 2,
+    "answered": 1,
+    "pending": [
+      "REQ-20261219-0001"
+    ]
+  },
+  "latest_orb_health": {
+    "at": "2026-12-19",
+    "tested_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
+    "result": "70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names",
+    "source": "our Windows rerun after main moved to a64b1f4 (record: issue #108; only REPORTS.md +1 line)"
+  },
+  "human_gates": [
+    "new test scope or permission",
+    "outward post / certification language",
+    "human counter-sign / owner approval"
+  ],
+  "note": "Manual digest; no daemon or scheduled run is implied. Pending = queued requests without a response file."
+}

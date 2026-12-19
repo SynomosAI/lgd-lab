@@ -25,7 +25,7 @@
 
 ## 测试状态
 
-11 个测试文件，最近一次完整跑：**50 passed，12.09 秒**（Docker 那几条是慢项）。测试文件：`test_lab_v0 / submit / runner / dossier / security / ninevoice / seat_protocols / plan / author_ticket / spec_check / docker`。
+12 个测试文件，最近一次完整跑：**52 passed，12.77 秒**（Docker 那几条是慢项）。`lab_digest.py` 额外产出每日手工摘要 `digests/20261219.md`（请求 2、已答 1、待阅 REQ-20261219-0001；最近 ORB health a64b1f4 70/74）。`
 
 ## 不能说的
 
@@ -52,3 +52,6 @@
 ## 边界一句话
 
 **能演示的已做；真正的外部使用与独立复评还没有。** 下一分不是再加一个功能，而是拿到 #108 的回复或第一份真实外部 case。
+
+
+**Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.

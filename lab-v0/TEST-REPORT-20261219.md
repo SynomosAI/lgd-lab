@@ -53,3 +53,5 @@ Lab Plan v0: lab-catalog.json closed executions (orb.probe / aitb.demo / aitb.se
 Author Ticket v0: draft_needs_author ticket from test_design; 6 author questions; does not change lab-catalog. test_lab_author_ticket.py 2 tests → full 10-file suite 46 passed in 12.51s.
 
 Lab Test Spec v0: lab-spec.schema.json + lab_spec_check.py; example SPEC-20261219-0001 is registered as proposed; does not touch lab-catalog; missing oracle and cmd rejected. 4 tests → full 11-file suite 50 passed in 12.09s.
+
+Lab Digest v0: manual one-page digest from local ledgers; pending requests, latest ORB health, human gates; explicitly no scheduler. 2 tests → 12-file suite 52 passed in 12.77s.

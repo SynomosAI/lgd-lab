@@ -141,3 +141,11 @@ This is still an allowlist/light guard, not a security sandbox.
 - `lab_spec_check.py --register lab-spec-example.json` writes `specs/SPEC-20261219-0001.json` (status proposed, example_only true). It does NOT edit `lab-catalog.json`, so it does NOT become executable.
 - Validation rejects missing oracle and command-like fields such as `cmd` — a spec is prose facts, not a shell recipe.
 - Tests: `test_lab_spec_check.py` 4 new; current full suite (11 test files): **50 passed in 12.09s**.
+
+
+**Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
+
+
+## Manual Lab Digest v0 (2026-12-19)
+
+`lab_digest.py --write` writes `digests/20261219.md/.json` from the local ledgers: sample receipt counts, external ledger counts, requests total/answered/pending, latest ORB health, and the three human gates (new scope/permission, outward post/certification language, human counter-sign/owner approval). Current digest: 2 requests total, 1 answered, 1 pending (`REQ-20261219-0001`); latest ORB health `a64b1f4` 70/74, 4 FAIL. It explicitly says no scheduler/daemon implied. 2 tests; current suite (12 files): **52 passed in 12.77s**.
