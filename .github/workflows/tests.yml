@@ -1,0 +1,29 @@
+name: snapshot-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  snapshot-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip pytest jsonschema
+      - name: Run self-contained lab-v0 tests
+        run: |
+          python -m pytest \
+            lab-v0/test_lab_v0.py \
+            lab-v0/test_lab_submit.py \
+            lab-v0/test_lab_dossier.py \
+            lab-v0/test_lab_ninevoice.py \
+            lab-v0/test_lab_seat_protocols.py \
+            lab-v0/test_lab_plan.py \
+            lab-v0/test_lab_author_ticket.py \
+            lab-v0/test_lab_spec_check.py \
+            lab-v0/test_lab_digest.py -q
