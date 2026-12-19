@@ -20,7 +20,7 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 ## What is actually here
 
 - Lab Receipt v0 schema + three sample receipts (ORB 1, AITB 2; same-operator, not independent).
-- Report wall, dossier builder, remedies from ORB uc30 (37 codes, text-only), bench health snapshot.
+- Report wall, dossier builder, remedies from ORB uc30 (37 codes; 5 `actionable_v1` with a real checker command and field path, 32 `text_only_v0`), bench health snapshot.
 - Lab Request v0 (`claim`, `evidence`, optional `test_design` / `domain_hints`), with auto nine-seat routing.
 - Closed execution catalogue (`orb.probe`, `aitb.demo`, `aitb.selftest`), plan builder, author ticket, proposed test spec schema/validator.
 - Local runner + Docker (`--sandbox`) path for AITB demo/selftest; light guard and allowlist.

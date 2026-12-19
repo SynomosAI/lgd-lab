@@ -53,9 +53,22 @@ def test_remedies_exist_for_the_two_observed_uc30_reason_codes():
     for code in ("STAGE_EVIDENCE_MISSING", "INCLUSION_MISMATCH"):
         assert r["codes"][code]["what_to_change"]["en"]
         assert r["codes"][code]["what_to_change"]["zh"]
-    # These are text-only v0: do not pretend a command was derived.
-    assert r["codes"]["STAGE_EVIDENCE_MISSING"]["next_command"] is None
-    assert r["codes"]["STAGE_EVIDENCE_MISSING"]["kind"] == "text_only_v0"
+    # Five high-value codes are actionable_v1 with a verified ORB command,
+    # a JSON field path, and a bounded expected result; the rest stay text-only.
+    actionable = sorted(k for k, v in r["codes"].items() if v["kind"] == "actionable_v1")
+    assert actionable == sorted([
+        "BATCH_ROOT_ABSENT", "BATCH_ROOT_MISMATCH", "CLAIM_TOO_THIN",
+        "INCLUSION_PROOF_INVALID", "STAGE_EVIDENCE_MISSING",
+    ])
+    for code in actionable:
+        v = r["codes"][code]
+        assert v["next_command"] == "cd <orb-checkout> && python uc30/check_uc30.py <record.json>"
+        assert v["where_to_fix"] and v["expected_when_fixed"]
+        assert "this only clears this reason" in v["expected_when_fixed"]
+    for code, v in r["codes"].items():
+        if v["kind"] != "actionable_v1":
+            assert v["kind"] == "text_only_v0"
+            assert v["next_command"] is None
 
 
 def test_every_remedy_has_a_fixture_reach_flag():
