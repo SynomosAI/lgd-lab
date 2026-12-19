@@ -36,14 +36,16 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 
 ## Running the snapshot
 
-Python 3.10+; install only what the selected tests need:
+Python 3.10+; test dependencies are pinned in `requirements-test.txt` (runtime modules are stdlib-only):
 
 ```
-python -m pip install pytest jsonschema
-python -m pytest lab-v0/test_lab_v0.py lab-v0/test_lab_submit.py lab-v0/test_lab_dossier.py lab-v0/test_lab_ninevoice.py lab-v0/test_lab_seat_protocols.py lab-v0/test_lab_plan.py lab-v0/test_lab_author_ticket.py lab-v0/test_lab_spec_check.py lab-v0/test_lab_digest.py -q
+python -m pip install -r requirements-test.txt
+python lab-v0/record_test_run.py --out test-run-manifest.json
 ```
 
-In this public snapshot that exact subset is **38 passed** after adding the digest test (36 passed before it). This snapshot excludes the ORB checkout and the local AITB bridge (`plugins/dsh-plugin-aitb/server.py`) plus Docker run artifacts; the runner/Docker tests need those. In the original workspace the full 11-file suite was **50 passed in 12.09s**. Do not read that as a property of this public snapshot alone.
+That one entry point runs the documented self-contained 9-file subset and writes one manifest: commit/tree, clean-tree state, start/finish UTC, duration, Python/platform, dependency-lock hash and installed versions, per-file hashes, command, exit code and result summary. It is uploaded as a CI artifact; a local author run is not independent validation.
+
+**Current public baseline (commit `2b1edaf`):** the 9-file subset is **38 passed** (verified twice on 2026-12-19: Windows, Python 3.13.15, pytest 9.2.0, jsonschema 4.26.0). **36 passed** is the earlier snapshot before the digest test was added. **50** (original local workspace 11-file suite) and **52** (later original workspace 12-file suite) are historical local-workspace observations, not results of this public snapshot: they need the ORB/AITB checkouts and Docker artifacts that are excluded here. The runner/Docker/security test files remain in the snapshot but are not part of this self-contained subset. Do not quote 50 or 52 as a property of public HEAD.
 
 The bench-health snapshot records several states of ORB, including our own observations: on `d6a2e9a` after preflight 69/74 (69 PASS, 4 FAIL, 1 NOT_APPLICABLE), after `pins_fetch --fetch` 70/74, and after the record-only main commit `a64b1f4` still 70/74. The old in-tree 73/73 is from a different commit. See `docs/ORB-ACCEPTANCE-WINDOWS-20261219.md` and ORB issue #108.
 

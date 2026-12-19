@@ -3,6 +3,8 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
+> **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
+
 What it does:
 
 - Normalises two real local run artefacts into `lgd-lab-receipt/0.1`:

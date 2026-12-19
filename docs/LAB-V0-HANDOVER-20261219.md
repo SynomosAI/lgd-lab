@@ -1,6 +1,8 @@
 # Lab v0 交接页（2026-12-19）
 
 > 一页把 `work/lab-v0-20261219/` 的东西串起来。长详情看链接；这里只给状态、边界和下一步。整件事仍是本地原型，不是上线服务，也不是认证。
+>
+> **Historical scope note (2026-12-19 Gate 0):** 文中的 50/52 passed 是原始本地工作区（11/12 文件，含 ORB/AITB checkout 与 Docker 工件）的历史观察，不是公共快照 `2b1edaf` 的成绩。当前公共快照 9 文件自包含子集为 38 passed，统一口径见根目录 README 与 CI test-run manifest。
 
 ## 先看哪几个
 
