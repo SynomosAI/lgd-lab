@@ -1,0 +1,22 @@
+{
+  "claim": "The AITB demo preset at the recorded commit has three checks that pass without local paths or network.",
+  "evidence": [
+    "https://github.com/AITB-Bench/aitb-bench",
+    "work/lab-v0-20261219/receipts/LAB-20261219-0002.json"
+  ],
+  "requested_instrument": "AITB",
+  "subject": {
+    "repo": "AITB-Bench/aitb-bench",
+    "commit": "eec2fd28b0"
+  },
+  "negative_control": "If a check is SKIP or BLOCKED, the demo claim should not read as PASS.",
+  "contact": "local example only",
+  "notes": "Example request only; not submitted to a live service.",
+  "preset": "demo",
+  "schema": "lgd-lab-request/0.1",
+  "request_id": "REQ-20261219-0002",
+  "received_at": "2026-12-19T07:21:15+08:00",
+  "state": "queued",
+  "answer_report_id": null,
+  "note": "Queued request only. No automatic runner and no verdict in v0."
+}

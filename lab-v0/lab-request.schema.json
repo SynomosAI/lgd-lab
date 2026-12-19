@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lgd-lab.invalid/schema/lab-request-0.1.json",
+  "title": "Lab Request v0 — intake front door",
+  "description": "A request for an ORB or AITB run. It is not a verdict; queued requests have no answer yet.",
+  "type": "object",
+  "required": [
+    "claim",
+    "evidence",
+    "requested_instrument"
+  ],
+  "properties": {
+    "claim": {
+      "type": "string",
+      "minLength": 20,
+      "description": "One sentence about an assurance case"
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "URLs or repo paths the reviewer can check"
+    },
+    "requested_instrument": {
+      "enum": [
+        "ORB",
+        "AITB"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        }
+      }
+    },
+    "negative_control": {
+      "type": "string",
+      "description": "What is the test that should fail if the claim is wrong?"
+    },
+    "contact": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "preset": {
+      "type": "string",
+      "description": "AITB preset name (when requested_instrument=AITB)"
+    },
+    "timeout_s": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "description": "optional AITB timeout in seconds; clamped 1-60, default 30"
+    },
+    "test_design": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "optional natural-language description of the test they want; routing records it, arbitrary commands are not executed"
+    },
+    "domain_hints": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "description": "optional hints like medical / itu / w3c / witness / vote; used by nine-voice routing"
+    }
+  },
+  "additionalProperties": true
+}

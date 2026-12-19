@@ -1,0 +1,54 @@
+# Lab v0 交接页（2026-12-19）
+
+> 一页把 `work/lab-v0-20261219/` 的东西串起来。长详情看链接；这里只给状态、边界和下一步。整件事仍是本地原型，不是上线服务，也不是认证。
+
+## 先看哪几个
+
+- 入口与文件清单：[README](<../lab-v0/README.md>)
+- 报告墙：[wall.html](<../lab-v0/wall.html>)
+- 标准审核视角的样例档案：[SynomosAI-open-review-bench.html](<../lab-v0/dossiers/SynomosAI-open-review-bench.html>)
+- 九声大使职责：[LAB-NINE-VOICE-AUTONOMY-20261219.md](<./LAB-NINE-VOICE-AUTONOMY-20261219.md>)
+- 外部标杆调研：[LAB-COMPETITOR-LANDSCAPE-20261219.md](<./LAB-COMPETITOR-LANDSCAPE-20261219.md>)
+- ORB main acceptance 实测：[ORB-ACCEPTANCE-WINDOWS-20261219.md](<./ORB-ACCEPTANCE-WINDOWS-20261219.md>)
+
+## 现在能做什么（都跑了）
+
+- **Receipt**：`lab-receipt.schema.json` + 3 张样例（ORB 1、AITB 2）；`LAB-20261219-0001..0003`，PASS 2 / EXPECTED_RED 1；独立 0、同操作者 3。ORB 外部台账单列：bench 6 / sister 16 / pending 1，不并入自己的样例统计。
+- **墙与档案**：`lab-index.json`、`wall.html`、`dossiers/…html`；有 Bench health、外部台账和样例三段，不合成一个分。
+- **补救**：`remedies-v0.json`，ORB uc30 的 37 个 reason code，英文/中文文本，带 `has_fixture_reach`（37/37）与 `requires_key`（2 个 STH）。`next_command` 等还没填。
+- **请求**：`lab_submit.py` 收 claim、evidence、requested_instrument，可选 `test_design`、`domain_hints`。`REQ-…json` 状态 queued。
+- **九声路由**：`nine_voice_lab.py` 读 ORB `ambassadors.json` 快照；基础三席（诺学/诺衡/诺律）+ 领域席（诺康/诺桥/诺声/诺卫/诺丰/诺源）；每席带 duty/may/may_not；lex 命中禁用词会 `blocked`。`seat-protocols.json` 写明每席 trigger/输出/停止。
+- **计划**：`lab_plan.py` 用 `lab-catalog.json` 的封闭列表（orb.probe / aitb.demo / aitb.selftest）输出 plan。自由文本 test_design 只记 `recorded_not_executed`，不编译成命令；没登记的 preset 不可执行。`lab_author_ticket.py` 给作者开 6 问工单；`lab_spec_check.py` 可登记 status=proposed 的 spec（仍需审阅，不会自动进 catalog）。
+- **执行**：本地 ORB probe → 返回 heading（示例 claim → HUMAN）；AITB demo/selftest → 计数。默认 AITB 只允许 demo/selftest；默认本地 fresh workdir + 30s timeout；带 `--sandbox` 走 Docker 容器。
+- **Docker**：`python:3.13-slim`、network none、read-only root、tmpfs /work、uid 65534、cap-drop ALL、no-new-privileges、pids64 / 256m / 1 cpu。容器里 AITB demo 3/3 PASS；selftest 3 个负控 + 1 PASS。`SANDBOX-20261219.md`。
+- **安全**：红队修了 `request_id` 路径穿越（要求 `REQ-YYYYMMDD-NNNN`）、claim/evidence 上限、preset 路径、timeout clamp、请求自带的 cwd 被忽略。写 `REDTEAM-20261219.md`。
+
+## 测试状态
+
+11 个测试文件，最近一次完整跑：**50 passed，12.09 秒**（Docker 那几条是慢项）。测试文件：`test_lab_v0 / submit / runner / dossier / security / ninevoice / seat_protocols / plan / author_ticket / spec_check / docker`。
+
+## 不能说的
+
+- 不是服务，没有公开入口、账号、队列、配额、SLA。
+- 没有独立外部 sample receipt；样例全是 same-operator。ORB 的 6 条外部台账只是从它仓里抄来的台账，不代表我们拿到了自己的一份外部复跑。
+- 九席还只是确定性路由和协议，不是九个模型各自独立在线上执行；`test_design` 不能由台子自己编译为测试；Docker 是 pilot，不是 hardened multi-tenant sandbox。
+- 不是认证，不对应 ISO/IEC 17025 等认可。
+
+## 复杂测试上的新事实：ORB main 不是 73/73
+
+- 本机 Windows 2026-12-19，clean `d6a2e9a`，preflight 通过：**69 PASS / 4 FAIL / 1 N/A / 74**，exit 1；开 #108 后 main 到 `a64b1f4`（只 record 1 行）重跑仍是 **70 / 4 / 0**。
+- Linux 容器（python:3.13.18，git+nodejs+requirements.txt）：**69 / 4 / 1**，同样四个 FAIL。
+- 按 issue 提示跑 `pins_fetch.py --fetch` 后 Windows 再跑：**70 / 4 / 0**，四个 FAIL 不变。
+- 已开 [ORB #108](https://github.com/SynomosAI/open-review-bench/issues/108) 并跟评；截至本次只有 bot 的 SUBJECT 和我们的 follow-up，没有维护者回复。旧 `acceptance_report.json` 的 73/73 是 `3aeca12`，STATUS 的 73/73 是 `1a452729` + repair branch，不是当前 main。
+- 四个 FAIL：own contradictions；two machines agree（independent runner rc=1）；better-claim（依赖前项）；derived files order。
+
+## 下一步（按优先级）
+
+1. 等 ORB #108 的维护者回复，按其结论把健康数据和两个数字分开；如果他们确认 main 红，再成文改口径，不要自己先定责。
+2. 找一位真实外部 deployer/test 作者，用我们的 request 格式走一次，拿到第一份真正独立的 receipt/case（多席位、带 test_design）。
+3. 把 `test_design` 的“作者 → 登记 test spec → plan”流程做出来（现在有 author-ticket 草稿和候选 catalog；还没有编译器/真正的 spec 登记入口）。
+4. 如果要叫公开 lab：先做多租户队列、认证、隔离的严格评审/配额，Docker 只当起点。
+
+## 边界一句话
+
+**能演示的已做；真正的外部使用与独立复评还没有。** 下一分不是再加一个功能，而是拿到 #108 的回复或第一份真实外部 case。

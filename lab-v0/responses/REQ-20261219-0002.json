@@ -1,0 +1,46 @@
+{
+  "schema": "lgd-lab-response/0.1",
+  "request_id": "REQ-20261219-0002",
+  "instrument": "AITB",
+  "state": "answered",
+  "created_at": "2026-12-19T07:24:44+08:00",
+  "preset": "demo",
+  "exit_code": 0,
+  "counts": {
+    "PASS": 3
+  },
+  "negative_control_items": 0,
+  "items": [
+    {
+      "id": "demo.echo",
+      "type": "cmd",
+      "status": "PASS",
+      "why": "含期望串 'aitb demo ok'",
+      "evidence": "aitb demo ok",
+      "ms": 44,
+      "negative_control": false
+    },
+    {
+      "id": "demo.write",
+      "type": "cmd",
+      "status": "PASS",
+      "why": "rc=0",
+      "evidence": "",
+      "ms": 68,
+      "negative_control": false
+    },
+    {
+      "id": "demo.file-has-size",
+      "type": "files",
+      "status": "PASS",
+      "why": "1 个文件在场",
+      "evidence": "",
+      "ms": 0,
+      "negative_control": false
+    }
+  ],
+  "workdir": "D:/deepseek-harness/default-workspace/work/lab-v0-20261219/artifacts/REQ-20261219-0002-aitb",
+  "timeout_s": 30,
+  "offline": true,
+  "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>Lab Receipt wall (prototype)</title>
+<style>body{font:15px/1.6 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:0 16px;color:#123}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccd;padding:7px;vertical-align:top;text-align:left}code{font-size:13px}.hint{color:#567}</style>
+<h1>Lab Receipt wall · prototype</h1>
+<p class="hint">Sample receipts only. Not a certification, not an independent review, not a service. Each line is a normalized view of a source run.</p>
+<p><b>3</b> sample receipts · by origin {&quot;ORB&quot;: 1, &quot;AITB&quot;: 2} · by verdict {&quot;PASS&quot;: 2, &quot;EXPECTED_RED&quot;: 1} · independent 0 · same-operator 3</p>
+<table><thead><tr><th>report_id</th><th>origin</th><th>verdict</th><th>claim</th><th>grade</th></tr></thead><tbody>
+<tr><td><code>LAB-20261219-0001</code></td><td>ORB</td><td><b>PASS</b></td><td>ORB acceptance: 73 stations, summary PASS at the recorded commit, environment and reviewer</td><td>E2</td></tr>
+<tr><td><code>LAB-20261219-0002</code></td><td>AITB</td><td><b>PASS</b></td><td>AITB demo preset: three local checks PASS; not a negative-control selftest</td><td>E1</td></tr>
+<tr><td><code>LAB-20261219-0003</code></td><td>AITB</td><td><b>EXPECTED_RED</b></td><td>AITB selftest: 3 negative controls expected to FAIL (EXPECTED-RED), 1 real PASS</td><td>E1</td></tr>
+</tbody></table>
+
+<h2>ORB external receipts — ledger, kept separate</h2>
+<p class="hint">Verbatim summary from ORB's claims/outside_receipts.jsonl. These are NOT our normalised sample receipts.
+bench outside runs: 6 · sister-repo outside runs: 16 · pending classification: 1.
+Sister-repo runs are never runs of this bench.</p>
+<table><thead><tr><th>date</th><th>runner</th><th>result</th><th>receipt</th></tr></thead><tbody>
+<tr><td>2026-12-09</td><td>Brennan Zambo (zambodotdev)</td><td>probe 29/29; corpus strict 58/58 (52 FAIL as expected, 5 INCONCLUSIVE, 1 PASS)</td><td>https://github.com/SynomosAI/open-review-bench/issues/32</td></tr>
+<tr><td>2026-12-10</td><td>Jewel Darlington (solutionsbyjewel)</td><td>self-test 30/30; revoked=None NOT EVALUABLE, revoked=False+fresh ALLOW, revoked=False+stale STALE</td><td>https://github.com/SynomosAI/open-review-bench/issues/47</td></tr>
+<tr><td>2026-12-10</td><td>Lucas Bailey</td><td>bench uc30 self-test 82/82; UC30 56/56, crosswalk 56/56, freshness 5/5, Paris pack PASS 15/FAIL 0/SKIP 0; mutation gaps reported</td><td>no public URL verified</td></tr>
+<tr><td>2026-12-16</td><td>Hernán Capucci (hernancapucci)</td><td>22/22 and negative controls 8/8, twice with identical results</td><td>https://github.com/fg-tida-wg2/wg2-ibea-charter/issues/12#issuecomment-7774836263</td></tr>
+<tr><td>2026-12-17</td><td>Owen Ambur (ChatGPT run relayed by email)</td><td>four_value self-test 30/30; six-case demo checker not reproduced because the attachment was missing from our mail</td><td>no public URL verified</td></tr>
+<tr><td>2026-12-17</td><td>David Luna</td><td>30/30 always-ALLOW 2/30 byte-identical; -05 corrections</td><td>no public URL verified</td></tr>
+</tbody></table>
+<p class="hint">Source: work/orb-current-20261219/claims/outside_receipts.jsonl · snapshot 2026-12-19T07:xx+08:00</p>
+
+<h2>Bench health — a snapshot with dates, not one global number</h2><p class="hint">A health snapshot, not a verdict. It records where the numbers came from and their commit/date. Do not take one number as global.</p><h3>ORB <span class="hint">d6a2e9a64886</span></h3><ul><li>acceptance_report.json — 2026-12-13: 73/73 PASS, 0 FAIL, 0 SKIP <span class="hint">(report is from an earlier tested commit than current main; not re-run by Lab v0)</span></li><li>STATUS.md — 2026-12-16: 73 of 73 stations passed <span class="hint">(same-operator run, CPython 3.12.3 Linux)</span></li><li>Muse outbox 20261218_orb-repair-status_muse.md — 2026-12-18: 66/74 PASS, 7 FAIL, 1 SKIP <span class="hint">(not merged; waiting for key-holder machine patch/resign)</span></li><li>our own run: reports/ORB-ACCEPTANCE-WINDOWS-20261219.md — 2026-12-19: 69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1) <span class="hint">(acceptance.py --out-dir, tree_dirty false; after fixing PATH to real git.exe + node. Not Linux; not a verdict on all platforms.)</span></li><li>our Linux container rerun (same clone d6a2e9a); report ORB-ACCEPTANCE-WINDOWS-20261219.md addendum — 2026-12-19: 69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1); same four FAIL names as Windows <span class="hint">(container acceptance.py --out-dir, tree_dirty false; first run without asn1crypto was 67/74, not used)</span></li><li>our Windows rerun after pins_fetch.py --fetch (issue #108 follow-up) — 2026-12-19: 70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names <span class="hint">(this removes the N/A; it does not make the run green)</span></li><li>our Windows rerun after main moved to a64b1f4 (record: issue #108; only REPORTS.md +1 line) — 2026-12-19: 70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names <span class="hint">(the record commit did not change the result; still not green)</span></li></ul><h3>AITB <span class="hint">eec2fd28b0af</span></h3><ul><li>README.md — 2026-12-16: 4 public presets (demo, selftest, w3c-aiam, w3c-aiam-review); local CLI only <span class="hint">(no public web service or report wall in this main)</span></li><li>local run LAB-20261219-0003 — 2026-12-18: selftest EXPECTED_RED: 3 FAIL (negative controls), 1 PASS <span class="hint">(same-operator local run; not external)</span></li></ul>
+<p class="hint">Remedies: 37 reason codes in remedies-v0.json (text-only v0; no next_command yet). Source: work/lab-v0-20261219/receipts/*.json · generated by lab_v0.py render</p>
+</html>

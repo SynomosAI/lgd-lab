@@ -1,0 +1,16 @@
+{
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261219-0001",
+  "request_id": "REQ-20261219-0003",
+  "title": "Medical stage-evidence checker: missing-stage negative control (example only)",
+  "instrument": "AITB",
+  "claim_scope": "A medical-device evidence checker rejects a record whose required lifecycle stage evidence is missing, while accepting the complete control record.",
+  "positive_case": "A complete record whose provided evidence references exist and whose declared_type matches the requirement name.",
+  "negative_control": "The same record with the lifecycle requirement's evidence item removed from provided.",
+  "oracle": "The checker rejects the negative record with STAGE_EVIDENCE_MISSING and accepts the positive record; if it accepts both, the test records a gap.",
+  "stop_condition": "Missing record or unreadable JSON is NOT_EVALUABLE rather than FAIL; if the checker cannot be run, the run is not counted as pass.",
+  "does_not_cover": ["clinical validity", "medical advice", "whether the checker's rule matches a real regulation"],
+  "author": "example only — unnamed author (not a real submission)",
+  "status": "proposed",
+  "example_only": true
+}

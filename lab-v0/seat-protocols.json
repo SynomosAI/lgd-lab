@@ -1,0 +1,78 @@
+{
+  "schema": "lgd-lab-seat-protocol/0.1",
+  "note": "Design protocol for the nine AI ambassadors in the lab. Start/output/stop only; the may/may_not lists are copied from ORB ambassadors.json (nine-voices.json). No seat approves, signs for a human, changes expected, or counts an AI as a third-party witness.",
+  "seats": {
+    "didaskalos": {
+      "trigger": "every request, first",
+      "reads": ["claim", "evidence", "test_design", "domain_hints"],
+      "does": ["map the question to an existing case/gap card", "if none: open a gap item and teach the rerun path"],
+      "must_return": ["case or gap id", "what is covered", "what is not covered", "one rerun path"],
+      "stops_when": "a case/gap id or an explicit 'cannot judge' is written",
+      "hands_off_to": "ops (when a runnable case exists)"
+    },
+    "lex": {
+      "trigger": "every request and every outward text draft",
+      "reads": ["claim", "test_design", "notes"],
+      "does": ["check banned phrases", "flag a dry-run written as an outsider test", "point at the original text location"],
+      "must_return": ["pass or block", "hits with location", "which text must change"],
+      "stops_when": "block is recorded with hits, or pass is recorded with the checked text",
+      "hands_off_to": "author (on block)"
+    },
+    "ops": {
+      "trigger": "after didaskalos finds a runnable case; every actual run",
+      "reads": ["request", "run artifacts"],
+      "does": ["create a run identity", "run the case", "count green/red and name the red items"],
+      "must_return": ["run id", "counts", "red item ids", "who ran and when"],
+      "stops_when": "a machine verdict is recorded; a failed run is also a result",
+      "hands_off_to": "didaskalos (to teach rerun) or medical/itu/w3c/etc for domain finding"
+    },
+    "medical": {
+      "trigger": "domain_hints or claim/test_design mention medical / medical device / clinical",
+      "reads": ["request", "medical preset catalogue"],
+      "does": ["map 12 lifecycle stages x defect classes", "name missing positive/negative cases", "propose a case"],
+      "must_return": ["coverage map", "missing case ids", "proposed case"],
+      "stops_when": "the missing list is named; never makes a clinical-validity claim",
+      "hands_off_to": "ops for a run"
+    },
+    "itu": {
+      "trigger": "domain_hints or text mention ITU / ITU-T / FG-TIDA",
+      "reads": ["request", "ITU/FG-TIDA clause text"],
+      "does": ["pre-review the use case and wording", "map across organisations where safe"],
+      "must_return": ["clause refs", "verdict or 'cannot judge'", "rerun path"],
+      "stops_when": "cannot judge is written with a rerun path; never speaks for the group",
+      "hands_off_to": "ops or lex"
+    },
+    "w3c": {
+      "trigger": "domain_hints or text mention W3C / credentials / DID",
+      "reads": ["request", "opened repo files"],
+      "does": ["check each claim points to an openable file/line", "explain the rule, not a score"],
+      "must_return": ["claim -> file:line references", "what is not claimed"],
+      "stops_when": "every claim has a file anchor or is refused; never claims W3C adoption",
+      "hands_off_to": "lex"
+    },
+    "witness": {
+      "trigger": "domain_hints or text mention witness / third party",
+      "reads": ["request", "signature/witness material"],
+      "does": ["count third parties", "check identity is findable", "flag an AI counted as third-party witness"],
+      "must_return": ["witness count", "identity status", "flags"],
+      "stops_when": "readiness is reported; never marks a witness or self-witnesses",
+      "hands_off_to": "human holder"
+    },
+    "nomos": {
+      "trigger": "domain_hints or text mention charter / vote / quorum",
+      "reads": ["request", "vote/contribution records"],
+      "does": ["count yes/no/not stated", "test quorum", "record contribution ownership"],
+      "must_return": ["vote counts", "quorum pass/fail or not reached", "ledger line"],
+      "stops_when": "count and quorum outcome are recorded; silence is never yes",
+      "hands_off_to": "human holder"
+    },
+    "core": {
+      "trigger": "domain_hints or text mention core-lock / invariant / hash",
+      "reads": ["request", "core files"],
+      "does": ["recompute sha256 of the four core texts", "name whether a core-change record exists"],
+      "must_return": ["hash list", "core-change record yes/no", "who changed what and when"],
+      "stops_when": "hash and record statuses are written; never judges the change",
+      "hands_off_to": "human holder"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lgd-lab.invalid/schema/lab-spec-0.1.json",
+  "title": "Lab Test Spec v0 — authored, proposed, not executable",
+  "type": "object",
+  "required": ["schema", "spec_id", "request_id", "title", "instrument", "claim_scope", "positive_case", "negative_control", "oracle", "stop_condition", "does_not_cover", "author", "status"],
+  "properties": {
+    "schema": {"const": "lgd-lab-spec/0.1"},
+    "spec_id": {"type": "string", "pattern": "^SPEC-[0-9]{8}-[0-9]{4}$"},
+    "request_id": {"type": "string", "pattern": "^REQ-[0-9]{8}-[0-9]{4}$"},
+    "title": {"type": "string", "minLength": 5},
+    "instrument": {"enum": ["ORB", "AITB"]},
+    "claim_scope": {"type": "string", "minLength": 10},
+    "positive_case": {"type": "string", "minLength": 5},
+    "negative_control": {"type": "string", "minLength": 5},
+    "oracle": {"type": "string", "minLength": 5},
+    "stop_condition": {"type": "string", "minLength": 5},
+    "does_not_cover": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "author": {"type": "string", "minLength": 1},
+    "status": {"enum": ["proposed"]},
+    "example_only": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lgd-lab.invalid/schema/lab-receipt-0.1.json",
+  "title": "Lab Receipt v0 (prototype)",
+  "description": "Normalised receipt for a run by ORB or AITB. Not a certification. Sample receipts are not external reviews.",
+  "type": "object",
+  "required": ["schema", "report_id", "origin", "source_report_id", "subject", "claim", "instrument", "environment", "verdict", "counts", "evidence_level", "independence", "negative_control", "limitations", "not_claimed", "evidence_refs"],
+  "properties": {
+    "schema": {"const": "lgd-lab-receipt/0.1"},
+    "report_id": {"type": "string", "pattern": "^LAB-[0-9]{8}-[0-9]{4}$"},
+    "origin": {"enum": ["ORB", "AITB"]},
+    "source_report_id": {"type": ["string", "null"]},
+    "source_ref": {"type": "string"},
+    "claim": {"type": "string", "minLength": 1},
+    "subject": {"type": "object", "required": ["project_id"], "properties": {"project_id": {"type": ["string", "null"]}, "commit_sha": {"type": ["string", "null"]}, "preset": {"type": "string"}}},
+    "instrument": {"type": "object"},
+    "environment": {"type": "object"},
+    "verdict": {"type": "string"},
+    "counts": {"type": "object"},
+    "evidence_level": {"enum": ["E0", "E1", "E2", "E3", "E4"]},
+    "authorization_status": {"type": "string"},
+    "independence": {"type": "object", "required": ["kind", "independent"], "properties": {"kind": {"type": ["string", "null"]}, "independent": {"type": "boolean"}, "name": {"type": ["string", "null"]}}},
+    "negative_control": {"type": "object"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "not_claimed": {"type": "array", "items": {"type": "string"}},
+    "evidence_refs": {"type": "array", "items": {"type": ["string", "object"]}}
+  },
+  "additionalProperties": true
+}

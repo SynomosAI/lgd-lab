@@ -1,0 +1,89 @@
+{
+  "schema": "lgd-lab-bench-health/0.1",
+  "captured_at": "2026-12-19T07:30:00+08:00",
+  "note": "A health snapshot, not a verdict. It records where the numbers came from and their commit/date. Do not take one number as global.",
+  "benches": [
+    {
+      "name": "ORB",
+      "repo": "https://github.com/SynomosAI/open-review-bench",
+      "main_head": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+      "main_head_date": "2026-12-17",
+      "states": [
+        {
+          "source": "acceptance_report.json",
+          "at": "2026-12-13",
+          "tested_commit": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
+          "result": "73/73 PASS, 0 FAIL, 0 SKIP",
+          "note": "report is from an earlier tested commit than current main; not re-run by Lab v0"
+        },
+        {
+          "source": "STATUS.md",
+          "at": "2026-12-16",
+          "tested_commit": "1a452729 plus repair branch",
+          "result": "73 of 73 stations passed",
+          "note": "same-operator run, CPython 3.12.3 Linux"
+        },
+        {
+          "source": "Muse outbox 20261218_orb-repair-status_muse.md",
+          "at": "2026-12-18",
+          "branch": "archive-v316-aeoess-20261217",
+          "branch_head": "86ccb324",
+          "tested_commit": "bc6be882",
+          "result": "66/74 PASS, 7 FAIL, 1 SKIP",
+          "note": "not merged; waiting for key-holder machine patch/resign"
+        },
+        {
+          "source": "our own run: reports/ORB-ACCEPTANCE-WINDOWS-20261219.md",
+          "at": "2026-12-19",
+          "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+          "environment": "Windows CPython 3.13.15 win32; outsiders preflight all checks passed",
+          "result": "69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1)",
+          "note": "acceptance.py --out-dir, tree_dirty false; after fixing PATH to real git.exe + node. Not Linux; not a verdict on all platforms."
+        },
+        {
+          "source": "our Linux container rerun (same clone d6a2e9a); report ORB-ACCEPTANCE-WINDOWS-20261219.md addendum",
+          "at": "2026-12-19",
+          "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+          "environment": "python:3.13-slim Linux x86_64 CPython 3.13.18; git+nodejs+requirements.txt; preflight passed",
+          "result": "69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1); same four FAIL names as Windows",
+          "note": "container acceptance.py --out-dir, tree_dirty false; first run without asn1crypto was 67/74, not used"
+        },
+        {
+          "source": "our Windows rerun after pins_fetch.py --fetch (issue #108 follow-up)",
+          "at": "2026-12-19",
+          "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+          "environment": "Windows CPython 3.13.15; _remote fetched and verified; preflight passed",
+          "result": "70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names",
+          "note": "this removes the N/A; it does not make the run green"
+        },
+        {
+          "source": "our Windows rerun after main moved to a64b1f4 (record: issue #108; only REPORTS.md +1 line)",
+          "at": "2026-12-19",
+          "tested_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
+          "environment": "Windows CPython 3.13.15; _remote fetched; preflight passed",
+          "result": "70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names",
+          "note": "the record commit did not change the result; still not green"
+        }
+      ]
+    },
+    {
+      "name": "AITB",
+      "repo": "https://github.com/AITB-Bench/aitb-bench",
+      "main_head": "eec2fd28b0af1368a7f65d3add49cf6f99a7e182",
+      "states": [
+        {
+          "source": "README.md",
+          "at": "2026-12-16",
+          "result": "4 public presets (demo, selftest, w3c-aiam, w3c-aiam-review); local CLI only",
+          "note": "no public web service or report wall in this main"
+        },
+        {
+          "source": "local run LAB-20261219-0003",
+          "at": "2026-12-18",
+          "result": "selftest EXPECTED_RED: 3 FAIL (negative controls), 1 PASS",
+          "note": "same-operator local run; not external"
+        }
+      ]
+    }
+  ]
+}

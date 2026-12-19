@@ -1,0 +1,43 @@
+{
+  "schema": "lgd-lab-plan/0.1",
+  "request_id": "REQ-20261219-0003",
+  "created_at": "2026-12-19T07:36:31+08:00",
+  "claim": "A medical-device evidence checker should reject an item whose required stage record is missing and accept the complete control.",
+  "claim_is_not_a_verdict": true,
+  "route": {
+    "seats": [
+      "didaskalos",
+      "ops",
+      "lex",
+      "medical",
+      "witness"
+    ],
+    "lex_gate_blocked": false,
+    "lex_gate_hits": []
+  },
+  "execution": {
+    "available": true,
+    "execution_id": "aitb.selftest",
+    "mode": "aitb",
+    "preset": "selftest",
+    "scope": "tests AITB's own negative controls: 3 expected FAIL + 1 PASS. It does NOT evaluate the requester's claim.",
+    "reason_if_unavailable": null
+  },
+  "test_design": {
+    "status": "recorded_not_executed",
+    "has_text": true,
+    "text": "Use one positive and one negative record; the negative removes the lifecycle stage evidence, the positive keeps it; a FAIL on the negative and PASS on the positive should be expected. If the checker accepts both, report that gap and the missing check.",
+    "note": "v0 does not compile free text into code. To make it executable, an author must register a bounded test in lab-catalog.json; until then this is a draft only."
+  },
+  "next_actions": [
+    "human/test author reviews test_design",
+    "if covered: choose a registered execution id",
+    "run through lab_runner (local or --sandbox)",
+    "write a separate response; no approval follows from a run"
+  ],
+  "not_claimed": [
+    "not an approval",
+    "not a certification",
+    "a smoke/selftest run does not evaluate this claim"
+  ]
+}

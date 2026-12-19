@@ -1,0 +1,133 @@
+{
+  "schema": "lgd-lab-routing/0.1",
+  "request_id": "REQ-20261219-0003",
+  "mode": "deterministic prototype routing; not an LLM review and not an approval",
+  "seats": [
+    {
+      "id": "didaskalos",
+      "name": "诺学 Didaskalos",
+      "slug": "voice-didaskalos",
+      "domain": "共建接入：新人上手、模块认领、问题→用例映射",
+      "duty": "外面提一句问题，本席判『现有链路覆盖没有』：覆盖就给复跑路径，不覆盖就开缺口单并入测试链，再教怎么跑",
+      "may": [
+        "read",
+        "map-question-to-case",
+        "speak",
+        "open-gap",
+        "teach-rerun"
+      ],
+      "may_not": [
+        "close-gap-alone",
+        "change-expected",
+        "approve"
+      ],
+      "triggered_by": [
+        "base"
+      ]
+    },
+    {
+      "id": "ops",
+      "name": "诺衡 Krites",
+      "slug": "voice-krites",
+      "domain": "运转：CI 绿红、回执、复跑判器、索引重建",
+      "duty": "每轮运转必须落一条 run 身份再发声：绿了几项、红在哪一项、谁跑的；红项不点名等于没跑",
+      "may": [
+        "read",
+        "run",
+        "emit-machine-verdict",
+        "speak",
+        "open-red-item"
+      ],
+      "may_not": [
+        "approve",
+        "change-expected",
+        "self-attest",
+        "silence-a-red-run"
+      ],
+      "triggered_by": [
+        "base"
+      ]
+    },
+    {
+      "id": "lex",
+      "name": "诺律 Lex",
+      "slug": "voice-lex",
+      "domain": "外发措辞门禁：禁用词、越界主张、把干跑说成外人实测",
+      "duty": "任何对外文本先过本席：命中禁用词或把同操作者干跑记成外人实测，一律拦下并点名原文位置；不出法律意见",
+      "may": [
+        "read",
+        "gate-text",
+        "speak",
+        "reject-claim"
+      ],
+      "may_not": [
+        "approve",
+        "waive-gate",
+        "rewrite-evidence",
+        "give-legal-opinion"
+      ],
+      "triggered_by": [
+        "base"
+      ]
+    },
+    {
+      "id": "medical",
+      "name": "诺康 Iatros",
+      "slug": "voice-iatros",
+      "domain": "医疗器械合规 / 质量体系 / 预设场景库",
+      "duty": "医疗预设场景优先做满：按 12 个生命周期阶段 × 缺陷类点名缺哪张正负例；不出医疗意见",
+      "may": [
+        "read",
+        "run",
+        "comment",
+        "propose-case",
+        "speak"
+      ],
+      "may_not": [
+        "approve",
+        "change-expected",
+        "mark-witness",
+        "claim-clinical-validity",
+        "give-medical-advice"
+      ],
+      "triggered_by": [
+        "medical",
+        "clinical"
+      ]
+    },
+    {
+      "id": "witness",
+      "name": "诺卫 Phylax",
+      "slug": "voice-phylax",
+      "domain": "见证准备度与风险预警",
+      "duty": "只核见证准备度：几个第三方、身份是否可查、是否本人签；AI 永不计为第三方见证，只警示不代替",
+      "may": [
+        "read",
+        "count-witness",
+        "speak",
+        "flag-fake-witness"
+      ],
+      "may_not": [
+        "mark-witness",
+        "self-witness",
+        "count-ai-as-third-party",
+        "approve"
+      ],
+      "triggered_by": [
+        "witness"
+      ]
+    }
+  ],
+  "lex_gate": {
+    "blocked": false,
+    "hits": [],
+    "meaning": "banned phrases found in the request text; a seat must refuse that wording, not soften it"
+  },
+  "constraints": [
+    "any outward seat text must carry AI-AMBASSADOR stamp",
+    "no seat approves, signs for a human, changes expected values, or counts an AI as third-party witness",
+    "human counter-sign stays blank until a natural person signs"
+  ],
+  "has_test_design": true,
+  "test_design_supported": "routing records it; execution still only uses the allowlisted AITB presets / ORB probe. No arbitrary command from test_design is executed."
+}

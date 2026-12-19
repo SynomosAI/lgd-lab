@@ -1,0 +1,143 @@
+# Lab Receipt v0 · prototype (2026-12-19)
+
+This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
+It is not a service, not a certification, and not an independent review.
+
+What it does:
+
+- Normalises two real local run artefacts into `lgd-lab-receipt/0.1`:
+  - ORB report `reports/ORB-REPORT-0001.json` → `LAB-20261219-0001`
+  - AITB `runs/20261218T221157_demo` → `LAB-20261219-0002`
+  - AITB `runs/20261218T221200_selftest` → `LAB-20261219-0003`
+- `lab_v0.py --check` checks required fields/duplicate IDs and one important rule: a maintainer run must not be marked independent.
+- `lab_v0.py render` writes `wall.html` and `lab-index.json` with per-origin/per-verdict counts and independent vs same-operator counts.
+
+Current sample stats (all are **same-operator sample** runs; independent = 0):
+
+```
+total 3 | ORB 1 | AITB 2 | PASS 2 | EXPECTED_RED 1 | independent 0 | same_operator 3
+```
+
+Run:
+
+```
+cd work/lab-v0-20261219
+python lab_v0.py --check
+python lab_v0.py render
+```
+
+Boundary:
+
+- These are examples only. Origin ORB has evidence_level E2/maintainer, NOT_GRANTED; AITB samples are E1 maintainer local.
+- The AITB selftest is `EXPECTED_RED` (3 negative controls expected to FAIL), not PASS.
+- The wall does not yet include the external receipts already in ORB `REPORTS.md`; those must be read from that ledger and kept separate.
+- No automatic remediation JSON yet; that is the next piece in the plan.
+
+Files: `lab-receipt.schema.json`, `lab_v0.py`, `receipts/*.json`, `wall.html`, `lab-index.json`.
+
+
+## v0.2 additions (2026-12-19)
+
+- `external-receipts.json`: ORB `claims/outside_receipts.jsonl` snapshot (23 rows) — bench_outside_run 6, sister_repo_outside_run 16, pending_classification 1. The wall renders only the 6 bench runs in a separate "ORB external receipts — ledger, kept separate" section. Sister runs are not counted as runs of this bench; pending isn't counted.
+- `remedies-v0.json`: export of ORB's `uc30/remedies.json` — 37 reason codes, en + zh text. All 37 are `text_only_v0`; `next_command / where_to_fix / expected_when_fixed` are null, not invented. Spot check: STAGE_EVIDENCE_MISSING and INCLUSION_MISMATCH (our UC30 D5 examples) both resolve to real remedy text.
+
+The sample stats (3 receipts) and the external ledger are deliberately separate. Do not add them together to claim an "independent" count for our own receipts.
+
+
+## Tests (2026-12-19)
+
+`python -m pytest test_lab_v0.py -q` → **7 passed in 0.15s**（test-only deps: pytest, jsonschema）。首跑 1 失败：ORB 的 evidence_refs 是对象不是字符串，schema 已按真实输入修。详见 `TEST-REPORT-20261219.md`。
+
+`remedies-v0.json` also carries `has_fixture_reach` / `requires_key` from ORB `uc30/fixtures/reason-coverage.json`: all 37 have a reach path; only STH_INVALID and STH_KEY_ID_MISMATCH need a key.
+
+
+## Lab Request v0 — local intake front door (2026-12-19)
+
+- `lab-request.schema.json`: required `claim` (≥20 chars), `evidence` (non-empty URL/path list), `requested_instrument` (`ORB` | `AITB`); optional `subject`, `negative_control`, `contact`, `notes`.
+- `lab_submit.py --request <json>` validates and writes `requests/REQ-<date>-NNNN.json` with `state: queued`, `answer_report_id: null`. **A queued request is not a verdict and no bench runs yet.**
+- `requests/REQ-20261219-0001.json` is the example request; `lab_submit.py --check` validates queued requests.
+- Tests: `python -m pytest test_lab_v0.py test_lab_submit.py -q` → **13 passed in 0.16s** (6 new for the intake: valid example, queued state, distinct ids, reject empty evidence, reject short claim/wrong instrument, existing requests valid).
+
+Next gap: a runner that consumes a queued request into the correct bench + returns a report id. Not built yet.
+
+
+## Lab Runner v0 (2026-12-19)
+
+- `lab_runner.py REQUEST.json` reads a queued request and dispatches it:
+  - ORB → runs `probe.py --text <claim> --out ...`; writes the heading (HUMAN/…) and probe_kind to `responses/<request_id>.json`. Example claim is unknown → HUMAN. Not a verdict.
+  - AITB → runs `aitb_run(preset)` via our local DSH bridge (offline default); writes counts/items/exit_code. Request needs `preset` (e.g. demo).
+- Example: `requests/REQ-20261219-0002.json` → `responses/REQ-20261219-0002.json` (AITB demo: exit 0, PASS 3, 0 negative controls).
+- Runner tests are in `test_lab_runner.py`.
+- Still a local prototype: no queue daemon, no auth, no sandbox for untrusted presets, no public endpoint. The input request file is not modified; the response file is separate.
+
+**Guard added 2026-12-19**: `lab_runner.py` by default only allows AITB presets `demo` and `selftest` (both safe local presets). Other presets need explicit `--allow-any` (local trusted use). This is an allowlist, NOT a sandbox: do not open arbitrary presets to strangers. Test `test_aitb_preset_outside_the_v0_allowlist_is_refused` covers the refusal.
+
+
+## Bench health snapshot (2026-12-19)
+
+`bench-health.json` records dated facts with sources, not one global number:
+
+- ORB main now a64b1f4 (record issue #108; only REPORTS.md +1 line) — still 70/74 after our Windows rerun; earlier d6a2e9a was 69/74 then 70/74 after pins fetch. acceptance_report.json (12-13, tested 3aeca12) 73/73 PASS; STATUS.md (12-16) says 73 of 73 stations; Muse 12-18 repair branch 86ccb324/bc6be882 is **66/74 PASS, 7 FAIL, 1 SKIP**, unmerged; **our runs on main (12-19, after preflight pass) are 69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE on Windows AND in a Linux container with requirements installed; after `pins_fetch.py --fetch` the Windows rerun is 70/74, 4 FAIL, 0 N/A (same four FAILs)** — reports/ORB-ACCEPTANCE-WINDOWS-20261219.md; issue #108 follow-up.
+- AITB main eec2fd28; 4 public presets, CLI only; local selftest sample is EXPECTED_RED.
+
+The wall now shows this "Bench health" section; test added in `test_lab_v0.py`.
+
+
+## Lab Dossier v0 — the standards-review view (2026-12-19)
+
+`lab_dossier.py --subject "SynomosAI/open-review-bench"` builds `dossiers/SynomosAI-open-review-bench.html` + `.json` from three separate sections: our 1 normalised sample receipt (LAB-20261219-0001), the 4 ORB external-ledger rows that mention this subject, and ORB bench health (3 dated states including the 66/74 branch). It is a reading aid: "No single score. No certification. Not an independent review." Unknown subject gives empty, not a fake row. Tests: 3 new in `test_lab_dossier.py`.
+
+
+## Light execution guard (2026-12-19)
+
+`lab_runner.py` now runs an AITB preset in a fresh working directory `artifacts/<request_id>-aitb`, with `timeout_s` 30 by default (clamped 1–60, from the request), `offline: true` by default. The response records `workdir`, `timeout_s`, `offline`. This is only a **light guard**, not a sandbox: it does not isolate the filesystem/network or prove safety; the demo/selftest allowlist remains.
+
+
+## Red-team pass on the prototype (2026-12-19)
+
+Found and fixed: `run_request` only checked that `request_id` started with "REQ-", so an ID like `REQ-../../escape` could escape the artifacts/responses directories. Now `lab_submit.validate` enforces `REQ-YYYYMMDD-NNNN` (digits only) and `lab_runner.run_request` calls that same validator before dispatch. Also added caps: claim ≤4000 chars, evidence 1–50 strings ≤2048 chars; preset regex rejects `../`; timeout clamped 1–60; a request-provided `cwd` is ignored. Tests: `test_lab_security.py`, 5 tests.
+
+This is still an allowlist/light guard, not a security sandbox.
+
+
+## Nine-voice routing + test_design intake (2026-12-19)
+
+- Request schema now accepts optional `test_design` (<=8000 chars) and `domain_hints` (<=10). `lab_submit.submit` auto-writes `routing/<REQ>.json/.md` via `nine_voice_lab.py` (reads the 9-seat roster snapshot `nine-voices.json`, from ORB `ambassadors.json`).
+- Base seats: 诺学 Didaskalos (question->case), 诺衡 Krites (run + red/green), 诺律 Lex (wording gate). Domain seats on keyword/hint: 诺康/诺桥/诺声/诺卫/诺丰/诺源. Each route includes the seat's duty, may, may_not; no seat approves/signs/changes expected.
+- Example REQ-20261219-0003 routed to 诺学, 诺衡, 诺律, 诺康, 诺卫; lex pass. `test_design` is only a routing input — runner still executes only ORB probe or allowlisted AITB demo/selftest presets. No arbitrary command.
+- Tests: `test_lab_ninevoice.py` 6 new. See reports/LAB-NINE-VOICE-AUTONOMY-20261219.md.
+
+## Docker sandbox pilot (2026-12-19)
+
+`SANDBOX-20261219.md`: Docker 29.7.2 + python:3.13-slim, `--network none --read-only`, tmpfs `/work`, nonroot 65534, cap-drop ALL, no-new-privileges, pids/memory/cpu limits. Demo result inside container: PASS 3/3. First attempt was red because AITB's default cmd cwd is its read-only package dir; fixed by copying repo into tmpfs. This was the initial pilot; later integrated into lab_runner (next section). Still not a hardened public sandbox.
+
+
+## Docker sandbox path integrated into runner (2026-12-19)
+
+`lab_runner.py --sandbox` (or `run_request(..., sandbox=True)`) now dispatches AITB `demo`/`selftest` to `run_aitb_docker()`: Docker 29.7.2 + local `python:3.13-slim`, `--network none --read-only`, tmpfs `/work`, uid 65534, cap-drop ALL, no-new-privileges, pids 64, memory 256m, cpus 1. It copies the read-only AITB source into tmpfs and runs the allowlisted preset. Demo: PASS 3; selftest: FAIL 3 expected negative controls + FAIL 3, PASS 1, exit 0 (current upstream); `negative_control_items=3`. 4 new tests in `test_lab_docker.py` (skip if no Docker). Full suite at that point: 37 passed in 86.20s. Still a pilot, not a hardened service.
+
+
+## Seat start/output/stop protocols (2026-12-19)
+
+`seat-protocols.json` gives each of the nine seats a trigger, inputs, what it does, must_return, stop condition, and handoff. Tests in `test_lab_seat_protocols.py` check exact 9-seat coverage, required fields, and that no protocol grants approval or human signature. At that stage full 8-file suite: 40 passed in 94.81s (Docker integration tests are the slow part).
+
+
+## Lab Plan v0 + closed execution catalogue (2026-12-19)
+
+- `lab-catalog.json` is the closed list of what Lab v0 can actually run: `orb.probe`, `aitb.demo`, `aitb.selftest`. Each records its scope. AITB demo/selftest are smoke/negative-control runs, not evaluations of the requester's claim.
+- `lab_plan.py REQUEST.json` produces `plans/<REQ>.json/.md`: seats, lex gate, one registered execution or a clear reason it is unavailable. If `test_design` is free text it stays `recorded_not_executed` — v0 does not compile prose into code. If the lex gate blocks, `available` is false.
+- Example: `plans/REQ-20261219-0003.json` has execution `aitb.selftest` (available) and explicitly says its scope does NOT evaluate that claim; test design is a draft.
+- 4 tests in `test_lab_plan.py`. At that stage (9 test files): 44 passed in 74.17s.
+
+
+## Author Ticket v0 — where free-text test_design goes next (2026-12-19)
+
+`lab_author_ticket.py REQUEST.json` writes `author-tickets/AT-<date>-NNNN.json/.md`: a **draft_needs_author** ticket, not a test. It preserves the claim + test_design + route seats, points at the current execution and its scope, and lists the six questions an author must answer (positive case, negative control, oracle, scope, stop condition, registration). It does not edit `lab-catalog.json`. Example: `AT-20261219-0003`, current execution `aitb.selftest` with its "does NOT evaluate" scope. Tests: `test_lab_author_ticket.py` 2 new. At that stage (10 test files): 46 passed in 12.51s.
+
+
+## Lab Test Spec v0 — proposed specs from author tickets (2026-12-19)
+
+- `lab-spec.schema.json`: requires spec_id `SPEC-YYYYMMDD-NNNN`, request_id, title, instrument, claim_scope, positive_case, negative_control, oracle, stop_condition, does_not_cover, author, status `proposed`; `additionalProperties: false`.
+- `lab_spec_check.py --register lab-spec-example.json` writes `specs/SPEC-20261219-0001.json` (status proposed, example_only true). It does NOT edit `lab-catalog.json`, so it does NOT become executable.
+- Validation rejects missing oracle and command-like fields such as `cmd` — a spec is prose facts, not a shell recipe.
+- Tests: `test_lab_spec_check.py` 4 new; current full suite (11 test files): **50 passed in 12.09s**.

@@ -1,0 +1,13 @@
+{
+  "request_id": "REQ-20261219-0003",
+  "claim": "A medical-device evidence checker should reject an item whose required stage record is missing and accept the complete control.",
+  "evidence": [
+    "https://github.com/zhaoxinghua09-cell/uc30-d5-fx/blob/main/TEST-REPORT-20261219.md",
+    "work/itu-d5-fx-uc30-20261218/uc30-risk-missing.json"
+  ],
+  "requested_instrument": "AITB",
+  "preset": "selftest",
+  "test_design": "Use one positive and one negative record; the negative removes the lifecycle stage evidence, the positive keeps it; a FAIL on the negative and PASS on the positive should be expected. If the checker accepts both, report that gap and the missing check.",
+  "domain_hints": ["medical", "witness"],
+  "notes": "Synthetic example for routing only; not a real deployer request and not clinical advice."
+}

@@ -1,0 +1,310 @@
+{
+  "stats": {
+    "total": 3,
+    "by_origin": {
+      "ORB": 1,
+      "AITB": 2
+    },
+    "by_verdict": {
+      "PASS": 2,
+      "EXPECTED_RED": 1
+    },
+    "independent": 0,
+    "same_operator": 3,
+    "not_independent": 3,
+    "note": "prototype sample only; independence false does not mean the run is false — it means not an outside review"
+  },
+  "receipts": [
+    {
+      "schema": "lgd-lab-receipt/0.1",
+      "report_id": "LAB-20261219-0001",
+      "origin": "ORB",
+      "source_report_id": "ORB-REPORT-0001",
+      "source_ref": "D:/deepseek-harness/default-workspace/work/orb-current-20261219/reports/ORB-REPORT-0001.json",
+      "claim": "ORB acceptance: 73 stations, summary PASS at the recorded commit, environment and reviewer",
+      "subject": {
+        "project_id": "SynomosAI/open-review-bench",
+        "commit_sha": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
+        "census_commit": "d5a48a1860e5e8d706bf674e8aeda826b17f57fd"
+      },
+      "instrument": {
+        "name": "acceptance",
+        "version": "acceptance.py as committed at 3aeca12",
+        "rule_version": "uc30-record/1.1"
+      },
+      "environment": {
+        "python": "3.12.10",
+        "platform": "win32"
+      },
+      "verdict": "PASS",
+      "counts": {
+        "total": 73,
+        "by_result": {
+          "PASS": 73
+        },
+        "PASS": 73,
+        "FAIL": 0,
+        "not_passed": 0
+      },
+      "evidence_level": "E2",
+      "authorization_status": "NOT_GRANTED",
+      "independence": {
+        "kind": "maintainer",
+        "independent": false,
+        "name": "Steven Zhao"
+      },
+      "negative_control": {
+        "recorded": false
+      },
+      "limitations": [
+        "a maintainer ran this; E3 needs an outside party to repeat it and E4 needs an outside review, and the count of outside records on this bench is 0",
+        "a case result says the station held, not that the check is the right check"
+      ],
+      "not_claimed": [
+        "not a certification",
+        "not an independent third-party review"
+      ],
+      "evidence_refs": [
+        {
+          "id": "EV-0001",
+          "sha256": "a3b30bc26da2a3b53c2375c0ffda12a6417b3b42b00bfa292e55e05e9cff2da3",
+          "state": "held"
+        }
+      ]
+    },
+    {
+      "schema": "lgd-lab-receipt/0.1",
+      "report_id": "LAB-20261219-0002",
+      "origin": "AITB",
+      "source_report_id": "20261218T221157",
+      "source_ref": "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo",
+      "claim": "AITB demo preset: three local checks PASS; not a negative-control selftest",
+      "subject": {
+        "project_id": "AITB-Bench/aitb-bench",
+        "commit_sha": "eec2fd28b0",
+        "preset": "demo"
+      },
+      "instrument": {
+        "name": "aitb",
+        "version": "checkpoint eec2fd28b0",
+        "preset": "demo"
+      },
+      "environment": {
+        "os": "Windows-11-10.0.22631-SP0",
+        "python": "3.13.15",
+        "host": "赵兴华的台式机"
+      },
+      "verdict": "PASS",
+      "counts": {
+        "total": 3,
+        "PASS": 3,
+        "FAIL": 0,
+        "SKIP": 0,
+        "BLOCKED": 0,
+        "negative_controls": 0,
+        "exit_code": 0
+      },
+      "evidence_level": "E1",
+      "authorization_status": "NOT_GRANTED",
+      "independence": {
+        "kind": "maintainer",
+        "independent": false,
+        "name": "same-operator local run"
+      },
+      "negative_control": {
+        "observed": 0,
+        "required": false,
+        "note": "observed negative_control items are counted by AITB; this is not an outside review"
+      },
+      "limitations": [
+        "same-operator local run; not an independent reproduction"
+      ],
+      "not_claimed": [
+        "not a certification",
+        "not an independent third-party review"
+      ],
+      "evidence_refs": [
+        "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo/run.json",
+        "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo/verdicts.json"
+      ],
+      "manifest": {
+        "run_id": "20261218T221157",
+        "files": {
+          "progress.log": "943b17ef38700831438fc8413f29ecd90c85a6cbbfb77c5dd76fff7042828c5c",
+          "report.md": "df051806ff44295c6bcfff1e1d34d05c390fa716de9a85823e12b02f68aa6024",
+          "run.json": "270acfc2a611d1079c3b0c739a644acae8b7aea2bf236ca7683621dae9bdfb5c",
+          "snapshot.html": "b550d8586b26d08950f5c6fc90d613fdc453c76a15f7cfed94f47ab27975dda0",
+          "verdicts.json": "36d5353daccdb73d8ba18f26fdd06a0716c59eed5bb5bf2d3fce42d29c1f43f2"
+        }
+      }
+    },
+    {
+      "schema": "lgd-lab-receipt/0.1",
+      "report_id": "LAB-20261219-0003",
+      "origin": "AITB",
+      "source_report_id": "20261218T221200",
+      "source_ref": "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest",
+      "claim": "AITB selftest: 3 negative controls expected to FAIL (EXPECTED-RED), 1 real PASS",
+      "subject": {
+        "project_id": "AITB-Bench/aitb-bench",
+        "commit_sha": "eec2fd28b0",
+        "preset": "selftest"
+      },
+      "instrument": {
+        "name": "aitb",
+        "version": "checkpoint eec2fd28b0",
+        "preset": "selftest"
+      },
+      "environment": {
+        "os": "Windows-11-10.0.22631-SP0",
+        "python": "3.13.15",
+        "host": "赵兴华的台式机"
+      },
+      "verdict": "EXPECTED_RED",
+      "counts": {
+        "total": 4,
+        "PASS": 1,
+        "FAIL": 3,
+        "SKIP": 0,
+        "BLOCKED": 0,
+        "negative_controls": 3,
+        "exit_code": 1
+      },
+      "evidence_level": "E1",
+      "authorization_status": "NOT_GRANTED",
+      "independence": {
+        "kind": "maintainer",
+        "independent": false,
+        "name": "same-operator local run"
+      },
+      "negative_control": {
+        "observed": 3,
+        "required": true,
+        "note": "observed negative_control items are counted by AITB; this is not an outside review"
+      },
+      "limitations": [
+        "same-operator local run; not an independent reproduction"
+      ],
+      "not_claimed": [
+        "not a certification",
+        "not an independent third-party review"
+      ],
+      "evidence_refs": [
+        "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest/run.json",
+        "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest/verdicts.json"
+      ],
+      "manifest": {
+        "run_id": "20261218T221200",
+        "files": {
+          "progress.log": "0f7bcdcfbec1f7cbb168c261fe9b5fd879fa75685a7b64b394c277e8fd786f57",
+          "report.md": "ddd5ca4d2e620b5d1b195146e531e0761074a3e3a86ff71a3e1988772077e9f5",
+          "run.json": "390d903f1e23159a20864041fe37b5fa75d2bf957fc23f4022df82226e006369",
+          "snapshot.html": "99788689add616de9a5888486fea469e18bf34c963a01c691f3f4c518faa7126",
+          "verdicts.json": "e889110ae535c59de1f0e4f34966b7cb031e701242e839f7c8c96b9ee5874820"
+        }
+      }
+    }
+  ],
+  "external_registry": {
+    "counts": {
+      "bench_outside_run": 6,
+      "sister_repo_outside_run": 16,
+      "pending_classification": 1
+    },
+    "source": "work/orb-current-20261219/claims/outside_receipts.jsonl",
+    "note": "kept separate; not part of sample receipt stats"
+  },
+  "remedies": {
+    "codes": 37,
+    "note": "text-only v0"
+  },
+  "bench_health": {
+    "schema": "lgd-lab-bench-health/0.1",
+    "captured_at": "2026-12-19T07:30:00+08:00",
+    "note": "A health snapshot, not a verdict. It records where the numbers came from and their commit/date. Do not take one number as global.",
+    "benches": [
+      {
+        "name": "ORB",
+        "repo": "https://github.com/SynomosAI/open-review-bench",
+        "main_head": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+        "main_head_date": "2026-12-17",
+        "states": [
+          {
+            "source": "acceptance_report.json",
+            "at": "2026-12-13",
+            "tested_commit": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
+            "result": "73/73 PASS, 0 FAIL, 0 SKIP",
+            "note": "report is from an earlier tested commit than current main; not re-run by Lab v0"
+          },
+          {
+            "source": "STATUS.md",
+            "at": "2026-12-16",
+            "tested_commit": "1a452729 plus repair branch",
+            "result": "73 of 73 stations passed",
+            "note": "same-operator run, CPython 3.12.3 Linux"
+          },
+          {
+            "source": "Muse outbox 20261218_orb-repair-status_muse.md",
+            "at": "2026-12-18",
+            "branch": "archive-v316-aeoess-20261217",
+            "branch_head": "86ccb324",
+            "tested_commit": "bc6be882",
+            "result": "66/74 PASS, 7 FAIL, 1 SKIP",
+            "note": "not merged; waiting for key-holder machine patch/resign"
+          },
+          {
+            "source": "our own run: reports/ORB-ACCEPTANCE-WINDOWS-20261219.md",
+            "at": "2026-12-19",
+            "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+            "environment": "Windows CPython 3.13.15 win32; outsiders preflight all checks passed",
+            "result": "69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1)",
+            "note": "acceptance.py --out-dir, tree_dirty false; after fixing PATH to real git.exe + node. Not Linux; not a verdict on all platforms."
+          },
+          {
+            "source": "our Linux container rerun (same clone d6a2e9a); report ORB-ACCEPTANCE-WINDOWS-20261219.md addendum",
+            "at": "2026-12-19",
+            "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+            "environment": "python:3.13-slim Linux x86_64 CPython 3.13.18; git+nodejs+requirements.txt; preflight passed",
+            "result": "69/74 PASS, 4 FAIL, 1 NOT_APPLICABLE (exit 1); same four FAIL names as Windows",
+            "note": "container acceptance.py --out-dir, tree_dirty false; first run without asn1crypto was 67/74, not used"
+          },
+          {
+            "source": "our Windows rerun after pins_fetch.py --fetch (issue #108 follow-up)",
+            "at": "2026-12-19",
+            "tested_commit": "d6a2e9a64886b298f5d01e989c28f170a3cb7a80",
+            "environment": "Windows CPython 3.13.15; _remote fetched and verified; preflight passed",
+            "result": "70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names",
+            "note": "this removes the N/A; it does not make the run green"
+          },
+          {
+            "source": "our Windows rerun after main moved to a64b1f4 (record: issue #108; only REPORTS.md +1 line)",
+            "at": "2026-12-19",
+            "tested_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
+            "environment": "Windows CPython 3.13.15; _remote fetched; preflight passed",
+            "result": "70/74 PASS, 4 FAIL, 0 NOT_APPLICABLE (exit 1); same four FAIL names",
+            "note": "the record commit did not change the result; still not green"
+          }
+        ]
+      },
+      {
+        "name": "AITB",
+        "repo": "https://github.com/AITB-Bench/aitb-bench",
+        "main_head": "eec2fd28b0af1368a7f65d3add49cf6f99a7e182",
+        "states": [
+          {
+            "source": "README.md",
+            "at": "2026-12-16",
+            "result": "4 public presets (demo, selftest, w3c-aiam, w3c-aiam-review); local CLI only",
+            "note": "no public web service or report wall in this main"
+          },
+          {
+            "source": "local run LAB-20261219-0003",
+            "at": "2026-12-18",
+            "result": "selftest EXPECTED_RED: 3 FAIL (negative controls), 1 PASS",
+            "note": "same-operator local run; not external"
+          }
+        ]
+      }
+    ]
+  }
+}
