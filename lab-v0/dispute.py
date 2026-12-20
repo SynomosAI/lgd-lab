@@ -18,6 +18,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-dispute/0.1"
 KEY_ID = "lab-demo-20261220"
@@ -46,7 +47,7 @@ def build(dispute_id: str, target_reliance_id: str, challenged_gate: str,
         "status": "open",
         "note": "A signed challenge only. It is not a finding and does not itself change a decision.",
     }
-    return receipt_integrity.sign_receipt(doc, KEY_ID, _private_key())
+    return signer_authority.sign_object(doc, KEY_ID, _private_key(), filed_at)
 
 
 def verify(dispute: dict) -> list[str]:

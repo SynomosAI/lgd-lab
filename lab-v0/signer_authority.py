@@ -21,6 +21,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import receipt_signing  # noqa: E402
+import receipt_integrity  # noqa: E402
 
 SCHEMA_ACTION = {
     "lgd-lab-receipt/0.1": "sign_receipt",
@@ -30,7 +31,13 @@ SCHEMA_ACTION = {
     "lgd-lab-dispute/0.1": "sign_dispute",
     "lgd-lab-adjudication/0.1": "sign_adjudication",
     "lgd-lab-instrument-qualification/0.1": "sign_qualification",
+    "lgd-lab-receipt-log/0.1": "sign_receipt",
 }
+
+
+class SignerAuthorityError(PermissionError):
+    """A cryptographic signature would be valid, but this key may not sign this object now."""
+
 
 
 def _parse(value):
@@ -75,6 +82,30 @@ def check_object_authority(obj: dict, as_of: str, signers=None) -> list[str]:
     if sig.get("state") != "signed":
         return ["authority: object has no signed signature block"]
     return check_authority(sig.get("key_id"), action, as_of, signers)
+
+
+def require_authority(key_id: str, action: str, as_of: str, signers=None) -> None:
+    """Raise SignerAuthorityError unless this key may sign this action on this date."""
+    errors = check_authority(key_id, action, as_of, signers)
+    if errors:
+        raise SignerAuthorityError("; ".join(errors))
+
+
+def sign_object(obj: dict, key_id: str, private_key, as_of: str, signers=None) -> dict:
+    """The only intended object-signing gate: verify authority, then sign.
+
+    `receipt_integrity.sign_receipt` remains the low-level cryptographic
+    primitive. Production builders use this function so a valid signature by
+    a retired, expired or unpermitted key cannot be emitted as an authored
+    object. This is still a public-demo signer; authority here is policy
+    mechanics, not real-world identity.
+    """
+    schema = obj.get("schema") if isinstance(obj, dict) else None
+    action = SCHEMA_ACTION.get(schema)
+    if action is None:
+        raise SignerAuthorityError("authority: no signer-action mapping for schema %r" % (schema,))
+    require_authority(key_id, action, as_of, signers)
+    return receipt_integrity.sign_receipt(obj, key_id, private_key)
 
 
 def revoke_signer(registry: dict, key_id: str, at: str, reason: str) -> dict:

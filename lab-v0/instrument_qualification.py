@@ -21,6 +21,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-instrument-qualification/0.1"
 KEY_ID = "lab-demo-20261220"
@@ -79,7 +80,7 @@ def build(receipt: dict, qualification_id: str, issued_at: str) -> dict:
         },
         "note": "Narrow qualification of negative-control sensitivity only. Same-operator evidence; not independent validation, not a general instrument certification.",
     }
-    return receipt_integrity.sign_receipt(body, KEY_ID, _private_key())
+    return signer_authority.sign_object(body, KEY_ID, _private_key(), issued_at)
 
 
 def verify(record: dict, receipt: dict) -> list[str]:

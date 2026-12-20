@@ -20,6 +20,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 from jcs8785 import canonicalize  # noqa: E402
 
 SCHEMA = "lgd-lab-precommit/0.1"
@@ -55,7 +56,7 @@ def build(request: dict, precommit_id: str, created_at: str, source_issue: int |
         "source_issue": source_issue,
         "note": "Signed statement of the defining request fields. It is not a verdict; timestamp ordering needs an external anchor.",
     }
-    return receipt_integrity.sign_receipt(body, KEY_ID, _private_key())
+    return signer_authority.sign_object(body, KEY_ID, _private_key(), created_at)
 
 
 def verify(precommit: dict, request: dict) -> list[str]:

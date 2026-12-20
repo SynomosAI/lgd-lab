@@ -21,6 +21,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-lifecycle-event/0.1"
 KEY_ID = "lab-demo-20261220"
@@ -47,7 +48,7 @@ def build(event_id: str, action: str, target_report_id: str, effective_at: str, 
         "reason": reason,
         "note": "Lifecycle event. The signature binds this statement; it does not by itself verify signer authority.",
     }
-    return receipt_integrity.sign_receipt(doc, KEY_ID, _private_key())
+    return signer_authority.sign_object(doc, KEY_ID, _private_key(), effective_at)
 
 
 def verify_event(event: dict) -> list[str]:

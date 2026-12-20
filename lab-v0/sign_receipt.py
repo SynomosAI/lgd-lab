@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 DEFAULT_KEY_ID = "lab-demo-20261220"
 RECEIPTS = HERE / "receipts"
@@ -31,7 +33,7 @@ def _receipt_index() -> dict:
     return {p.stem: p for p in sorted(RECEIPTS.glob("LAB-*.json"))}
 
 
-def sign_file(path, key_id=DEFAULT_KEY_ID, seed_path=None) -> dict:
+def sign_file(path, key_id=DEFAULT_KEY_ID, seed_path=None, as_of=None) -> dict:
     path = Path(path)
     receipt = json.loads(path.read_text(encoding="utf-8"))
     registry = receipt_signing.load_signers()
@@ -41,7 +43,8 @@ def sign_file(path, key_id=DEFAULT_KEY_ID, seed_path=None) -> dict:
     private_key = receipt_signing.load_private_key(seed_path)
     if receipt_signing.b64e(receipt_signing.public_key_bytes(private_key)) != registry[key_id].get("public_key"):
         raise SystemExit("seed does not match the registered public key for %s" % key_id)
-    signed = receipt_integrity.sign_receipt(receipt, key_id, private_key)
+    signed = signer_authority.sign_object(receipt, key_id, private_key,
+                                           as_of or date.today().isoformat())
     errors = receipt_integrity.check_integrity(signed, registry)
     if errors:
         raise SystemExit("refusing to write a receipt that fails verification: " + "; ".join(errors))

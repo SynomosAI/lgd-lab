@@ -19,6 +19,7 @@ if str(HERE) not in sys.path:
 import claim_outcome  # noqa: E402
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-reliance/0.1"
 KEY_ID = "lab-demo-20261220"
@@ -51,7 +52,7 @@ def build(receipt: dict, requirement: dict, reliance_id: str, evaluated_at: str)
             "it cannot prove the underlying claim beyond the declared gates",
         ],
     }
-    return receipt_integrity.sign_receipt(body, KEY_ID, _private_key())
+    return signer_authority.sign_object(body, KEY_ID, _private_key(), evaluated_at)
 
 
 def verify(record: dict, receipt: dict) -> list[str]:
