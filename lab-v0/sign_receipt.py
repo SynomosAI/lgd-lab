@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Sign or verify a Lab receipt with the public demo signer.
 
-    python lab-v0/sign_receipt.py sign lab-v0/receipts/LAB-20261219-0001.json
-    python lab-v0/sign_receipt.py verify lab-v0/receipts/LAB-20261219-0001.json
+    python lab-v0/sign_receipt.py sign LAB-20261219-0001
+    python lab-v0/sign_receipt.py verify LAB-20261219-0001
 
 The seed in lab-v0/keys is public test material. It is not an identity, not a
 real trust anchor, and not independent validation. A valid signature proves
@@ -23,6 +23,12 @@ import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
 
 DEFAULT_KEY_ID = "lab-demo-20261220"
+RECEIPTS = HERE / "receipts"
+
+
+def _receipt_index() -> dict:
+    """Map report ids to checkout files; CLI input is a lookup key, never a path."""
+    return {p.stem: p for p in sorted(RECEIPTS.glob("LAB-*.json"))}
 
 
 def sign_file(path, key_id=DEFAULT_KEY_ID, seed_path=None) -> dict:
@@ -53,17 +59,18 @@ def verify_file(path) -> tuple[bool, list[str], str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=("sign", "verify"))
-    ap.add_argument("receipt")
-    ap.add_argument("--key-id", default=DEFAULT_KEY_ID)
-    ap.add_argument("--seed", default=None)
+    ap.add_argument("report_id")
     a = ap.parse_args(argv)
+    path = _receipt_index().get(a.report_id)
+    if path is None:
+        raise SystemExit("unknown report_id %r (known: %s)" % (a.report_id, ", ".join(sorted(_receipt_index()))))
     if a.action == "sign":
-        signed = sign_file(a.receipt, a.key_id, a.seed)
-        print(json.dumps({"signed": str(a.receipt), "key_id": a.key_id,
+        signed = sign_file(path)
+        print(json.dumps({"signed": path.name, "key_id": DEFAULT_KEY_ID,
                           "signature": signed["integrity"]["signature"]}, ensure_ascii=False))
         return 0
-    ok, errors, state = verify_file(a.receipt)
-    print(json.dumps({"file": str(a.receipt), "ok": ok, "signature_state": state, "errors": errors},
+    ok, errors, state = verify_file(path)
+    print(json.dumps({"file": path.name, "ok": ok, "signature_state": state, "errors": errors},
                      ensure_ascii=False, indent=2))
     return 0 if ok else 1
 
