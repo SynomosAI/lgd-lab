@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/lab-v0/test-run-manifest.schema.json",
+  "$id": "https://github.com/SynomosAI/lgd-lab/blob/main/lab-v0/test-run-manifest.schema.json",
   "title": "LGD Lab test run manifest",
   "type": "object",
   "required": [

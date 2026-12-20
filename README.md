@@ -8,7 +8,7 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 
 ## Start here
 
-- **Public site** — https://zhaoxinghua09-cell.github.io/lgd-lab/ — interactive overview: what LGD adds, four-outcome explorer, reports, boundaries and how to try (`site/`; design notes: `docs/LGD-LAB-SITE-DESIGN-BRIEF-20261220.md`).
+- **Public site** — https://synomosai.github.io/lgd-lab/ — interactive overview: what LGD adds, four-outcome explorer, reports, boundaries and how to try (`site/`; design notes: `docs/LGD-LAB-SITE-DESIGN-BRIEF-20261220.md`).
 - `lab-v0/wall.html` — the report wall prototype, including sample receipts and ORB's external ledger kept separate.
 - `lab-v0/digests/20261219.md` — the one-page manual daily digest (no scheduler implied).
 - `lab-v0/dossiers/SynomosAI-open-review-bench.html` — a sample standards-review dossier.
