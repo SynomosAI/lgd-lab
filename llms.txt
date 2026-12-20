@@ -13,7 +13,7 @@
 
 ## Interact (alpha)
 
-- Submit a request: open one GitHub issue with the "Lab test request" form.
+- Submit a request: open one GitHub issue with the "Lab test request" form. Submission alone does nothing; a maintainer may apply the `lab-run` label to run one allowlisted instrument and post a prototype auto-response (`.github/workflows/lab-auto.yml`, 2026-12-20).
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`

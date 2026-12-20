@@ -56,7 +56,7 @@ The sample stats (3 receipts) and the external ledger are deliberately separate.
 ## Lab Request v0 — local intake front door (2026-12-19)
 
 - `lab-request.schema.json`: required `claim` (≥20 chars), `evidence` (non-empty URL/path list), `requested_instrument` (`ORB` | `AITB`); optional `subject`, `negative_control`, `contact`, `notes`.
-- `lab_submit.py --request <json>` validates and writes `requests/REQ-<date>-NNNN.json` with `state: queued`, `answer_report_id: null`. **A queued request is not a verdict and no bench runs yet.**
+- `lab_submit.py --request <json>` validates and writes `requests/REQ-<date>-NNNN.json` with `state: queued`, `answer_report_id: null`. **A queued request is not a verdict.** Manual runs use `lab_runner.py`; the separate maintainer-triggered `lab-run` workflow can run one allowlisted instrument and post a prototype response (below).
 - `requests/REQ-20261219-0001.json` is the example request; `lab_submit.py --check` validates queued requests.
 - Tests: `python -m pytest test_lab_v0.py test_lab_submit.py -q` → **13 passed in 0.16s** (6 new for the intake: valid example, queued state, distinct ids, reject empty evidence, reject short claim/wrong instrument, existing requests valid).
 
@@ -174,6 +174,15 @@ Gates, checked in this fixed order and stopped at the first non-PASS gate:
 
 The result carries `outcome`, `first_blocking_gate`, four gate rows (`PASS`/`FAIL`/`NOT_EVALUATED`) and `not_claimed`. Gates after the blocking gate are recorded `NOT_EVALUATED` (“not reached”), not a second refusal. `as_of`/`valid_until` live in the claim requirement because the prototype receipts do not yet carry a validity window.
 
-Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). With the seven claim-outcome tests the self-contained 9-file suite is **51 passed**.
+Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). With the seven claim-outcome tests the self-contained 9-file suite is **55 passed**.
 
 This is a proposed **claim evaluation** prototype, not an accreditation, not an entitlement, and not a formal proof.
+
+
+## Maintainer-triggered automatic path (2026-12-20)
+
+`.github/workflows/lab-auto.yml` runs on `issues: labeled` only when the label is **`lab-run`**. A maintainer applies the label after reading the request; a submitter cannot trigger the jobs alone. `lab-v0/lab_auto.py` parses the GitHub issue-form markdown (`claim`, `evidence`, `requested_instrument`, optional `preset` / `test_design` / `domain_hints`), builds a request_id `REQ-<UTC date>-<issue number padded>` and runs `lab_submit.validate` before executing anything.
+
+It can run only the existing allowlist: **ORB probe** (pinned `SynomosAI/open-review-bench` at `a64b1f4…`) or **AITB demo/selftest in the Docker pilot** (pinned `AITB-Bench/aitb-bench` at `9fa74d20…`). The workflow writes `lab-auto-out/<request>.json`, `comment.md` and `lab-auto-result.json`, uploads the artifact and comments a short result on the issue. It never runs `test_design` as code, never accepts another preset, and never posts an approval/certification. Validation/run failure yields a comment saying no result was produced, not PASS.
+
+Boundary: the label path is a maintainer-triggered alpha prototype, not a public service; it depends on the two pinned external checkouts and the Docker pilot. `lab_runner.py` accepts `LAB_ORB_DIR`, `LAB_AITB_SRC`, `LAB_AITB_SERVER` overrides for local testing.
