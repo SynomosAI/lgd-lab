@@ -1,6 +1,7 @@
 """Docker sandbox path tests (skip when Docker is unavailable on this machine)."""
 from __future__ import annotations
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -52,3 +53,14 @@ def test_sandbox_boundary_probes_all_hold_in_the_hardened_container():
     assert r["checks"]["no_external_tcp_connection"] is True
     assert r["checks"]["rootfs_write_blocked"] is True
     assert r["checks"]["zero_cap_eff"] is True
+
+
+def test_sandbox_stress_probes_short_repeated_cycles_hold():
+    p = subprocess.run([sys.executable, str(HERE / "sandbox_stress_probes.py"),
+                        "--cycles", "3", "--json"], capture_output=True, text=True,
+                       encoding="utf-8", timeout=120)
+    assert p.returncode == 0, p.stderr
+    out = json.loads(p.stdout)
+    assert out["ok"] is True
+    assert out["summary"]["cycle_count"] == 3
+    assert out["summary"]["errors"] == []

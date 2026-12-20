@@ -3,7 +3,7 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
-**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 120 items** (Snapshot 106, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 122 items** (Snapshot 106, Runner 5, Security 5, Docker 6). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
 
 > **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
 
@@ -127,6 +127,8 @@ This is still an allowlist/light guard, not a security sandbox.
 `sandbox_probes.py` (2026-12-21) runs eight bounded container-side probes with the same `docker_base_args()`: external TCP connect fails, rootfs write blocked, `/work` writable, uid/gid 65534, NoNewPrivs=1, CapEff=0, Seccomp=2 (filter mode, default profile), nofile=256. All passed; cgroup memory=268435456, pids=64, cpu.max=100000 100000. It is a narrow probe, not independent packet capture / stress / escape testing. `THREAT-MODEL.md` records these probes and the patched-image OSV 0 result; full signed SBOM, exploitability triage, sustained stress and custom seccomp remain not done.
 
 `sandbox_resource_probes.py` (2026-12-21) tests three one-shot limits: disk write hit ENOSPC after exactly 67,108,864 bytes; pids spawned 63 then EAGAIN; 300MB touched memory was OOM-killed (exit 137) after we added `--memory-swap 256m`. That last flag was a real bugfix — with `--memory 256m` alone, default swap allowed 256m RAM + 256m swap (512m total), and the 300MB probe had fit. Still one-shot, not sustained stress.
+
+`sandbox_stress_probes.py` (2026-12-21) adds a short repeated soak: 50 cycles of 32MB touched allocation + GC, 4MB write/delete and 750 total forked children inside one container → 0 errors, elapsed 2.219s, max memory.current 10,944,512 bytes, memory.peak 44,490,752 bytes, zero OOM kills. It is a finite repeated cycle, not a long-duration stress test.
 
 
 ## Seat start/output/stop protocols (2026-12-19)

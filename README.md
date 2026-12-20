@@ -108,6 +108,6 @@ Not automatic: arbitrary claims, arbitrary AITB presets, `test_design` execution
 
 ## Numbers — single source (2026-12-20)
 
-Headline counts for this snapshot live in [lab-v0/numbers.json](lab-v0/numbers.json): **13 test files**, **121 items** — Snapshot 106, Runner 5, Security 5, Docker 5. Old figures (9/12 files, 85/99 passed) are historical only and are not the current state. Change the JSON together with the run that produced it.
+Headline counts for this snapshot live in [lab-v0/numbers.json](lab-v0/numbers.json): **13 test files**, **122 items** — Snapshot 106, Runner 5, Security 5, Docker 6. Old figures (9/12 files, 85/99 passed) are historical only and are not the current state. Change the JSON together with the run that produced it.
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)

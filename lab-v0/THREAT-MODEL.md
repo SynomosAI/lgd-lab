@@ -60,7 +60,7 @@ OSV history on 2026-12-21: Debian slim 35 → 21 matches; official Alpine base 4
 - [~] partial inventory: 28 apk entries + Alpine:v3.25 OSV querybatch **0 records on the patched image ID** (official base had 4 busybox); earlier Debian:13 screens were 35 then 21 — no full signed SBOM or exploitability triage
 - [ ] custom seccomp/AppArmor profile tuned and tested (not done; default left enabled)
 - [~] one bounded container-side TCP probe returned `network_connected=false` (2026-12-21); independent observation/egress proof still not done
-- [ ] sustained resource-limit stress test (not done)
+- [~] short repeated cycles passed (50 cycles: memory/disk/750 forks, 0 errors, 0 OOM kills; 2.219s) — long-duration sustained stress not done
 
 ## Boundaries
 
@@ -101,3 +101,7 @@ and not an independent audit.
 | pids | 63 children spawned then `errno=11` (EAGAIN) under pids-limit 64 | pids limit enforced |
 
 This found a real hardening bug in our earlier flag set: `--memory 256m` alone did not cap the memory+swap envelope at 256MB. `--memory-swap 256m` fixes it. The resource probes are one-shot, finite tests, not a sustained stress test.
+
+## Short repeated resource cycles (2026-12-21)
+
+`python lab-v0/sandbox_stress_probes.py --cycles 50 --json` ran 50 consecutive cycles inside one hardened container: 32MB touched allocation + GC, 4MB write/delete in `/work`, and every other cycle 30 forked children (25×30 = 750 forks). Observed: **0 errors, elapsed 2.219s, max `memory.current` 10,944,512 bytes, memory.peak 44,490,752 bytes, memory events oom_kill=0, work_used=0 after each cycle**. A Docker integration test runs 3 cycles. This is a short repeated soak, not a long-duration stress test.
