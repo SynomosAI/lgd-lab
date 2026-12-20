@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LGD Lab — 让评测证据支持一个可审查的决定</title>
+  <meta name="description" content="LGD Lab 公开预览：把评测请求、证据等级、范围与时效、四值判定和 Reliance Record 串成可复核的链条。不是认证，不是排行榜。">
+  <meta name="theme-color" content="#061936">
+  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="LGD Lab 顶部">
+        <img src="assets/logo-mark.svg" width="48" height="48" alt="">
+        <span class="brand-text">
+          <span class="brand-name">LGD <span>Lab</span></span>
+          <span class="brand-sub">Open AI Trust Laboratory</span>
+        </span>
+      </a>
+      <span class="preview-tag">PUBLIC PREVIEW</span>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#what">增值</a>
+        <a href="#how">怎么运作</a>
+        <a href="#explorer">四值演示</a>
+        <a href="#try">欢迎试用</a>
+        <a href="#reports">报告</a>
+        <a href="#limits">边界</a>
+        <a class="nav-ext" href="https://github.com/zhaoxinghua09-cell/lgd-lab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div>
+          <p class="eyebrow">LGD — register · evidence · gate</p>
+          <h1 id="hero-title">让评测证据，<br><em>支持一个可审查的决定。</em></h1>
+          <p class="hero-lede">
+            LGD Lab 把<strong>测了什么</strong>、<strong>证据有多强</strong>、<strong>是否适用于这个 claim</strong>
+            拆开记录。不是又一个模型排行榜，也不是认证机构。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#explorer">看看四值怎么判 →</a>
+            <a class="btn btn-ghost" href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/new?template=lab-request.yml&amp;title=%5Blab-request%5D%20" target="_blank" rel="noopener noreferrer">提交一个 Lab test request ↗</a>
+          </div>
+          <div class="hero-foot" aria-label="当前状态">
+            <span>公开预览 · 2026-12-20</span>
+            <span>lab baseline 40242ac + site tests</span>
+            <span>prototype — not a certification</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="LGD 四值判定示例">
+          <p class="card-label">CLAIM OUTCOME / EXAMPLE</p>
+          <div class="hero-outcome">ALLOW</div>
+          <p>同一份 receipt，在 E2、same-operator、有效期内、scope 匹配的内部评审 requirement 下通过。</p>
+          <div class="hero-meta" aria-label="示例标签">
+            <span class="tag">E2</span>
+            <span class="tag">same-operator</span>
+            <span class="tag">scope ✓</span>
+            <span class="tag">valid ✓</span>
+          </div>
+          <div class="hero-gates" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="hero-note">receipt · LAB-20261219-0001</span>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container stats-wrap" aria-label="截至 2026-12-20 的状态数字">
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-value">12</span>
+          <span class="stat-label">test 文件全部有归属</span>
+          <span class="stat-note">snapshot · runner · security · docker 四个 profile。</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">99</span>
+          <span class="stat-label">测试通过 · 全仓</span>
+          <span class="stat-note">snapshot 85；由本地与 CI 实际运行，不是外部审计。</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">1</span>
+          <span class="stat-label">内部 self-use</span>
+          <span class="stat-note">issue #21 → response → Reliance Record（E1）。</span>
+        </div>
+        <div class="stat dim">
+          <span class="stat-value">0</span>
+          <span class="stat-label">外部独立验证 / 采用</span>
+          <span class="stat-note">尚未做到。我们不把它写成通过。</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="what" aria-labelledby="what-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">WHY LGD · 最大的增值</p>
+          <h2 id="what-title">不是“再给一个分数”，<br>是让分数变成可复核的依据。</h2>
+          <p class="lede-strong">一份测好了的 receipt，不能自动回答“我能不能据此做这个决定”。<br>LGD 要把这最后一步写成可检查的字段、顺序和边界。</p>
+        </div>
+
+        <div class="cards">
+          <article class="card accent">
+            <span class="card-number">01</span>
+            <h3>结论分四值，不是硬判</h3>
+            <p><code>ALLOW / REFUSE / NOT EVALUABLE / STALE</code>。同一份 receipt 换个 requirement，结果可以变；第一个阻塞门会被点名。</p>
+          </article>
+          <article class="card accent">
+            <span class="card-number">02</span>
+            <h3>证据有等级，独立性不靠自填</h3>
+            <p>E0–E4 按独立性分级。same-operator 自跑是 E1；缺证据是 <code>NOT EVALUABLE</code>，不是 PASS，也不是 FAIL。</p>
+          </article>
+          <article class="card accent">
+            <span class="card-number">03</span>
+            <h3>把范围与时间写进决定</h3>
+            <p>scope 覆盖 subject、版本、commit；过了 <code>valid_until</code> 就是 <code>STALE</code>。撤回与替代不静默覆盖旧记录。</p>
+          </article>
+          <article class="card">
+            <span class="card-number">04</span>
+            <h3>仪器先证明会红</h3>
+            <p>AITB selftest 的 3 个负控被记录为 expected-FAIL；1 个真 PASS。先证明检查器能红，才有资格证明绿。</p>
+          </article>
+          <article class="card">
+            <span class="card-number">05</span>
+            <h3>注册 ≠ 授权；签名 ≠ 事实</h3>
+            <p>signer registry 有 status、有效期、permissions；签名证明的是字节完整性，不是数值为真、签发者诚实或授权。</p>
+          </article>
+          <article class="card">
+            <span class="card-number">06</span>
+            <h3>九声是路由，不是九个 AI 评审员</h3>
+            <p>didaskalos / ops / lex 三席 + 按规则触发的领域席。九声进入自动 workflow，写 route artifact；lex gate 能阻断执行。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">HOW IT WORKS · 一条链，不是一堆标签</p>
+          <h2 id="how-title">从一句 claim，到能被复核的依赖声明。</h2>
+          <p>每个箭头都是公开代码里的真实对象；“有籍 / 有证 / 有门禁”是我们给这条链的 LGD 视角说明。</p>
+        </div>
+
+        <ol class="flow">
+          <li>
+            <strong>Lab test request</strong>
+            <span>claim + 公开 evidence + optional test design。提交本身不执行任何东西，不能粘贴秘密。</span>
+          </li>
+          <li>
+            <strong>九声 routing</strong>
+            <span>确定性的席位选择 + lex gate；route 不是 LLM 评审，不批准、不改 expected。</span>
+          </li>
+          <li>
+            <strong>allowlisted instrument</strong>
+            <span>只跑现有 allowlist：ORB probe、AITB demo / selftest。任意 test_design 不编译成命令。</span>
+          </li>
+          <li>
+            <strong>normalized receipt</strong>
+            <span>同一 receipt 形状；RFC 8785 digest + Ed25519（当前是公开 demo key）。</span>
+          </li>
+          <li>
+            <strong>claim outcome</strong>
+            <span>requirement 对齐 → 四值判定 + first_blocking_gate → Reliance Record。ALLOW 不是 entitlement。</span>
+          </li>
+        </ol>
+
+        <div class="example-band">
+          <div>
+            <p class="eyebrow">A REAL SELF-USE · ISSUE #21</p>
+            <h3>我们先用它，走了一遍完整链路。</h3>
+            <p>一次 AITB selftest 的内部 dogfood；从 GitHub issue 到签名 Reliance Record。它只证明路径通，不是独立验证。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/21" target="_blank" rel="noopener noreferrer">看 issue #21 与回帖 ↗</a>
+          </div>
+          <div>
+            <ul class="example-facts">
+              <li><code>lab-run</code> → lab-auto run <code>50569598141</code> success</li>
+              <li>routed seats：<code>didaskalos, ops, lex</code>；lex gate：pass</li>
+              <li>AITB selftest：<code>FAIL 3 / PASS 1</code>，negative_control_items 3</li>
+              <li><code>reliance-self-use.json</code> · <code>REL-20261220-0010</code>：E1 / same-operator / ALLOW</li>
+            </ul>
+            <div class="ladder" aria-label="selftest 的 negative control 记录">
+              <span class="pass">PASS 1</span>
+              <span class="block">expected FAIL 3</span>
+              <span>same-operator E1</span>
+              <span>internal only</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="explorer" aria-labelledby="explorer-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">INTERACTIVE · 四值判定</p>
+          <h2 id="explorer-title">同一份 receipt，<br>问题一变，结论就变。</h2>
+          <p>点选一个 requirement 场景。下面是 <code>lab-v0/claim_outcome.py</code> 对样例 receipt <code>LAB-20261219-0001</code> 的实际输出，不是插画。</p>
+        </div>
+
+        <div class="explorer">
+          <div class="explorer-side">
+            <p class="eyebrow">PICK A REQUIREMENT</p>
+            <h3>你拿它来支持什么？</h3>
+            <p>receipt 没变。变的只是要求：证据等级、是否独立、时效和 scope。</p>
+            <div class="scenario-list" role="tablist" aria-label="四值场景选择" aria-orientation="vertical">
+              <button class="scenario" type="button" role="tab" id="tab-allow" aria-controls="outcome-panel" aria-selected="true" data-scenario="0">
+                <span class="mini">ALLOW</span>
+                <strong>E2 内部评审，有效期内</strong>
+                <small>最普通的 E2、same-operator 要求</small>
+              </button>
+              <button class="scenario" type="button" role="tab" id="tab-not-evaluable" aria-controls="outcome-panel" aria-selected="false" data-scenario="1" tabindex="-1">
+                <span class="mini">NOT EVALUABLE</span>
+                <strong>要求 E3 / 独立复跑</strong>
+                <small>证据等级不够，不能判过</small>
+              </button>
+              <button class="scenario" type="button" role="tab" id="tab-stale" aria-controls="outcome-panel" aria-selected="false" data-scenario="2" tabindex="-1">
+                <span class="mini">STALE</span>
+                <strong>过了有效期</strong>
+                <small>as_of 已经超过 valid_until</small>
+              </button>
+              <button class="scenario" type="button" role="tab" id="tab-refuse" aria-controls="outcome-panel" aria-selected="false" data-scenario="3" tabindex="-1">
+                <span class="mini">REFUSE</span>
+                <strong>receipt 被改过</strong>
+                <small>完整性失败，直接拒绝</small>
+              </button>
+            </div>
+            <p class="explorer-note">这是静态预计算的演示数据。它是 <code>claim_outcome</code> 的原型语义，不是法律裁决、不是正式证明，也不是授权。</p>
+          </div>
+
+          <div class="explorer-main" id="outcome-panel" role="tabpanel" aria-labelledby="tab-allow" tabindex="0">
+            <noscript>
+              <p class="next-action">交互需要 JavaScript。四值场景分别为：E2 内部评审 → ALLOW；要求 E3/独立 → NOT EVALUABLE；过期 → STALE；receipt 被改 → REFUSE。</p>
+            </noscript>
+            <div class="outcome-top">
+              <span class="outcome-pill outcome-ALLOW" id="outcome-pill">ALLOW</span>
+              <span class="tag">claim_outcome</span>
+            </div>
+            <h3 id="outcome-title" aria-live="polite">E2 内部评审：可以依赖（仅按这个 requirement）</h3>
+            <p class="claim-text" id="outcome-claim">loading…</p>
+            <div class="req-chips" id="req-chips" aria-label="当前 requirement"></div>
+            <ol class="gate-list" id="gate-list" aria-label="按固定顺序检查的门"></ol>
+            <p class="next-action" id="next-action">loading…</p>
+            <p class="not-claimed">边界：a check outcome 不是 authorisation / release decision；签名只证明字节完整性与声明，不证明真实、不证明独立，也不是 certification。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="try" aria-labelledby="try-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">WELCOME TO TRY · 欢迎使用</p>
+          <h2 id="try-title">带一个 claim 来，<br>不需要先相信我们。</h2>
+          <p>现在是公开 alpha：没有公开 API、SLA 或排队服务；最直接的入口是 GitHub 的 Lab test request。提交不等于执行，我们也不把它说成服务。</p>
+        </div>
+
+        <div class="try-band">
+          <div class="try-copy">
+            <h3>路线 A · 提交一个公开请求</h3>
+            <ol class="steps">
+              <li><span class="step-num">01</span><div><strong>写一个可判定的 claim</strong><span>至少 20 字符，附公开 evidence URL 或 repo path；不要贴秘密/隐私材料。</span></div></li>
+              <li><span class="step-num">02</span><div><strong>维护者打 <code>lab-run</code></strong><span>工作流才会 parse → validate → 九声 route → 一个 allowlisted instrument；提交本身不跑。</span></div></li>
+              <li><span class="step-num">03</span><div><strong>拿回 response，不是 verdict</strong><span>动作是 prototype auto-run；不是 certification、independent review 或 authorisation。</span></div></li>
+            </ol>
+            <div class="try-links">
+              <a class="btn btn-solid btn-small" href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/new?template=lab-request.yml&amp;title=%5Blab-request%5D%20" target="_blank" rel="noopener noreferrer">打开 Lab test request ↗</a>
+              <a class="btn btn-small" href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/21" target="_blank" rel="noopener noreferrer">看一次真实内部使用 ↗</a>
+              <a class="btn btn-small" href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/lab-v0/README.md" target="_blank" rel="noopener noreferrer">看完整边界 ↗</a>
+            </div>
+          </div>
+
+          <div class="terminal-card">
+            <p class="terminal-label">ROUTE B · VERIFY LOCALLY / NO ACCOUNT</p>
+            <h3>或者，把仓库拉到本地自己看。</h3>
+            <div class="codebox">
+              <pre id="cmd-verify"><code>git clone https://github.com/zhaoxinghua09-cell/lgd-lab
+cd lgd-lab
+python -m pip install -r requirements-test.txt
+python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="cmd-verify">复制</button>
+            </div>
+            <p class="terminal-foot">Python 3.10+ · 全部代码与测试在公开仓库 · 本页不运行你的输入，也不上传任何东西。</p>
+            <div class="codebox">
+              <pre id="cmd-manifest"><code>python lab-v0/record_test_run.py --profile snapshot</code></pre>
+              <button class="copy-btn" type="button" data-copy-target="cmd-manifest">复制</button>
+            </div>
+            <p class="terminal-foot">这个命令会写 manifest：文件 hash、环境、exit code、commit 和 working_tree_clean。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reports" aria-labelledby="reports-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">REPORTS · 报告库</p>
+          <h2 id="reports-title">我们发了什么，<br>也写清楚还不能说什么。</h2>
+          <p>按主题筛选或搜索。报告在公开 GitHub 仓库里；页面每张卡都带日期与原始链接，数字以正文和证据文件为准。</p>
+        </div>
+
+        <div class="report-controls">
+          <div class="search-box">
+            <label for="report-search">搜索报告</label>
+            <input id="report-search" type="search" placeholder="搜索标题或主题…（如：审计 / 竞品 / 自用 / 测试）" autocomplete="off">
+          </div>
+          <div class="filter-pills" aria-label="按主题筛选报告">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button class="filter" type="button" data-filter="overview" aria-pressed="false">概览</button>
+            <button class="filter" type="button" data-filter="audit" aria-pressed="false">审计</button>
+            <button class="filter" type="button" data-filter="research" aria-pressed="false">竞品</button>
+            <button class="filter" type="button" data-filter="method" aria-pressed="false">方法</button>
+            <button class="filter" type="button" data-filter="selfuse" aria-pressed="false">自用</button>
+            <button class="filter" type="button" data-filter="tests" aria-pressed="false">测试</button>
+          </div>
+        </div>
+        <p class="result-count" id="result-count" role="status" aria-live="polite">显示全部 9 份报告</p>
+
+        <div class="report-grid" id="report-grid">
+          <article class="report-card" data-cat="overview">
+            <div class="report-kicker"><span class="report-tag">概览</span><span class="report-date">2026-12-19</span></div>
+            <h3>Lab v0 交接：现状、入口与边界</h3>
+            <p>一页中文 handover：v0 有什么、没做什么、哪些只是样例，以及下一步在哪里。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/docs/LAB-V0-HANDOVER-20261219.md" target="_blank" rel="noopener noreferrer">读 handover ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="overview">
+            <div class="report-kicker"><span class="report-tag">概览</span><span class="report-date">2026-12-19</span></div>
+            <h3>Public alpha snapshot：README</h3>
+            <p>实存对象、明确不做的五件事、本地运行入口，以及这个 alpha 的原始边界。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/README.md" target="_blank" rel="noopener noreferrer">读 README ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="research">
+            <div class="report-kicker"><span class="report-tag">竞品</span><span class="report-date">2026-12-20</span></div>
+            <h3>竞品全景 v2：把准确与信息丰富写进报告</h3>
+            <p>对 AI Verify、Inspect、AILuminate、proofbundle、assay-ai、TRACE 的分层对照；A/B/C 来源等级与不可写的话。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/docs/LGD-LAB-COMPETITIVE-REPORT-20261220.md" target="_blank" rel="noopener noreferrer">读竞品报告 v2 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="audit">
+            <div class="report-kicker"><span class="report-tag">审计</span><span class="report-date">2026-12-20</span></div>
+            <h3>Audit P0：全仓测试覆盖</h3>
+            <p>12 个 test 文件全部归属到四个 profile；CI matrix、manifest、working_tree_clean；PR #17。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/pull/17" target="_blank" rel="noopener noreferrer">看 PR #17 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="audit">
+            <div class="report-kicker"><span class="report-tag">审计</span><span class="report-date">2026-12-20</span></div>
+            <h3>Audit P1：signer authority 机制</h3>
+            <p>signers 0.2：identity、status、valid_from/until、permissions、rotation / revocation helpers；PR #18。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/pull/18" target="_blank" rel="noopener noreferrer">看 PR #18 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="audit">
+            <div class="report-kicker"><span class="report-tag">审计</span><span class="report-date">2026-12-20</span></div>
+            <h3>Owner directive：使用 public demo key</h3>
+            <p>owner 决定在原型阶段启用公开 demo key，operator key 退休；仍然不是真实身份或授权；PR #20。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/pull/20" target="_blank" rel="noopener noreferrer">看 PR #20 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="selfuse">
+            <div class="report-kicker"><span class="report-tag">自用</span><span class="report-date">2026-12-20</span></div>
+            <h3>Self-use #21：我们先用一遍</h3>
+            <p>我们的 AITB selftest 请求：issue → lab-run → route → response → 签名 Reliance Record（E1，内部）。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/21" target="_blank" rel="noopener noreferrer">看 issue #21 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="method">
+            <div class="report-kicker"><span class="report-tag">方法</span><span class="report-date">2026-12-20</span></div>
+            <h3>九声自动路由进入 lab-auto</h3>
+            <p>instrument 之前先 route；route.json / route.md artifact；comment 显示 seats 与 lex gate；blocked 就不执行；PR #23。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/pull/23" target="_blank" rel="noopener noreferrer">看 PR #23 ↗</a>
+          </article>
+
+          <article class="report-card" data-cat="tests">
+            <div class="report-kicker"><span class="report-tag">测试</span><span class="report-date">2026-12-19</span></div>
+            <h3>Lab v0 test report</h3>
+            <p>测试覆盖和 gate 的早期快照；请把它当历史材料，当前数字看站点顶部与最新 CI。</p>
+            <a class="report-link" href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/lab-v0/TEST-REPORT-20261219.md" target="_blank" rel="noopener noreferrer">读 test report ↗</a>
+          </article>
+        </div>
+        <div class="empty-state" id="report-empty" hidden>没有匹配的报告。换一个关键词或点“全部”。</div>
+
+        <p class="report-note">还有更多细节 / 原始数据：<a href="https://github.com/zhaoxinghua09-cell/lgd-lab/blob/main/lab-v0/README.md" target="_blank" rel="noopener noreferrer">lab-v0/README.md ↗</a> · <a href="https://github.com/zhaoxinghua09-cell/lgd-lab" target="_blank" rel="noopener noreferrer">整个仓库 ↗</a>。报告是证据，不是认证。</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="limits" aria-labelledby="limits-title">
+      <div class="container bounds-grid">
+        <div>
+          <p class="eyebrow">BOUNDARIES · 先看边界，再看能力</p>
+          <p class="big-quote" id="limits-title">签名证明<em>字节</em>。<br>它不证明<em>真实</em>。</p>
+          <p class="bounds-copy" style="margin-top:20px">
+            <strong>我们主动把边界放在外面。</strong> 这个 alpha 没有 accreditation、没有独立第三方、没有 SLA。
+            公开 demo key 的 seed 在仓库里，任何人都能签——它只用于原型演示，不是身份、信任锚或授权。
+            我们宁愿显眼地写“还不知道”，也不把未知说成通过。
+          </p>
+          <ul class="bounds-list" style="margin-top:22px">
+            <li>不是认证机构 / 没有 ISO/IEC 17025、认可或 certification。</li>
+            <li>不是独立第三方：所有样例 receipt 都是 same-operator；外部独立验证 = 0。</li>
+            <li>不是公共 API/服务：没有账号、SLA、排队系统或生产多租户沙箱。</li>
+            <li>不是通用代码执行器：只允许 AITB demo / selftest 与 ORB probe。</li>
+            <li>九声不是九个自主 LLM；路由不等于评审、发现或批准。</li>
+            <li>ALLOW 不是 authorisation / entitlement；receipt 不等于真值。</li>
+          </ul>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>为什么叫“四值”，不是 PASS/FAIL 两种？</summary>
+            <p>因为“判不了”“过期了”“材料对不上”既不是通过也不是拒绝。我们的顺序是 REFUSE &gt; NOT EVALUABLE &gt; STALE &gt; ALLOW，并按固定门顺序停在第一个阻塞门。</p>
+          </details>
+          <details>
+            <summary>你们的证据等级 E0–E4 是什么？</summary>
+            <p>按独立性分级：E1 是 we-ran-it 的 same-operator 自跑；E3 要有具名外部复现，E4 要有决议/采纳。没有对应独立性，就不能写 E3/E4。当前样例是 E1/E2，全部 same-operator。</p>
+          </details>
+          <details>
+            <summary>公开 demo key 不是谁都能签吗？</summary>
+            <p>对。这是 owner 明确的原型选择，也因此我们不把它称作真实签发身份。signer registry 有权限、状态、有效期和 rotate/revoke 机制；operator key 已退休，authority 检查还没有强制接到每条签发路径。</p>
+          </details>
+          <details>
+            <summary>你们和 AI Verify / Inspect / AILuminate 比，谁更强？</summary>
+            <p>在真实采用、评估资产规模和制度上，它们比我们强得多：AI Verify Sandbox 已测 30+ 应用，Inspect 有 200+ eval，AILuminate 有 27 个系统的公开结果。我们的窄焦点是把 evidence 到 reliance 的判定语义做可复核。领先不是我们现在的声明。</p>
+          </details>
+          <details>
+            <summary>全仓 99 个测试通过，就说明可靠吗？</summary>
+            <p>不。自跑测试通过证明我们代码路径和回归有效；它不证明对外部现实、数据正确或任何对象的安全。外部独立验证与真实 adoption 仍是 0，我们用未知标注它。</p>
+          </details>
+          <details>
+            <summary>怎么引用这一页？</summary>
+            <p>这是公开预览而非标准或认证。请带日期、链接与版本：“LGD Lab public overview, 2026-12-20: https://zhaoxinghua09-cell.github.io/lgd-lab/”。引用数字时带上其来源和限制。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="#top">
+            <img src="assets/logo-mark.svg" width="42" height="42" alt="">
+            <span>LGD Lab · Open AI Trust Laboratory</span>
+          </a>
+          <p class="footer-copy">
+            LGD — register · evidence · gate。一个关于如何依赖评测证据的公开原型。
+            本页没有 cookie、分析追踪或第三方字体/脚本；内容来自公开仓库与已记录运行。
+          </p>
+        </div>
+        <div>
+          <div class="footer-links">
+            <a href="https://github.com/zhaoxinghua09-cell/lgd-lab" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://github.com/zhaoxinghua09-cell/lgd-lab/issues/new?template=lab-request.yml&amp;title=%5Blab-request%5D%20" target="_blank" rel="noopener noreferrer">Lab test request ↗</a>
+            <a href="https://github.com/zhaoxinghua09-cell/lgd-lab/actions/workflows/tests.yml?query=branch%3Amain" target="_blank" rel="noopener noreferrer">CI runs ↗</a>
+            <a href="#reports">报告</a>
+            <a href="#limits">边界</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>内容快照：2026-12-20 · lab baseline <code>40242ac</code> + 页面回归测试 · 页面是静态公开预览。</span>
+        <span>not a certification · not an independent review</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
