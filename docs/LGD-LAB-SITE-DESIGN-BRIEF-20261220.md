@@ -90,3 +90,13 @@
 - 公共页 **默认英文**（`<html lang="en">`）；所有正文、导航、报告卡、FAQ、错误/空状态都是英文。
 - 顶栏保留一个中文按钮 **“中文”**（`lang="zh-CN"`），点击到中文 handover：`docs/LAB-V0-HANDOVER-20261219.md`。不是伪造整页翻译；按钮明确是 handover 链接。
 - JS 里的 gate label / outcome title / result count / copy feedback 也切为英文，避免英文页里夹中文标签。
+
+
+## 10. SynomosAI 母品牌核心（owner 提供的 2026-12-20 截图）
+
+- 采用：`SynomosAI` — **Human & AI, Living and Evolving Together.** / 人与 AI，共生共进。
+- 品牌哲学：**Symbiosis · Governance · Co-evolution** / 共生 · 共治 · 共进化。
+- 页面只在底部 `#synomosai` 区块出现母品牌：不覆盖 LGD Lab 的 `Test · Verify · Trust` 实验室口号、不放在首屏抢走“我能怎么用”的信息。
+- 连接句：LGD Lab 是 ecosystem 的 evidence workbench（测仪器、记运行、显式写边界）；页面仍保留 `not a certification` 与 demo key 边界。
+- 母品牌文案是“哲学/why”，不能替代独立证据/四值/权限；我们不用“共生”修饰结果 verdict。
+- 完整组织文化规划：`docs/LGD-LAB-ORGANIZATIONAL-CULTURE-20261220.md`（v0.1 草案）。
