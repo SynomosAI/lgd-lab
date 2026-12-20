@@ -1,0 +1,21 @@
+{
+  "schema": "lgd-lab-dispute/0.1",
+  "dispute_id": "DISP-20261220-0001",
+  "target_reliance_id": "REL-20261220-0001",
+  "challenged_gate": "evidence_level",
+  "counterexample_sha256": "fed1905684789751a62ace610602c6a563ad00ee82a12cea3b0ecfbcb4316687",
+  "reason": "Example only: an unreviewed counterexample is alleged; this is not a finding.",
+  "filed_at": "2026-12-20",
+  "status": "open",
+  "note": "A signed challenge only. It is not a finding and does not itself change a decision.",
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "88b9ef9059c37f86b3fca5a77a0526e820da0a266674b5a544474e20b20b0e43",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "2zPVSUGbUVz+G+mVW4qayQo52iGzX4KNFM0JMaiBibXMwQrNsTgTNK35Dr1X3MWFKIFzl1NkOEM4NZFg/vqFBw=="
+    }
+  }
+}

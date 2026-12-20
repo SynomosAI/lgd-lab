@@ -24,6 +24,7 @@ import precommitment
 import sample_audit
 import witness
 import lifecycle
+import dispute
 
 
 def _rs():
@@ -237,8 +238,25 @@ def test_claim_outcome_not_evaluable_when_evidence_level_is_too_low():
     out = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E3"))
     assert out["outcome"] == "NOT EVALUABLE"
     assert out["first_blocking_gate"] == "evidence_level"
-    assert out["gates"][1]["status"] == "NOT_EVALUATED"
-    assert all(g["status"] == "NOT_EVALUATED" for g in out["gates"][2:])
+    assert out["gates"][2]["status"] == "NOT_EVALUATED"
+    assert all(g["status"] == "NOT_EVALUATED" for g in out["gates"][3:])
+
+
+def test_scope_match_gate_allows_matching_subject_and_blocks_a_different_commit():
+    r = lab_v0.load()[0]
+    scope = {"subject": {"project_id": "SynomosAI/open-review-bench"}}
+    matched = claim_outcome.evaluate_claim(r, _claim_req(scope=scope))
+    assert matched["outcome"] == "ALLOW"
+    assert [g["name"] for g in matched["gates"]] == list(claim_outcome.GATE_ORDER)
+    assert [g["status"] for g in matched["gates"]][1] == "PASS"
+
+    wrong_scope = {"subject": {"project_id": "SynomosAI/open-review-bench",
+                              "commit_sha": "0" * 40}}
+    blocked = claim_outcome.evaluate_claim(r, _claim_req(scope=wrong_scope))
+    assert blocked["outcome"] == "NOT EVALUABLE"
+    assert blocked["first_blocking_gate"] == "scope_match"
+    assert "does not match" in blocked["gates"][1]["detail"]
+    assert "subject/version/scope" in blocked["next_action"]
 
 
 def test_claim_outcome_not_evaluable_when_independence_is_required_but_absent():
@@ -520,3 +538,20 @@ def test_lifecycle_does_not_override_higher_priority_and_rejects_tamper():
     bad = copy.deepcopy(withdraw)
     bad["reason"] = "changed after signature"
     assert any("payload_sha256 mismatch" in e for e in lifecycle.verify_event(bad))
+
+
+def test_dispute_example_is_a_signed_open_challenge_not_a_finding():
+    dispute_record = json.loads((HERE / "dispute-example.json").read_text(encoding="utf-8"))
+    assert dispute.verify(dispute_record) == []
+    assert dispute_record["status"] == "open"
+    assert len(dispute.open_disputes(dispute_record["target_reliance_id"], [dispute_record])) == 1
+    assert dispute.open_disputes("REL-some-other-record", [dispute_record]) == []
+
+
+def test_dispute_tamper_and_invalid_counterexample_digest_are_rejected():
+    dispute_record = json.loads((HERE / "dispute-example.json").read_text(encoding="utf-8"))
+    bad = copy.deepcopy(dispute_record)
+    bad["reason"] = "changed after signing"
+    assert any("payload_sha256 mismatch" in e for e in dispute.verify(bad))
+    with pytest.raises(ValueError):
+        dispute.build("DISP-TEST", "REL-TEST", "evidence_level", "not-a-hash", "bad hash", "2026-12-20")

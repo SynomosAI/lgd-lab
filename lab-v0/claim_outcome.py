@@ -19,7 +19,7 @@ from datetime import date
 from receipt_integrity import check_integrity
 
 SCHEMA = "lgd-lab-claim-outcome/0.1"
-GATE_ORDER = ("receipt_integrity", "evidence_level", "independence", "freshness")
+GATE_ORDER = ("receipt_integrity", "scope_match", "evidence_level", "independence", "freshness")
 RANKS = {"E0": 0, "E1": 1, "E2": 2, "E3": 3, "E4": 4}
 OUTCOMES = ("REFUSE", "NOT EVALUABLE", "STALE", "ALLOW")
 
@@ -37,6 +37,14 @@ def _gate(name, status, detail):
     return {"name": name, "status": status, "detail": detail}
 
 
+def _scope_leaves(scope, prefix=()):
+    if isinstance(scope, dict):
+        for k, v in scope.items():
+            yield from _scope_leaves(v, prefix + (k,))
+    else:
+        yield prefix, scope
+
+
 def evaluate_claim(receipt: dict, requirement: dict) -> dict:
     """Evaluate a claim requirement against one receipt.
 
@@ -44,6 +52,7 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
       required_evidence_level : E0..E4 (default E0)
       require_independent     : bool (default False)
       as_of, valid_until      : ISO dates; both required for a freshness PASS
+      scope                   : optional nested dict; every leaf must exactly match the receipt
       claim_id, claim         : optional display fields
 
     Gate status is PASS / FAIL / NOT_EVALUATED. A blocking gate determines the
@@ -65,9 +74,39 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
             gates.append(_gate("receipt_integrity", "FAIL", "; ".join(errs)))
             blocking, outcome = "receipt_integrity", "REFUSE"
         else:
-            gates.append(_gate("receipt_integrity", "PASS", "payload_sha256 matches; signature state is unsigned (not verified)"))
+            gates.append(_gate("receipt_integrity", "PASS", "payload_sha256 and Ed25519 signature verify; authorship is not truth"))
 
-    # 2. Evidence level.
+    # 2. Scope: is this receipt about the subject/version the requirement names?
+    if blocking is None:
+        scope = requirement.get("scope")
+        if scope is None:
+            gates.append(_gate("scope_match", "PASS", "no structured scope requirement declared"))
+        elif not isinstance(scope, dict) or not scope:
+            gates.append(_gate("scope_match", "NOT_EVALUATED", "scope must be a non-empty object"))
+            blocking, outcome = "scope_match", "NOT EVALUABLE"
+        else:
+            scope_errors = []
+            for path, wanted in _scope_leaves(scope):
+                cur = receipt
+                found = True
+                for part in path:
+                    if isinstance(cur, dict) and part in cur:
+                        cur = cur[part]
+                    else:
+                        found = False
+                        break
+                label = ".".join(str(x) for x in path)
+                if not found:
+                    scope_errors.append("missing scope field %s" % label)
+                elif cur != wanted:
+                    scope_errors.append("scope field %s does not match" % label)
+            if scope_errors:
+                gates.append(_gate("scope_match", "NOT_EVALUATED", "; ".join(scope_errors)[:700]))
+                blocking, outcome = "scope_match", "NOT EVALUABLE"
+            else:
+                gates.append(_gate("scope_match", "PASS", "all declared scope fields match the receipt"))
+
+    # 3. Evidence level.
     if blocking is None:
         required = requirement.get("required_evidence_level", "E0")
         have = receipt.get("evidence_level")
@@ -80,7 +119,7 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
         else:
             gates.append(_gate("evidence_level", "PASS", "receipt has %s, requirement is %s" % (have, required)))
 
-    # 3. Independence requirement.
+    # 4. Independence requirement.
     if blocking is None:
         if not requirement.get("require_independent", False):
             gates.append(_gate("independence", "PASS", "independent reproduction was not required for this claim"))
@@ -90,7 +129,7 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
             gates.append(_gate("independence", "NOT_EVALUATED", "an independent run is required; the receipt does not declare one"))
             blocking, outcome = "independence", "NOT EVALUABLE"
 
-    # 4. Freshness. The prototype has no receipt-level valid_until yet, so the
+    # 5. Freshness. The prototype has no receipt-level valid_until yet, so the
     # requirement carries the window explicitly.
     if blocking is None:
         as_of = _parse_date(requirement.get("as_of"))
@@ -119,6 +158,9 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
     elif blocking == "receipt_integrity":
         next_action = ("provide an intact, correctly signed receipt; a changed body or an invalid "
                        "signature is not repaired by argument")
+    elif blocking == "scope_match":
+        next_action = ("obtain a receipt whose subject/version/scope matches the declared requirement; "
+                       "a receipt about another subject or commit does not support this claim")
     elif blocking == "evidence_level":
         next_action = ("submit evidence at the required level (E3+ requires an independent rerun), "
                        "then evaluate this claim again")
@@ -143,7 +185,7 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
         "not_claimed": [
             "a check outcome is not an authorisation or a release decision",
             "this does not prove the claim beyond the gates named here",
-            "no signature verification exists in this prototype; unsigned is not authenticity",
+            "a valid signature proves authorship of this digest only; it is not truth or authority",
             "not a certification, accreditation or independent third-party review",
         ],
     }
