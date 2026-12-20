@@ -663,41 +663,40 @@ def test_test_inventory_covers_every_test_lab_file_exactly_once():
 def test_signer_authority_requires_active_permitted_key_in_validity_window():
     receipt = lab_v0.load()[0]
     signers = receipt_signing.load_signers()
-    # The public demo key still verifies cryptographically, but is NOT allowed
-    # to act as a real signing authority.
-    assert any("status is 'test_only'" in e for e in
-               signer_authority.check_object_authority(receipt, "2026-12-20", signers))
-    assert signer_authority.check_authority(
-        "lgd-lab-operator-20261220", "sign_receipt", "2026-12-20", signers) == []
+    # Per owner directive, the public demo key is the active prototype signing key.
+    assert signer_authority.check_object_authority(receipt, "2026-12-20", signers) == []
+    # The operator key is retired after the owner chose the demo key.
+    assert any("status is 'retired'" in e for e in signer_authority.check_authority(
+        "lgd-lab-operator-20261220", "sign_receipt", "2026-12-20", signers))
 
     expired = copy.deepcopy(signers)
-    expired["lgd-lab-operator-20261220"]["valid_until"] = "2026-12-19"
+    expired["lab-demo-20261220"]["valid_until"] = "2026-12-19"
     assert any("expired" in e for e in
                signer_authority.check_authority(
-                   "lgd-lab-operator-20261220", "sign_receipt", "2026-12-20", expired))
+                   "lab-demo-20261220", "sign_receipt", "2026-12-20", expired))
 
     revoked = copy.deepcopy(signers)
-    revoked["lgd-lab-operator-20261220"]["status"] = "revoked"
+    revoked["lab-demo-20261220"]["status"] = "revoked"
     assert any("status is 'revoked'" in e for e in
                signer_authority.check_authority(
-                   "lgd-lab-operator-20261220", "sign_receipt", "2026-12-20", revoked))
+                   "lab-demo-20261220", "sign_receipt", "2026-12-20", revoked))
 
     narrow = copy.deepcopy(signers)
-    narrow["lgd-lab-operator-20261220"]["permissions"] = ["sign_reliance"]
+    narrow["lab-demo-20261220"]["permissions"] = ["sign_reliance"]
     assert any("not permitted to sign_receipt" in e for e in
                signer_authority.check_authority(
-                   "lgd-lab-operator-20261220", "sign_receipt", "2026-12-20", narrow))
+                   "lab-demo-20261220", "sign_receipt", "2026-12-20", narrow))
 
 
 def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
     registry = json.loads((HERE / "signers.json").read_text(encoding="utf-8"))
-    old_id = "lgd-lab-operator-20261220"
+    old_id = "lab-demo-20261220"
     new_signer = copy.deepcopy([s for s in registry["signers"] if s["key_id"] == old_id][0])
-    new_signer["key_id"] = "lgd-lab-operator-rotated"
+    new_signer["key_id"] = "lab-demo-rotated"
     rotated = signer_authority.rotate_signer(registry, old_id, new_signer,
                                              "2026-12-20", "test rotation")
     old = [s for s in rotated["signers"] if s["key_id"] == old_id][0]
-    assert old["status"] == "retired" and old["successor"] == "lgd-lab-operator-rotated"
+    assert old["status"] == "retired" and old["successor"] == "lab-demo-rotated"
     assert rotated["history"][-1]["event"] == "rotate"
     assert rotated["revision"] == registry.get("revision", 1) + 1
 

@@ -137,6 +137,6 @@
 
 ## 审计整改 P1（部分）追加（2026-12-20）：signer authority mechanics
 
-- `signers.json` 0.2：identity/key_class/status/valid_from/valid_until/permissions + revision/history。现有两个 key：operator `lgd-lab-operator-20261220` active（私钥 seed 在 repo 外，不入库）与 public demo `lab-demo-20261220` test_only/permissions []。样例 receipt 仍是 demo 签的公共 fixture，不通过 authority check；尚未用 operator 重签任何样例。
+- `signers.json` 0.2：identity/key_class/status/valid_from/valid_until/permissions + revision/history。**按 owner 指令**：public demo `lab-demo-20261220` 恢复 active、permissions 全部（仍是 public test key，不是真实身份）；operator `lgd-lab-operator-20261220` 保留为 retired/unused（私钥在 repo 外，不用于签发）。样例 receipt 仍是 demo-signed fixtures，authority 检查按 demo 身份通过，但仍不是独立验证。
 - `signer_authority.py`：check_authority / check_object_authority / revoke_signer / rotate_signer；测试 expired/revoked/缺权限/rotation/重复 revoke。Snapshot 82 passed、全部 96 passed。
-- 边界：authority 检查是独立层，不是 `receipt_integrity` 的自动全部默认；operator key 已 provision 但未用于重签样例，且未在所有签名路径强制；history 还是 registry JSON，不是签名 append-only ledger。
+- 边界：authority 检查是独立层，不是 `receipt_integrity` 的自动全部默认；未在所有签名路径强制；history 还是 registry JSON，不是签名 append-only ledger。

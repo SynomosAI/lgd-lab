@@ -8,10 +8,18 @@
       "public_key": "owu/t/A1k/CQ1SgE9jUQl1121LCRY56TQ0yQCXL3+P8=",
       "label": "public demo test signer",
       "identity": "LGD Lab public demo signer (not a real identity)",
-      "status": "test_only",
+      "status": "active",
       "valid_from": "2026-12-20",
       "valid_until": "9999-12-31",
-      "permissions": [],
+      "permissions": [
+        "sign_receipt",
+        "sign_reliance",
+        "sign_precommit",
+        "sign_lifecycle",
+        "sign_dispute",
+        "sign_adjudication",
+        "sign_qualification"
+      ],
       "key_class": "public_demo"
     },
     {
@@ -20,7 +28,7 @@
       "public_key": "pZTeMBCNJkpxmMeumsRtN74Vfoh4KS/V21oe20hat98=",
       "label": "LGD Lab operator signer",
       "identity": "LGD Lab operator (private seed stored outside the public repository)",
-      "status": "active",
+      "status": "retired",
       "valid_from": "2026-12-20",
       "valid_until": "2027-12-31",
       "permissions": [
@@ -32,10 +40,12 @@
         "sign_adjudication",
         "sign_qualification"
       ],
-      "key_class": "operator"
+      "key_class": "operator",
+      "retired_at": "2026-12-20",
+      "retired_reason": "owner directive: use the public demo key for the prototype phase"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "history": [
     {
       "event": "provision_operator",
@@ -43,6 +53,13 @@
       "at": "2026-12-20",
       "reason": "provision LGD Lab operator key; private seed outside repo",
       "revision": 2
+    },
+    {
+      "event": "owner_directive_use_demo_key",
+      "key_id": "lab-demo-20261220",
+      "at": "2026-12-20",
+      "reason": "owner chose the public demo key for prototype signing; operator key retired/unused",
+      "revision": 3
     }
   ]
 }
