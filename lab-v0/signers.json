@@ -1,12 +1,28 @@
 {
-  "schema": "lgd-lab-signers/0.1",
-  "note": "Demo/test signer only. The seed is public in this repository, so this is NOT a real identity, NOT a trust anchor, and NOT independent validation. It exists to exercise Ed25519 signing and verification on the sample receipts.",
+  "schema": "lgd-lab-signers/0.2",
+  "note": "Demo/test signer only. This seed is public in the repository: NOT a real identity, NOT a trust anchor, NOT independent validation. Permissions and validity below are policy mechanics exercised with the public demo key.",
   "signers": [
     {
       "key_id": "lab-demo-20261220",
       "alg": "Ed25519",
       "public_key": "owu/t/A1k/CQ1SgE9jUQl1121LCRY56TQ0yQCXL3+P8=",
-      "label": "public demo test signer"
+      "label": "public demo test signer",
+      "identity": "LGD Lab public demo signer (not a real identity)",
+      "status": "active",
+      "valid_from": "2026-12-20",
+      "valid_until": "9999-12-31",
+      "permissions": [
+        "sign_receipt",
+        "sign_reliance",
+        "sign_precommit",
+        "sign_lifecycle",
+        "sign_dispute",
+        "sign_adjudication",
+        "sign_qualification"
+      ],
+      "key_class": "public_demo"
     }
-  ]
+  ],
+  "revision": 1,
+  "history": []
 }
