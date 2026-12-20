@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you cite this LGD Lab snapshot, use the version DOI and the source commit in this file. This is an alpha preview, not a certification or external validation."
+title: "LGD Lab — Open AI Trust Laboratory: alpha paper artifact snapshot"
+abstract: >-
+  LGD Lab is a public alpha prototype for a small assurance laboratory: one
+  receipt shape, a public report wall, request intake, a nine-seat routing
+  layer, and runners for ORB and AITB. Code and executable scripts are
+  Apache-2.0; documentation, reports, data, fixtures and receipts are CC BY
+  4.0; brand names and logos are not licensed. This is an alpha preview,
+  not a service, not an accredited laboratory, not a certification, and
+  not externally reviewed.
+type: software
+authors:
+  - family-names: Zhao
+    given-names: Xinghua
+    alias: "Steven Zhao"
+    orcid: "https://orcid.org/0009-0001-0512-1237"
+    affiliation: "Independent researcher — personal regulatory-knowledge and agent-governance project"
+version: "0.1.0-paper-snapshot-2026-12-20"
+date-released: 2026-12-20
+doi: "10.5281/zenodo.25455845"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25455845"
+    description: "Version DOI: LGD Lab alpha paper artifact snapshot, 2026-12-20. Exact bytes are in this Zenodo record."
+  - type: doi
+    value: "10.5281/zenodo.25455844"
+    description: "Concept DOI: the LGD Lab artifact series."
+license: Apache-2.0
+license-url: "https://github.com/SynomosAI/lgd-lab/blob/main/NOTICE.md"
+repository-code: "https://github.com/SynomosAI/lgd-lab"
+url: "https://synomosai.github.io/lgd-lab/"
+keywords:
+  - AI assurance
+  - trust laboratory
+  - receipt verification
+  - four-outcome adjudication
+  - negative controls
+  - agent governance
+  - alpha prototype
+notes: >-
+  Licence layering: Apache-2.0 for code and executable scripts, CC BY 4.0 for
+  documentation, reports, data, fixtures and receipts; brand names/logos are
+  not licensed. See NOTICE.md, LICENSE and LICENSE-TEXT. The licence does not
+  change alpha status or imply certification/endorsement.
