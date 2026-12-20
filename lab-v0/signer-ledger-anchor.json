@@ -1,0 +1,16 @@
+{
+  "schema": "lgd-lab-signer-ledger-anchor/0.1",
+  "ledger_schema": "lgd-lab-signer-ledger/0.1",
+  "entries": 2,
+  "tail_sha256": "3f300f87f45e7a3bf0ec4bf2c73c8674e90c897446c89791e2c8cc5b80bb6f05",
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "1fba46dbc89c233f734f3e5e18e9a0e334442b9b1f7ee8aca435c5256ba4563a",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "WKmUhTpl48RXVIWKFw16xgNBk9LUFVmvcVDsdW3yQLQOFc+Ffxi3DXd7lIv+yyBis2/HMh6rp6wkR96HjRBfCg=="
+    }
+  }
+}
