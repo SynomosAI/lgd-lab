@@ -1,6 +1,6 @@
 # LGD Lab public site
 
-Static, dependency-free public preview. Served from this directory by GitHub Pages.
+Static, dependency-free public preview. Served from this directory by GitHub Pages. **English is the default page language; the “中文” button in the top nav links to the Chinese handover document.**
 
 ## Preview locally
 
