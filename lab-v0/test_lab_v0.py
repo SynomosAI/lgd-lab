@@ -844,3 +844,45 @@ def test_site_explorer_scenarios_are_the_real_claim_outcome_results():
         assert got["first_blocking_gate"] == scenario["result"]["first_blocking_gate"]
         assert [(g["name"], g["status"]) for g in got["gates"]] == [
             (g["name"], g["status"]) for g in scenario["result"]["gates"]]
+
+
+def test_remediation_registry_audit_finds_37_codes_and_5_actionable():
+    import remediation_check
+    reg = remediation_check.load_registry()
+    r = remediation_check.audit_registry(reg)
+    assert r["ok"] and r["errors"] == []
+    assert r["counts"]["codes"] == 37
+    assert r["counts"]["actionable_v1"] == 5
+    assert r["counts"]["text_only_v0"] == 32
+
+
+def test_remediation_check_classifies_ready_manual_and_not_evaluable():
+    import remediation_check
+    reg = remediation_check.load_registry()
+    ready = remediation_check.classify_finding("BATCH_ROOT_ABSENT", reg)
+    assert ready["state"] == "ready"
+    assert ready["next_command"] and ready["where_to_fix"] and ready["expected_when_fixed"]
+    manual = remediation_check.classify_finding("CLAIM_UNMAPPED", reg)
+    assert manual["state"] == "manual"
+    unknown = remediation_check.classify_finding("NOT_A_REASON_CODE", reg)
+    assert unknown["state"] == "not_evaluable"
+
+
+def test_remediation_after_state_never_turns_one_cleared_code_into_pass():
+    import remediation_check
+    reg = remediation_check.load_registry()
+    cleared = remediation_check.check("BATCH_ROOT_ABSENT", reg, after=[])
+    assert cleared["findings"][0]["state"] == "cleared_on_recheck"
+    assert "not a PASS" in cleared["findings"][0]["why"]
+    assert cleared["scope"].endswith("not a safety claim")
+    still = remediation_check.check("BATCH_ROOT_ABSENT", reg, after=["BATCH_ROOT_ABSENT"])
+    assert still["findings"][0]["state"] == "still_present"
+
+
+def test_malformed_actionable_entry_is_not_evaluable_not_ready():
+    import remediation_check
+    reg = {"codes": {"X": {"kind": "actionable_v1", "what_to_change": {"en": "do X"},
+                            "next_command": "run x", "where_to_fix": "x"}}}
+    r = remediation_check.classify_finding("X", reg)
+    assert r["state"] == "not_evaluable"
+    assert "expected_when_fixed" in r["why"]
