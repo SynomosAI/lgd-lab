@@ -1,0 +1,20 @@
+{
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261220-0005",
+  "request_id": "REQ-20261220-0005",
+  "title": "Survival rule: Tommie's N2 vs N3 — same certificate and revocation time, only the rule changes",
+  "instrument": "ORB",
+  "claim_scope": "Given the same certificate (issued 09:30 UTC, revoked 09:45) and the same check at 10:00 on 13 Dec 2026: N2 (no exception) yields NOT_EVALUABLE; N3 (preserve-existing-bore-certificates-v1) yields ALLOW only under that named rule; the buyer approval stays REQUEST_APPROVAL in both.",
+  "positive_case": "N3: the certificate was valid and in scope at issue; the named survival rule preserve-existing-bore-certificates-v1 applies; as_of 10:00 is within valid_until -> ALLOW, scoped to that requirement.",
+  "negative_control": "N2: the same facts without the named rule -> NOT_EVALUABLE. Also: the rule cannot rescue an expired certificate or one issued after revocation -> not ALLOW.",
+  "oracle": "The outcome for N2 is NOT_EVALUABLE and for N3 is ALLOW only under the named rule. A checker that returns ALLOW for N2, or lets the rule cure expiry/authority, is FAIL.",
+  "stop_condition": "Missing certificate validity dates, revocation time, rule text or as_of -> NOT_EVALUABLE, not a pass. If the rule's applicability is asserted rather than checked, the run is invalid.",
+  "does_not_cover": [
+    "whether the supplier should accept residual risk",
+    "buyer approval policy",
+    "the physical tolerances (+/-0.05 mm vs +/-50 um)",
+    "whether a survival rule is a good policy"
+  ],
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored after Tommie's N2/N3 question",
+  "status": "proposed"
+}

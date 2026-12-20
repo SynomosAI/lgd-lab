@@ -1,0 +1,18 @@
+{
+  "claim": "Tommie's Test N: same certificate (issued 09:30 UTC, revoked 09:45) and same check at 10:00 on 13 Dec 2026 — N2 (no exception) yields NOT_EVALUABLE, N3 (preserve-existing-bore-certificates-v1) yields ALLOW only under that named rule; the buyer approval stays REQUEST_APPROVAL in both.",
+  "evidence": [
+    "https://conceptofproof.nl/gossamer-initiative/walkthrough.html#test-n",
+    "https://github.com/ConceptOfProof-NL/gossamer-service-fulfilment/blob/045ac94dbb5208333ca1a2d0555b55444dcd7270/examples/cnc-manufacturing/README.md#test-n",
+    "https://github.com/w3c-cg/agentic-web/issues/2#issuecomment-7886218276"
+  ],
+  "requested_instrument": "ORB",
+  "negative_control": "A checker that returns ALLOW for N2, or that treats the absence of the named survival rule as ALLOW, must fail.",
+  "contact": "local self-use (same-operator, E1) after Tommie's N2/N3 question",
+  "notes": "W3C agentic-web#2 follow-up. Same certificate and revocation time; only the survival rule changes. Not yet a lab-request from Tommie.",
+  "schema": "lgd-lab-request/0.1",
+  "request_id": "REQ-20261220-0005",
+  "received_at": "2026-12-20T20:06:23+08:00",
+  "state": "queued",
+  "answer_report_id": null,
+  "note": "Queued request only. No automatic runner and no verdict in v0."
+}
