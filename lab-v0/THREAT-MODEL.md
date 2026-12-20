@@ -41,10 +41,10 @@ docker run --rm --pull=never --network=none --ipc=none --read-only
   --ulimit nofile=256:256 --ulimit nproc=64:64
   -u 65534:65534
   -v <AITB_SRC>:/src:ro -w /work
-  python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50
+  python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
 ```
 
-Image digest was observed on 2026-12-20 with `docker image inspect python:3.13-slim` (Docker 29.7.2). Re-pin deliberately; do not silently go back to a tag.
+Initial digest was observed 2026-12-20; refreshed 2026-12-21 to the digest above after an OSV screen: the old image had 35 Debian:13 OSV-matched records across 8 of 87 packages, the refreshed one has 21 across 8. This is a match count, not a severity or exploitability judgement. Re-pin deliberately; do not silently go back to a tag.
 
 ## Supply-chain checklist (partial, not a badge)
 
@@ -57,7 +57,7 @@ Image digest was observed on 2026-12-20 with `docker image inspect python:3.13-s
 - [x] memory / CPU / pid / open-file limits
 - [x] negative-control unit test for unpinned image and command flags
 - [ ] independent registry signature / provenance verification (not done)
-- [ ] SBOM + CVE scan of the image (not done)
+- [~] partial OS package inventory (87 dpkg entries) + Debian:13 OSV querybatch (35 records old / 21 records refreshed image; 8 packages) — full signed SBOM and exploitability triage not done
 - [ ] custom seccomp/AppArmor profile tuned and tested (not done; default left enabled)
 - [~] one bounded container-side TCP probe returned `network_connected=false` (2026-12-21); independent observation/egress proof still not done
 - [ ] sustained resource-limit stress test (not done)
