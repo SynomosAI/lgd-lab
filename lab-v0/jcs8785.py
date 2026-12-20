@@ -26,7 +26,6 @@ from __future__ import annotations
 import decimal
 import json
 import math
-import sys
 
 SHORT = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f",
          "\n": "\\n", "\r": "\\r", "\t": "\\t"}
@@ -117,16 +116,3 @@ def canonicalize(obj):
             parts.append(_escape_string(k).encode("utf-8") + b":" + canonicalize(obj[k]))
         return b"{" + b",".join(parts) + b"}"
     raise TypeError("value of type %r is not JSON" % type(obj))
-
-
-def main():
-    if len(sys.argv) < 2:
-        print("usage: jcs.py <input.json>")
-        return 2
-    doc = json.load(open(sys.argv[1], encoding="utf-8-sig"))
-    sys.stdout.buffer.write(canonicalize(doc) + b"\n")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

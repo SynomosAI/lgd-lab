@@ -208,17 +208,16 @@ def _load_receipts(root: Path) -> list[dict]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=("build", "verify"))
-    ap.add_argument("--receipts", default=str(HERE / "receipts"))
-    ap.add_argument("--log", default=str(HERE / "receipt-log.json"))
     a = ap.parse_args(argv)
-    receipts = _load_receipts(Path(a.receipts))
+    receipts = _load_receipts(HERE / "receipts")
+    log_path = HERE / "receipt-log.json"
     if a.action == "build":
         log = build_log(receipts)
-        Path(a.log).write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        log_path.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(json.dumps({"tree_size": log["tree_size"], "root_sha256": log["root_sha256"],
                           "checkpoint_key": log["checkpoint"]["key_id"]}, ensure_ascii=False))
         return 0
-    log = json.loads(Path(a.log).read_text(encoding="utf-8"))
+    log = json.loads(log_path.read_text(encoding="utf-8"))
     errors = verify_log(log, receipts)
     print(json.dumps({"ok": not errors, "tree_size": log.get("tree_size"), "errors": errors},
                      ensure_ascii=False, indent=2))
