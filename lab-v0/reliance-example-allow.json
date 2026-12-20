@@ -10,7 +10,12 @@
     "required_evidence_level": "E2",
     "require_independent": false,
     "as_of": "2026-12-20",
-    "valid_until": "2026-12-31"
+    "valid_until": "2026-12-31",
+    "scope": {
+      "subject": {
+        "project_id": "SynomosAI/open-review-bench"
+      }
+    }
   },
   "receipt": {
     "report_id": "LAB-20261219-0001",
@@ -23,7 +28,12 @@
     {
       "name": "receipt_integrity",
       "status": "PASS",
-      "detail": "payload_sha256 matches; signature state is unsigned (not verified)"
+      "detail": "payload_sha256 and Ed25519 signature verify; authorship is not truth"
+    },
+    {
+      "name": "scope_match",
+      "status": "PASS",
+      "detail": "all declared scope fields match the receipt"
     },
     {
       "name": "evidence_level",
@@ -45,19 +55,19 @@
   "not_claimed": [
     "a check outcome is not an authorisation or a release decision",
     "this does not prove the claim beyond the gates named here",
-    "no signature verification exists in this prototype; unsigned is not authenticity",
+    "a valid signature proves authorship of this digest only; it is not truth or authority",
     "not a certification, accreditation or independent third-party review",
     "a signed reliance record is not an authorisation or entitlement",
     "it cannot prove the underlying claim beyond the declared gates"
   ],
   "integrity": {
     "canonicalization": "RFC8785",
-    "payload_sha256": "03c552046ad7f75c989a25f29ee1a0c8eb2118768fdb7e84f07b9aae29921937",
+    "payload_sha256": "28ca4c5815ced519b8294772361025fd9e9db9efce0b15ffaf978d4d64622908",
     "signature": {
       "state": "signed",
       "alg": "Ed25519",
       "key_id": "lab-demo-20261220",
-      "signature": "7MJ1vUeQF5uLySgWEHN9p69I+hrm1TieY+4y5xomnwHO9nlcMNda8KY1dwxXOQKhN+1k8+57WFjIClKHfQzUBQ=="
+      "signature": "puw0VYpw625zNf3/n2qgqGrR4pPoWg+Y77o3zB1gMneiHYRdGipUigAGkT3/K57hEltcU76SUbIRgoml/8Z1CA=="
     }
   }
 }
