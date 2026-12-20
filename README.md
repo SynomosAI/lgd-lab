@@ -24,35 +24,19 @@ or signs. The plugin metadata is in `dsh-plugin/README.md`.
 
 ![LGD Lab local receipt verifier, ALLOW example](docs/assets/lgd-lab-verify-20261220.png)
 
-## The path through the lab — flowchart
+## How a test result is reported — the card
 
-Rendered page (GitHub Pages after merge): https://synomosai.github.io/lgd-lab/lab-flow.html
+| | |
+|---|---|
+| **What I ran** | `tests/test_auditability_examples.py` @ `w3c-cg/ai-agent-protocol` `8427202d28` |
+| **Command** | `python -m unittest test_auditability_examples -v` |
+| **Observed** | `Ran 14 tests in 0.002s — OK` (exit 0) |
+| **Shows** | the four result classes; negative vectors (tampered, out of scope, replayed, malformed) reject |
+| **Does not show** | my own run, same-operator (E1); not an independent verdict |
+| **Re-run it** | [PR #54](https://github.com/w3c-cg/ai-agent-protocol/pull/54) · lab: https://github.com/SynomosAI/lgd-lab |
 
-```mermaid
-flowchart TD
-  A["Lab test request<br/>GitHub issue form · lab_submit.py"] --> B["REQ-… queued"]
-  B --> C["nine-seat routing<br/>didaskalos · ops · lex"]
-  C --> D{"registered<br/>execution?"}
-  D -->|"HIT — orb.probe / aitb.demo"| E["response — not a verdict"]
-  D -->|"MISS / HUMAN"| F["author ticket<br/>AT-… draft_needs_author"]
-  F --> G["lab-spec<br/>positive · negative control · oracle · stop"]
-  G --> H["register in lab-catalog"]
-  H --> D
-  E --> I["receipt: per-gate result<br/>→ report wall"]
-  I --> J["next request · reuse"]
-  J --> A
-```
-
-```mermaid
-flowchart LR
-  R["receipt + stated requirement"] --> G1["1 receipt_integrity"] --> G2["2 scope_match"] --> G3["3 evidence_level"] --> G4["4 independence"] --> G5["5 freshness"] --> L["ALLOW"]
-  X["REFUSE · NOT_EVALUABLE · STALE<br/>first_blocking_gate = this gate<br/>later gates: NOT_EVALUATED"]
-  G1 -.-> X
-  G2 -.-> X
-  G3 -.-> X
-  G4 -.-> X
-  G5 -.-> X
-```
+Template (Chinese, six-row card / table): [docs/TEMPLATES-REPLY-20261220.md](docs/TEMPLATES-REPLY-20261220.md)
+· rendered card: https://synomosai.github.io/lgd-lab/test-report-card.html
 
 ## Start here
 

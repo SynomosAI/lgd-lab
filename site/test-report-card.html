@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test report in a reply — card template</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d0d7de; --soft:#f6f8fa; --accent:#0969da; --warn:#9a6700; --warnbg:#fff8c5; }
+  html { background:#eef1f4; }
+  body { margin:0; padding:26px 0 30px; font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); }
+  .wrap { width: 820px; margin:0 auto; }
+  .cap { font:600 12px/1.4 -apple-system,"Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#57606a; margin:0 2px 9px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 1px 0 rgba(31,35,40,.04); overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th { width:132px; text-align:left; vertical-align:top; padding:11px 14px 11px 16px; font-size:13px; color:var(--ink); border-top:1px solid var(--line); white-space:nowrap; }
+  tr:first-child th, tr:first-child td { border-top:0; }
+  td { padding:11px 16px 11px 0; vertical-align:top; border-top:1px solid var(--line); }
+  th .b { display:inline-block; background:#eaeef2; border-radius:4px; padding:0 6px; line-height:22px; }
+  code { font:12.5px/1.5 ui-monospace,SFMono-Regular,"Cascadia Mono",Consolas,monospace; background:var(--soft); border-radius:4px; padding:1px 5px; }
+  .mut { color:var(--muted); }
+  tr.bound th .b { background:var(--warnbg); }
+  tr.bound td { color:#4d2d00; }
+  a { color:var(--accent); text-decoration:none; }
+  .foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:var(--muted); }
+  .chip { color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cap" style="display:flex;align-items:center;gap:10px"><img src="assets/lgd-lab-logo.png" alt="LGD Lab" style="height:26px;width:auto;display:block"><span>Test report in a reply — paste this card</span></div>
+  <div class="card">
+    <table>
+      <tr><th><span class="b">What I ran</span></th><td><code>tests/test_auditability_examples.py</code> @ <code>w3c-cg/ai-agent-protocol</code> <code>8427202d28</code></td></tr>
+      <tr><th><span class="b">Command</span></th><td><code>python -m unittest test_auditability_examples -v</code></td></tr>
+      <tr><th><span class="b">Observed</span></th><td><code>Ran 14 tests in 0.002s — OK</code> <span class="mut">(exit 0)</span></td></tr>
+      <tr><th><span class="b">Shows</span></th><td>the four result classes; negative vectors (tampered, out of scope, replayed, malformed) reject</td></tr>
+      <tr class="bound"><th><span class="b">Does not show</span></th><td>my own run, same-operator (E1); not an independent verdict</td></tr>
+      <tr><th><span class="b">Re-run it</span></th><td><a href="https://github.com/w3c-cg/ai-agent-protocol/pull/54">PR #54</a> · lab: <a href="https://github.com/SynomosAI/lgd-lab">https://github.com/SynomosAI/lgd-lab</a></td></tr>
+    </table>
+  </div>
+  <div class="foot"><span class="chip">Observed = what it actually printed · never edited</span><span class="chip">alpha · not a certification</span> <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh" height="20"></a></div>
+</div>
+</body>
+</html>
