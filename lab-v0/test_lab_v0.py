@@ -684,7 +684,7 @@ def test_test_inventory_covers_every_test_lab_file_exactly_once():
         listed.extend(profile["files"])
     on_disk = sorted("lab-v0/" + p.name for p in HERE.glob("test_lab_*.py"))
     assert sorted(listed) == on_disk
-    assert len(listed) == len(set(listed)) == 12
+    assert len(listed) == len(set(listed)) == len(on_disk)
     assert set(record_test_run.PROFILES) == {"snapshot", "runner", "security", "docker"}
 
 

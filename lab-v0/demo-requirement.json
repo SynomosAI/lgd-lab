@@ -1,0 +1,13 @@
+{
+  "claim_id": "CLI-DEMO-ALLOW",
+  "claim": "LAB-20261219-0001 may be used as E2 evidence for this internal review before 2026-12-31",
+  "required_evidence_level": "E2",
+  "require_independent": false,
+  "as_of": "2026-12-20",
+  "valid_until": "2026-12-31",
+  "scope": {
+    "subject": {
+      "project_id": "SynomosAI/open-review-bench"
+    }
+  }
+}

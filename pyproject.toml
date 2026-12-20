@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lgd-lab"
+version = "0.1.0"
+description = "LGD Lab prototype: inspect signed evidence receipts and four-outcome reliance checks."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=42"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "jsonschema>=4.26"]
+
+[project.scripts]
+lgd-lab = "lgd_lab.cli:main"
+lgd-lab-mcp = "lgd_lab.mcp_server:main"
+
+[project.urls]
+Homepage = "https://synomosai.github.io/lgd-lab/"
+Repository = "https://github.com/SynomosAI/lgd-lab"
+
+[tool.setuptools]
+include-package-data = true
+packages = ["lgd_lab"]
+
+[tool.setuptools.package-dir]
+lgd_lab = "lab-v0"
+
+[tool.setuptools.package-data]
+lgd_lab = ["*.json", "*.schema.json", "receipts/*.json"]

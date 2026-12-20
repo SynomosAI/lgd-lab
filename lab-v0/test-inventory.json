@@ -12,10 +12,11 @@
         "lab-v0/test_lab_plan.py",
         "lab-v0/test_lab_author_ticket.py",
         "lab-v0/test_lab_spec_check.py",
-        "lab-v0/test_lab_digest.py"
+        "lab-v0/test_lab_digest.py",
+        "lab-v0/test_lab_entry_points.py"
       ],
       "scope": "public snapshot self-contained subset; excludes ORB/AITB checkouts and Docker tests",
-      "requires": ["python3.13", "requirements-test.txt"]
+      "requires": ["python3.13", "requirements-test.txt", "node (browser verifier parity; skipped if absent)"]
     },
     "runner": {
       "files": ["lab-v0/test_lab_runner.py"],
