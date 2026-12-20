@@ -124,12 +124,13 @@ def docker_available():
         return False
 
 
-def docker_command(preset):
-    """Build the hardened pilot command. No daemon call; safe to unit-test.
+def docker_base_args(extra_before_image=None):
+    """Common hardened pilot flags + interpreter command prefix.
 
-    The policy is deliberately narrow: digest-pinned local image, no network,
-    read-only root, small tmpfs work area, non-root uid, all caps dropped,
-    no-new-privileges, IPC off, and pid/memory/CPU/open-file limits.
+    No daemon call. No source mount here; callers append their own short
+    `python -c` expression after this list. The policy is deliberately narrow:
+    digest-pinned image, no network, read-only root, tmpfs work, non-root uid,
+    all caps dropped, no-new-privileges, IPC off, and pid/memory/CPU/file limits.
     The Docker default seccomp profile is left in place (not disabled).
     """
     return [
@@ -143,10 +144,16 @@ def docker_command(preset):
         "-u", "65534:65534",
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         "-e", "PYTHONUNBUFFERED=1", "-e", "AITB_RUNS=/work/runs",
-        "-v", "%s:/src:ro" % str(AITB_SRC).replace("\\", "/"),
-        "-w", "/work", DOCKER_IMAGE,
-        "python", "-c", _DOCKER_COPY_RUN, "--json", preset,
+        *(extra_before_image or []),
+        "-w", "/work", DOCKER_IMAGE, "python", "-c",
     ]
+
+
+def docker_command(preset):
+    """Build the hardened AITB preset command. No daemon call; safe to unit-test."""
+    return docker_base_args([
+        "-v", "%s:/src:ro" % str(AITB_SRC).replace("\\", "/"),
+    ]) + [_DOCKER_COPY_RUN, "--json", preset]
 
 
 def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):

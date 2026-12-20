@@ -59,7 +59,7 @@ Image digest was observed on 2026-12-20 with `docker image inspect python:3.13-s
 - [ ] independent registry signature / provenance verification (not done)
 - [ ] SBOM + CVE scan of the image (not done)
 - [ ] custom seccomp/AppArmor profile tuned and tested (not done; default left enabled)
-- [ ] egress proof from independent observation (not done)
+- [~] one bounded container-side TCP probe returned `network_connected=false` (2026-12-21); independent observation/egress proof still not done
 - [ ] sustained resource-limit stress test (not done)
 
 ## Boundaries
@@ -68,3 +68,23 @@ Image digest was observed on 2026-12-20 with `docker image inspect python:3.13-s
 - The container still runs on a trusted Docker daemon; Docker daemon access is root-level.
 - Single trusted operator only; not a multi-tenant service.
 - Future changes to `lab_runner.docker_command()` must keep the negative-control tests; if a flag is removed, that is a policy change, not an implementation detail.
+
+## Observed boundary probes (2026-12-21)
+
+`python lab-v0/sandbox_probes.py --json` runs inside the same `docker_base_args()`
+hardening (no AITB source mount). Observed:
+
+| Check | Observed |
+|---|---|
+| external TCP connect to 1.1.1.1:443 | **failed** (`network_connected=false`) |
+| write `/etc/lab-probe` | **blocked** (OSError) |
+| write `/work/lab-probe` | **works** (tmpfs is intentionally writable) |
+| uid / gid | `65534 / 65534` |
+| `NoNewPrivs` | `1` |
+| `CapEff` | all zero |
+| `RLIMIT_NOFILE` | soft/hard `256` / `256` |
+| cgroup memory.max / pids.max / cpu.max | `268435456` / `64` / `100000 100000` |
+
+All seven scripted expectations passed. This is a narrow, container-side probe:
+it is not a packet capture, not a kernel-escape test, not a sustained stress test,
+and not an independent audit.
