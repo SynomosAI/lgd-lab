@@ -6,6 +6,7 @@
   <title>LGD Lab — 让评测证据支持一个可审查的决定</title>
   <meta name="description" content="LGD Lab 公开预览：把评测请求、证据等级、范围与时效、四值判定和 Reliance Record 串成可复核的链条。不是认证，不是排行榜。">
   <meta name="theme-color" content="#061936">
+  <meta property="og:image" content="https://zhaoxinghua09-cell.github.io/lgd-lab/assets/lgd-lab-logo.png">
   <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
@@ -16,12 +17,8 @@
 
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="LGD Lab 顶部">
-        <img src="assets/logo-mark.svg" width="48" height="48" alt="">
-        <span class="brand-text">
-          <span class="brand-name">LGD <span>Lab</span></span>
-          <span class="brand-sub">Open AI Trust Laboratory</span>
-        </span>
+      <a class="brand" href="#top">
+        <img class="brand-logo" src="assets/lgd-lab-logo.png" width="196" height="70" alt="LGD Lab — Open AI Trust Laboratory — Test · Verify · Trust">
       </a>
       <span class="preview-tag">PUBLIC PREVIEW</span>
       <nav class="site-nav" aria-label="主导航">
@@ -436,6 +433,10 @@ python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
             <p>不。自跑测试通过证明我们代码路径和回归有效；它不证明对外部现实、数据正确或任何对象的安全。外部独立验证与真实 adoption 仍是 0，我们用未知标注它。</p>
           </details>
           <details>
+            <summary>“Test · Verify · Trust”里的 Trust 是认证吗？</summary>
+            <p>不是。这是品牌口号，不是 certification 或独立验证。Trust 不是系统输出的 verdict；我们的输出是 ALLOW / REFUSE / NOT EVALUABLE / STALE，而且带有来源、范围与时效限制。Trust 要靠公开证据赢取，不能由 logo 宣布。</p>
+          </details>
+          <details>
             <summary>怎么引用这一页？</summary>
             <p>这是公开预览而非标准或认证。请带日期、链接与版本：“LGD Lab public overview, 2026-12-20: https://zhaoxinghua09-cell.github.io/lgd-lab/”。引用数字时带上其来源和限制。</p>
           </details>
@@ -451,7 +452,7 @@ python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
         <div>
           <a class="footer-brand" href="#top">
             <img src="assets/logo-mark.svg" width="42" height="42" alt="">
-            <span>LGD Lab · Open AI Trust Laboratory</span>
+            <span>LGD Lab · Open AI Trust Laboratory · Test · Verify · Trust</span>
           </a>
           <p class="footer-copy">
             LGD — register · evidence · gate。一个关于如何依赖评测证据的公开原型。

@@ -743,7 +743,7 @@ def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
     assert 'id="main-content"' in html
     assert "not a certification" in html.lower()
     assert "0</span>\n          <span class=\"stat-label\">外部独立验证" in html
-    for ref in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg))"', html):
+    for ref in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg|png))"', html):
         assert (site / ref).is_file(), ref
     assert (site / ".nojekyll").is_file()
     js = (site / "app.js").read_text(encoding="utf-8")
