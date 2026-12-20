@@ -62,7 +62,10 @@ jobs:
           curl -fsSL -o "$IMG_TAR" "https://github.com/SynomosAI/lgd-lab/releases/download/sandbox-image-busybox-r13-20261221/LGD-LAB-SANDBOX-IMAGE-busybox-r13-20261221.tar.gz"
           echo "15e601da044d40b22190eab9b448999b14818356f52428a1f5d8f4dded54fe56  $IMG_TAR" | sha256sum -c -
           docker load -i "$IMG_TAR"
-          docker image inspect sha256:0e638a7bb497ad2f6bbcfc65b5a639fb32f0db1a6ae68a89ce8f89adf15aedbc >/dev/null
+          LAB_IMAGE_ID=$(docker image inspect lgd-lab-sandbox:busybox-r13 --format '{{.Id}}')
+          echo "loaded sandbox image ID: $LAB_IMAGE_ID"
+          docker image ls --no-trunc --digests lgd-lab-sandbox:busybox-r13
+          echo "LAB_DOCKER_IMAGE=$LAB_IMAGE_ID" >> "$GITHUB_ENV"
       - name: Run test profile
         env:
           LAB_ORB_DIR: ${{ github.workspace }}/orb-current-20261219
