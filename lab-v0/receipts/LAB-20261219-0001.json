@@ -3,7 +3,7 @@
   "report_id": "LAB-20261219-0001",
   "origin": "ORB",
   "source_report_id": "ORB-REPORT-0001",
-  "source_ref": "D:/deepseek-harness/default-workspace/work/orb-current-20261219/reports/ORB-REPORT-0001.json",
+  "source_ref": "orb-current-20261219/reports/ORB-REPORT-0001.json",
   "claim": "ORB acceptance: 73 stations, summary PASS at the recorded commit, environment and reviewer",
   "subject": {
     "project_id": "SynomosAI/open-review-bench",
@@ -53,5 +53,14 @@
       "sha256": "a3b30bc26da2a3b53c2375c0ffda12a6417b3b42b00bfa292e55e05e9cff2da3",
       "state": "held"
     }
-  ]
+  ],
+  "integrity": {
+    "canonicalization": "lgd-lab-cjson/1",
+    "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
+    "signature": {
+      "state": "unsigned",
+      "verified": false,
+      "reason": "alpha prototype: no signing key; no signature was generated or verified"
+    }
+  }
 }

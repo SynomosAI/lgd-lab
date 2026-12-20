@@ -20,7 +20,7 @@
       "report_id": "LAB-20261219-0001",
       "origin": "ORB",
       "source_report_id": "ORB-REPORT-0001",
-      "source_ref": "D:/deepseek-harness/default-workspace/work/orb-current-20261219/reports/ORB-REPORT-0001.json",
+      "source_ref": "orb-current-20261219/reports/ORB-REPORT-0001.json",
       "claim": "ORB acceptance: 73 stations, summary PASS at the recorded commit, environment and reviewer",
       "subject": {
         "project_id": "SynomosAI/open-review-bench",
@@ -70,14 +70,23 @@
           "sha256": "a3b30bc26da2a3b53c2375c0ffda12a6417b3b42b00bfa292e55e05e9cff2da3",
           "state": "held"
         }
-      ]
+      ],
+      "integrity": {
+        "canonicalization": "lgd-lab-cjson/1",
+        "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
+        "signature": {
+          "state": "unsigned",
+          "verified": false,
+          "reason": "alpha prototype: no signing key; no signature was generated or verified"
+        }
+      }
     },
     {
       "schema": "lgd-lab-receipt/0.1",
       "report_id": "LAB-20261219-0002",
       "origin": "AITB",
       "source_report_id": "20261218T221157",
-      "source_ref": "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo",
+      "source_ref": "runs/20261218T221157_demo",
       "claim": "AITB demo preset: three local checks PASS; not a negative-control selftest",
       "subject": {
         "project_id": "AITB-Bench/aitb-bench",
@@ -92,7 +101,7 @@
       "environment": {
         "os": "Windows-11-10.0.22631-SP0",
         "python": "3.13.15",
-        "host": "赵兴华的台式机"
+        "host": "[redacted local host]"
       },
       "verdict": "PASS",
       "counts": {
@@ -124,8 +133,8 @@
         "not an independent third-party review"
       ],
       "evidence_refs": [
-        "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo/run.json",
-        "D:/deepseek-harness/default-workspace/runs/20261218T221157_demo/verdicts.json"
+        "runs/20261218T221157_demo/run.json",
+        "runs/20261218T221157_demo/verdicts.json"
       ],
       "manifest": {
         "run_id": "20261218T221157",
@@ -136,6 +145,15 @@
           "snapshot.html": "b550d8586b26d08950f5c6fc90d613fdc453c76a15f7cfed94f47ab27975dda0",
           "verdicts.json": "36d5353daccdb73d8ba18f26fdd06a0716c59eed5bb5bf2d3fce42d29c1f43f2"
         }
+      },
+      "integrity": {
+        "canonicalization": "lgd-lab-cjson/1",
+        "payload_sha256": "fa0bd6554e5ebedb7ce391f55de1c4169390f0d46aa5b9ee509407a9c4aeb114",
+        "signature": {
+          "state": "unsigned",
+          "verified": false,
+          "reason": "alpha prototype: no signing key; no signature was generated or verified"
+        }
       }
     },
     {
@@ -143,7 +161,7 @@
       "report_id": "LAB-20261219-0003",
       "origin": "AITB",
       "source_report_id": "20261218T221200",
-      "source_ref": "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest",
+      "source_ref": "runs/20261218T221200_selftest",
       "claim": "AITB selftest: 3 negative controls expected to FAIL (EXPECTED-RED), 1 real PASS",
       "subject": {
         "project_id": "AITB-Bench/aitb-bench",
@@ -158,7 +176,7 @@
       "environment": {
         "os": "Windows-11-10.0.22631-SP0",
         "python": "3.13.15",
-        "host": "赵兴华的台式机"
+        "host": "[redacted local host]"
       },
       "verdict": "EXPECTED_RED",
       "counts": {
@@ -190,8 +208,8 @@
         "not an independent third-party review"
       ],
       "evidence_refs": [
-        "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest/run.json",
-        "D:/deepseek-harness/default-workspace/runs/20261218T221200_selftest/verdicts.json"
+        "runs/20261218T221200_selftest/run.json",
+        "runs/20261218T221200_selftest/verdicts.json"
       ],
       "manifest": {
         "run_id": "20261218T221200",
@@ -201,6 +219,15 @@
           "run.json": "390d903f1e23159a20864041fe37b5fa75d2bf957fc23f4022df82226e006369",
           "snapshot.html": "99788689add616de9a5888486fea469e18bf34c963a01c691f3f4c518faa7126",
           "verdicts.json": "e889110ae535c59de1f0e4f34966b7cb031e701242e839f7c8c96b9ee5874820"
+        }
+      },
+      "integrity": {
+        "canonicalization": "lgd-lab-cjson/1",
+        "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
+        "signature": {
+          "state": "unsigned",
+          "verified": false,
+          "reason": "alpha prototype: no signing key; no signature was generated or verified"
         }
       }
     }

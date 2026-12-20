@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 lab-v0/artifacts/
 lab-v0/runs/
+test-run-manifest.json

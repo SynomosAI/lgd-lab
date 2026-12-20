@@ -1,5 +1,7 @@
 # Lab Receipt v0 test report (2026-12-19)
 
+> **Historical scope note (Gate 0):** this is the dated local-workspace record (50/52 passed needs ORB/AITB checkouts and Docker artifacts). It is not a result of the public snapshot at commit `2b1edaf`; that baseline is 38 passed on the self-contained 9-file subset, recorded in the CI test-run manifest.
+
 Command: `python -m pytest test_lab_v0.py -q` (from `work/lab-v0-20261219`)
 Result: **7 passed, 1 warning in 0.15s**.
 

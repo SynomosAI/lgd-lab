@@ -1,6 +1,8 @@
 # Lab v0 交接页（2026-12-19）
 
 > 一页把 `work/lab-v0-20261219/` 的东西串起来。长详情看链接；这里只给状态、边界和下一步。整件事仍是本地原型，不是上线服务，也不是认证。
+>
+> **Historical scope note (2026-12-19 Gate 0):** 文中的 50/52 passed 是原始本地工作区（11/12 文件，含 ORB/AITB checkout 与 Docker 工件）的历史观察，不是公共快照 `2b1edaf` 的成绩。当前公共快照 9 文件自包含子集为 38 passed，统一口径见根目录 README 与 CI test-run manifest。
 
 ## 先看哪几个
 
@@ -55,3 +57,10 @@
 
 
 **Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
+
+
+## Gate 1 追加（2026-12-20）：receipt 完整性与隐私收口
+
+- 三份样例 receipt 增加 `integrity.canonicalization = "lgd-lab-cjson/1"`、`payload_sha256`（除 integrity 外全字段的 deterministic JSON 的 sha256）与 `signature = {state:"unsigned", verified:false, reason}`；`lab_v0.check` 会拒篡改、拒缺 integrity、拒声称 verified。没有签名器/验签器，**不要把这说成已签名或已独立验证**。
+- 公开样例中的本地绝对路径与个人主机名已改相对引用/显式 `[redacted local host]`；`lab-v0` 测试会扫描公开 JSON/MD/HTML/TXT。运行时 runner 输出仍是本地工作记录，提交前仍需同样的红线检查。
+- 自包含 9-file 测试套件：**44 passed**（Gate 0 的 38 + 6 条 integrity/privacy 负控）。

@@ -39,7 +39,7 @@
       "negative_control": false
     }
   ],
-  "workdir": "D:/deepseek-harness/default-workspace/work/lab-v0-20261219/artifacts/REQ-20261219-0002-aitb",
+  "workdir": "lab-v0/artifacts/REQ-20261219-0002-aitb",
   "timeout_s": 30,
   "offline": true,
   "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."

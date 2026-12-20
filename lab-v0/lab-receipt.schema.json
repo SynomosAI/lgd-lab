@@ -4,7 +4,7 @@
   "title": "Lab Receipt v0 (prototype)",
   "description": "Normalised receipt for a run by ORB or AITB. Not a certification. Sample receipts are not external reviews.",
   "type": "object",
-  "required": ["schema", "report_id", "origin", "source_report_id", "subject", "claim", "instrument", "environment", "verdict", "counts", "evidence_level", "independence", "negative_control", "limitations", "not_claimed", "evidence_refs"],
+  "required": ["schema", "report_id", "origin", "source_report_id", "subject", "claim", "instrument", "environment", "verdict", "counts", "evidence_level", "independence", "negative_control", "limitations", "not_claimed", "evidence_refs", "integrity"],
   "properties": {
     "schema": {"const": "lgd-lab-receipt/0.1"},
     "report_id": {"type": "string", "pattern": "^LAB-[0-9]{8}-[0-9]{4}$"},
@@ -23,7 +23,25 @@
     "negative_control": {"type": "object"},
     "limitations": {"type": "array", "items": {"type": "string"}},
     "not_claimed": {"type": "array", "items": {"type": "string"}},
-    "evidence_refs": {"type": "array", "items": {"type": ["string", "object"]}}
+    "evidence_refs": {"type": "array", "items": {"type": ["string", "object"]}},
+    "integrity": {
+      "type": "object",
+      "required": ["canonicalization", "payload_sha256", "signature"],
+      "additionalProperties": false,
+      "properties": {
+        "canonicalization": {"const": "lgd-lab-cjson/1"},
+        "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "signature": {
+          "type": "object",
+          "required": ["state", "verified"],
+          "properties": {
+            "state": {"enum": ["unsigned"]},
+            "verified": {"const": false},
+            "reason": {"type": "string"}
+          }
+        }
+      }
+    }
   },
   "additionalProperties": true
 }

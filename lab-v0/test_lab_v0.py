@@ -2,6 +2,7 @@
 from __future__ import annotations
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import lab_v0
+import receipt_integrity
 
 
 def _rs():
@@ -53,9 +55,22 @@ def test_remedies_exist_for_the_two_observed_uc30_reason_codes():
     for code in ("STAGE_EVIDENCE_MISSING", "INCLUSION_MISMATCH"):
         assert r["codes"][code]["what_to_change"]["en"]
         assert r["codes"][code]["what_to_change"]["zh"]
-    # These are text-only v0: do not pretend a command was derived.
-    assert r["codes"]["STAGE_EVIDENCE_MISSING"]["next_command"] is None
-    assert r["codes"]["STAGE_EVIDENCE_MISSING"]["kind"] == "text_only_v0"
+    # Five high-value codes are actionable_v1 with a verified ORB command,
+    # a JSON field path, and a bounded expected result; the rest stay text-only.
+    actionable = sorted(k for k, v in r["codes"].items() if v["kind"] == "actionable_v1")
+    assert actionable == sorted([
+        "BATCH_ROOT_ABSENT", "BATCH_ROOT_MISMATCH", "CLAIM_TOO_THIN",
+        "INCLUSION_PROOF_INVALID", "STAGE_EVIDENCE_MISSING",
+    ])
+    for code in actionable:
+        v = r["codes"][code]
+        assert v["next_command"] == "cd <orb-checkout> && python uc30/check_uc30.py <record.json>"
+        assert v["where_to_fix"] and v["expected_when_fixed"]
+        assert "this only clears this reason" in v["expected_when_fixed"]
+    for code, v in r["codes"].items():
+        if v["kind"] != "actionable_v1":
+            assert v["kind"] == "text_only_v0"
+            assert v["next_command"] is None
 
 
 def test_every_remedy_has_a_fixture_reach_flag():
@@ -97,3 +112,65 @@ def test_expected_red_is_not_pass():
     assert selftest["verdict"] == "EXPECTED_RED"
     assert selftest["counts"]["FAIL"] == 3
     assert selftest["counts"]["PASS"] == 1
+
+
+def test_receipts_have_a_canonical_digest_and_explicit_unsigned_state():
+    rs = lab_v0.load()
+    for r in rs:
+        integ = r["integrity"]
+        assert integ["canonicalization"] == receipt_integrity.CANONICALIZATION
+        assert re.fullmatch(r"[0-9a-f]{64}", integ["payload_sha256"])
+        assert integ["payload_sha256"] == receipt_integrity.payload_sha256(r)
+        assert integ["signature"]["state"] == "unsigned"
+        assert integ["signature"]["verified"] is False
+        assert receipt_integrity.check_integrity(r) == []
+
+
+def test_tampering_with_a_receipt_is_detected_by_the_digest():
+    rs = _rs()
+    rs[0]["claim"] += " [tampered after seal]"
+    errs = lab_v0.check(rs)
+    assert any("payload_sha256 mismatch" in e for e in errs)
+
+
+def test_a_receipt_cannot_claim_a_verified_signature_in_this_prototype():
+    rs = _rs()
+    rs[0]["integrity"]["signature"]["state"] = "verified"
+    errs = lab_v0.check(rs)
+    assert any("signature state" in e for e in errs)
+
+    rs = _rs()
+    rs[0]["integrity"]["signature"]["state"] = "unsigned"
+    rs[0]["integrity"]["signature"]["verified"] = True
+    errs = lab_v0.check(rs)
+    assert any("signature.verified must be false" in e for e in errs)
+
+
+def test_a_receipt_without_an_integrity_block_is_rejected():
+    rs = _rs()
+    del rs[0]["integrity"]
+    errs = lab_v0.check(rs)
+    assert any("integrity" in e for e in errs)
+    schema = json.loads((HERE / "lab-receipt.schema.json").read_text(encoding="utf-8"))
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(rs[0], schema)
+
+
+def test_public_snapshot_contains_no_local_absolute_paths_or_personal_hostname():
+    drive_path = re.compile(r'(?m)(?:^|[="\'( ])[A-Za-z]:[\\/]')
+    hits = []
+    for path in HERE.rglob("*"):
+        if not path.is_file() or any(p.startswith(".") for p in path.relative_to(HERE).parts):
+            continue
+        if path.suffix not in {".json", ".md", ".html", ".txt"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if drive_path.search(text) or "赵兴华的台式机" in text or "deepseek-harness" in text:
+            hits.append(str(path.relative_to(HERE)))
+    assert hits == []
+
+
+def test_wall_shows_signature_state_for_every_sample():
+    wall = (HERE / "wall.html").read_text(encoding="utf-8")
+    assert "<th>signature</th>" in wall
+    assert wall.count("<td>unsigned</td>") == 3

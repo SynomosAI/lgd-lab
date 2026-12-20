@@ -1,7 +1,7 @@
 {
   "schema": "lgd-lab-remedy/0.1",
   "source": "work/orb-current-20261219/uc30/remedies.json",
-  "note": "One sentence per reason code, saying what to change so the code stops firing. A refusal that does not say what would make it a pass is only a no.",
+  "note": "One sentence per reason code, saying what to change so the code stops firing. 5 of 37 codes are actionable_v1: next_command is a template to run from an ORB checkout with the record path substituted; where_to_fix names the JSON field; expected_when_fixed only promises this reason clears, not a PASS. The other 32 remain text_only_v0.",
   "codes": {
     "AUTHORITY_NOT_CURRENT": {
       "what_to_change": {
@@ -20,36 +20,42 @@
         "en": "Write batch.root, computed from the leaves as they stand -- do not type it by hand.",
         "zh": "写上 batch.root，用现有叶子算出来——不要手填。"
       },
-      "next_command": null,
-      "where_to_fix": null,
-      "expected_when_fixed": null,
-      "kind": "text_only_v0",
+      "next_command": "cd <orb-checkout> && python uc30/check_uc30.py <record.json>",
+      "where_to_fix": "batch.root",
+      "expected_when_fixed": "Re-run the command: BATCH_ROOT_ABSENT no longer appears. Other findings may remain; this only clears this reason.",
+      "kind": "actionable_v1",
       "has_fixture_reach": true,
-      "requires_key": false
+      "requires_key": false,
+      "fixture_example": "uc30/fixtures/fx_batch_root_absent.json",
+      "fixture_observed": "NOT EVALUABLE  fx_batch_root_absent.json  BATCH_ROOT_ABSENT  batch declares no root, so membership cannot be checked"
     },
     "BATCH_ROOT_MISMATCH": {
       "what_to_change": {
         "en": "Recompute root from the current leaves; if a leaf changed, the root has to change with it.",
         "zh": "用当前叶子重算 root；叶子改过，root 就必须跟着改。"
       },
-      "next_command": null,
-      "where_to_fix": null,
-      "expected_when_fixed": null,
-      "kind": "text_only_v0",
+      "next_command": "cd <orb-checkout> && python uc30/check_uc30.py <record.json>",
+      "where_to_fix": "batch.root",
+      "expected_when_fixed": "Re-run the command: BATCH_ROOT_MISMATCH no longer appears. Other findings may remain; this only clears this reason.",
+      "kind": "actionable_v1",
       "has_fixture_reach": true,
-      "requires_key": false
+      "requires_key": false,
+      "fixture_example": "uc30/fixtures/fx_batch_root_mismatch.json",
+      "fixture_observed": "FAIL  fx_batch_root_mismatch.json  BATCH_ROOT_MISMATCH  declared root is not the tree over the leaves (root binds the set)"
     },
     "CLAIM_TOO_THIN": {
       "what_to_change": {
         "en": "Give the claim at least three different content words: who did what, to what, on what basis.",
         "zh": "让主张至少有三个不同的实词：谁、做了什么、对什么、凭什么。"
       },
-      "next_command": null,
-      "where_to_fix": null,
-      "expected_when_fixed": null,
-      "kind": "text_only_v0",
+      "next_command": "cd <orb-checkout> && python uc30/check_uc30.py <record.json>",
+      "where_to_fix": "claims.<item_id>.claim",
+      "expected_when_fixed": "Re-run the command: CLAIM_TOO_THIN no longer appears. Other findings may remain; this only clears this reason.",
+      "kind": "actionable_v1",
       "has_fixture_reach": true,
-      "requires_key": false
+      "requires_key": false,
+      "fixture_example": "uc30/fixtures/fx_claim_too_thin.json",
+      "fixture_observed": "FAIL  fx_claim_too_thin.json  CLAIM_TOO_THIN  item d1 carries a claim of fewer than 8 characters"
     },
     "CLAIM_UNMAPPED": {
       "what_to_change": {
@@ -128,12 +134,14 @@
         "en": "Rebuild the inclusion proof: correct path length, siblings in the order the tree gives them.",
         "zh": "重建包含证明：路径长度要对，兄弟哈希按树的顺序排。"
       },
-      "next_command": null,
-      "where_to_fix": null,
-      "expected_when_fixed": null,
-      "kind": "text_only_v0",
+      "next_command": "cd <orb-checkout> && python uc30/check_uc30.py <record.json>",
+      "where_to_fix": "batch.leaves[*].proof",
+      "expected_when_fixed": "Re-run the command: INCLUSION_PROOF_INVALID no longer appears. Other findings may remain; this only clears this reason.",
+      "kind": "actionable_v1",
       "has_fixture_reach": true,
-      "requires_key": false
+      "requires_key": false,
+      "fixture_example": "uc30/fixtures/fx_inclusion_proof_invalid.json",
+      "fixture_observed": "FAIL  fx_inclusion_proof_invalid.json  INCLUSION_PROOF_INVALID  leaf d1 has a proof that does not reach the root"
     },
     "JURISDICTION_EVIDENCE_MISSING": {
       "what_to_change": {
@@ -284,12 +292,14 @@
         "en": "For every name in lifecycle.requirements, point provided at an evidence item that exists.",
         "zh": "lifecycle.requirements 里每个名字，都要在 provided 里指到一个存在的证据项。"
       },
-      "next_command": null,
-      "where_to_fix": null,
-      "expected_when_fixed": null,
-      "kind": "text_only_v0",
+      "next_command": "cd <orb-checkout> && python uc30/check_uc30.py <record.json>",
+      "where_to_fix": "lifecycle.provided",
+      "expected_when_fixed": "Re-run the command: STAGE_EVIDENCE_MISSING no longer appears. Other findings may remain; this only clears this reason.",
+      "kind": "actionable_v1",
       "has_fixture_reach": true,
-      "requires_key": false
+      "requires_key": false,
+      "fixture_example": "uc30/fixtures/fx_lc_fsca.json",
+      "fixture_observed": "FAIL  fx_lc_fsca.json  STAGE_EVIDENCE_MISSING  stage fsca is missing customer_notification"
     },
     "STAGE_EVIDENCE_TYPE_MISMATCH": {
       "what_to_change": {

@@ -14,17 +14,22 @@ import os
 import sys
 from pathlib import Path
 
+from receipt_integrity import check_integrity, seal
+
 HERE = Path(__file__).resolve().parent
 RECEIPTS = HERE / "receipts"
 SCHEMA = "lgd-lab-receipt/0.1"
 REQUIRED = ["schema", "report_id", "origin", "source_report_id", "subject", "claim",
             "instrument", "environment", "verdict", "counts", "evidence_level",
-            "independence", "negative_control", "limitations", "not_claimed", "evidence_refs"]
+            "independence", "negative_control", "limitations", "not_claimed", "evidence_refs",
+            "integrity"]
 
 
 def save(receipt):
     RECEIPTS.mkdir(parents=True, exist_ok=True)
     rid = receipt["report_id"]
+    if "integrity" not in receipt:
+        receipt = seal(receipt)
     (RECEIPTS / (rid + ".json")).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return RECEIPTS / (rid + ".json")
 
@@ -121,6 +126,8 @@ def check(receipts):
                 errs.append("%s: missing %s" % (rid, k))
         if r.get("schema") != SCHEMA:
             errs.append("%s: bad schema %r" % (rid, r.get("schema")))
+        for e in check_integrity(r):
+            errs.append("%s: %s" % (rid, e))
         if r.get("verdict") == "PASS" and r.get("counts", {}).get("not_passed", 0) not in (0, None):
             errs.append("%s: PASS with not_passed=%r" % (rid, r.get("counts", {}).get("not_passed")))
         if r.get("verdict") == "PASS":
@@ -153,10 +160,11 @@ def render(receipts):
     rem = json.loads((HERE / "remedies-v0.json").read_text(encoding="utf-8")) if (HERE / "remedies-v0.json").exists() else {}
     rows = []
     for r in receipts:
-        rows.append("<tr><td><code>%s</code></td><td>%s</td><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (
+        sig = ((r.get("integrity") or {}).get("signature") or {}).get("state", "missing")
+        rows.append("<tr><td><code>%s</code></td><td>%s</td><td><b>%s</b></td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
             html.escape(r.get("report_id", "")), html.escape(str(r.get("origin", ""))),
             html.escape(str(r.get("verdict", ""))), html.escape(str(r.get("claim", ""))[:220]),
-            html.escape(str(r.get("evidence_level", "")))))
+            html.escape(str(r.get("evidence_level", ""))), html.escape(str(sig))))
     table = "\n".join(rows)
     ext_counts = ext.get("counts", {}) if ext else {}
     bench = [r for r in ext.get("rows", []) if r.get("category") == "bench_outside_run"] if ext else []
@@ -196,7 +204,7 @@ Sister-repo runs are never runs of this bench.</p>
 <h1>Lab Receipt wall · prototype</h1>
 <p class="hint">Sample receipts only. Not a certification, not an independent review, not a service. Each line is a normalized view of a source run.</p>
 <p><b>{s['total']}</b> sample receipts · by origin {html.escape(json.dumps(s['by_origin'], ensure_ascii=False))} · by verdict {html.escape(json.dumps(s['by_verdict'], ensure_ascii=False))} · independent {s['independent']} · same-operator {s['same_operator']}</p>
-<table><thead><tr><th>report_id</th><th>origin</th><th>verdict</th><th>claim</th><th>grade</th></tr></thead><tbody>
+<table><thead><tr><th>report_id</th><th>origin</th><th>verdict</th><th>claim</th><th>grade</th><th>signature</th></tr></thead><tbody>
 {table}
 </tbody></table>
 {ext_extra}
@@ -216,6 +224,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("init"); p.add_argument("--orb", required=True); p.add_argument("--aitb-demo", required=True); p.add_argument("--aitb-selftest", required=True)
+    sub.add_parser("render")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if a.cmd == "init":
