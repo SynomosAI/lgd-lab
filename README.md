@@ -26,6 +26,8 @@ or signs. The plugin metadata is in `dsh-plugin/README.md`.
 
 ## The path through the lab — flowchart
 
+Rendered page (GitHub Pages after merge): https://synomosai.github.io/lgd-lab/lab-flow.html
+
 ```mermaid
 flowchart TD
   A["Lab test request<br/>GitHub issue form · lab_submit.py"] --> B["REQ-… queued"]
