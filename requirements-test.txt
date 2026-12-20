@@ -4,7 +4,11 @@ pytest==9.2.0
 jsonschema==4.26.0
 # Ed25519 signing/verification for sample receipts (laboratory signatures, not an identity)
 cryptography==50.0.1
-# transitive dependencies resolved for the three direct pins above
+# selective-disclosure demo (SD-JWT reference implementation) and transitive deps
+sd-jwt==0.10.4
+jwcrypto==1.6.4
+PyYAML==6.0.3
+# transitive dependencies resolved for the direct pins above
 pluggy==1.7.0
 iniconfig==2.3.1
 packaging==26.3

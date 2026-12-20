@@ -18,6 +18,7 @@ import claim_outcome
 import lab_auto
 import receipt_integrity
 import receipt_log
+import sdjwt_receipt
 
 
 def _rs():
@@ -280,6 +281,14 @@ def test_claim_outcome_without_a_declared_validity_window_is_not_evaluable():
     assert out["first_blocking_gate"] == "freshness"
 
 
+def test_claim_outcome_says_what_would_change_a_blocked_result():
+    r = lab_v0.load()[0]
+    blocked = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E3"))
+    assert "submit evidence at the required level" in blocked["next_action"]
+    allowed = claim_outcome.evaluate_claim(r, _claim_req())
+    assert "not an entitlement" in allowed["next_action"]
+
+
 _ISSUE_BODY = """### claim
 
 The AITB demo preset at the recorded commit has three checks that pass.
@@ -374,3 +383,32 @@ def test_merkle_receipt_log_detects_a_changed_proof_or_root():
     errs = receipt_log.verify_log(log, receipts)
     assert any("root_sha256 does not match" in e for e in errs)
     assert any("checkpoint signature failed" in e for e in errs)
+
+
+def test_sdjwt_example_discloses_only_selected_fields_and_anchors_to_the_signed_receipt():
+    example = json.loads((HERE / "sdjwt-example.json").read_text(encoding="utf-8"))
+    verified = sdjwt_receipt.verify_presentation(example["presentation"])
+    receipt = lab_v0.load()[0]
+    assert sdjwt_receipt.check_verified_against_receipt(verified, receipt) == []
+    assert {"claim", "verdict", "evidence_level"} <= set(verified)
+    assert "limitations" not in verified and "evidence_refs" not in verified
+    assert verified["receipt_payload_sha256"] == receipt["integrity"]["payload_sha256"]
+    assert verified["receipt_id"] == receipt["report_id"]
+
+
+def test_sdjwt_tamper_and_receipt_mismatch_are_detected():
+    example = json.loads((HERE / "sdjwt-example.json").read_text(encoding="utf-8"))
+    receipt = lab_v0.load()[0]
+    verified = sdjwt_receipt.verify_presentation(example["presentation"])
+
+    bad = copy.deepcopy(receipt)
+    bad["claim"] += " [changed after signature]"
+    assert any("differs from the signed receipt" in e
+               for e in sdjwt_receipt.check_verified_against_receipt(verified, bad))
+
+    presentation = example["presentation"]
+    first = presentation.split("~")[0]  # JWS segment, not the trailing holder-binding separator
+    mid = len(first) // 2
+    changed = first[:mid] + ("A" if first[mid] != "A" else "B") + first[mid + 1:] + presentation[len(first):]
+    with pytest.raises(Exception):
+        sdjwt_receipt.verify_presentation(changed)
