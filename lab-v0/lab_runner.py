@@ -149,7 +149,7 @@ def docker_base_args(extra_before_image=None):
         "--tmpfs", "/work:rw,mode=1777,nosuid,nodev,size=64m",
         "--tmpfs", "/tmp:rw,mode=1777,nosuid,nodev,size=16m",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-        "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
+        "--pids-limit", "64", "--memory", "256m", "--memory-swap", "256m", "--cpus", "1",
         "--ulimit", "nofile=256:256", "--ulimit", "nproc=64:64",
         "-u", "65534:65534",
         "-e", "PYTHONDONTWRITEBYTECODE=1",

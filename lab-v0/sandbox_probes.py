@@ -2,7 +2,7 @@
 """Bounded probes inside the same hardened Docker pilot as lab_runner.
 
 It checks observable local boundaries: no external TCP connection, rootfs write
-blocked, /work writable, uid/gid 65534, NoNewPrivs=1, zero CapEff, and the
+blocked, /work writable, uid/gid 65534, NoNewPrivs=1, zero CapEff, Seccomp=2, and the
 reported cgroup/rlimit values. This is a narrow probe, not a security proof:
 it does not test kernel escapes, DNS timing, seccomp coverage or sustained load.
 
@@ -54,6 +54,7 @@ out["uid"] = os.getuid()
 out["gid"] = os.getgid()
 out["no_new_privs"] = any(x.strip() == "NoNewPrivs:\t1" for x in status)
 out["cap_eff_zero"] = next((x.split()[1] for x in status if x.startswith("CapEff:")), "") == "0" * 16
+out["seccomp_mode"] = next((x.split()[1] for x in status if x.startswith("Seccomp:")), "")
 out["nofile"] = list(resource.getrlimit(resource.RLIMIT_NOFILE))
 try:
     out["memory_max"] = open("/sys/fs/cgroup/memory.max").read().strip()
@@ -92,6 +93,7 @@ def probe():
         "non_root_uid_65534": data.get("uid") == 65534 and data.get("gid") == 65534,
         "no_new_privileges": data.get("no_new_privs") is True,
         "zero_cap_eff": data.get("cap_eff_zero") is True,
+        "seccomp_filter_mode_2": data.get("seccomp_mode") == "2",
         "nofile_256": data.get("nofile", [None])[0] == 256,
     }
     return {"schema": SCHEMA, "image": lab_runner.DOCKER_IMAGE,

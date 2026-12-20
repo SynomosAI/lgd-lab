@@ -23,7 +23,7 @@
 | write to `/src`/rootfs | `--read-only`, source `:ro`, `PYTHONDONTWRITEBYTECODE=1`, output in `/work/runs` | not an integrity proof of source content |
 | exfiltrate over network | `--network=none`, `--ipc=none` | Docker's `none` is a config claim; no independent packet capture |
 | privilege escalation | uid `65534:65534`, `--cap-drop ALL`, `no-new-privileges:true`, default seccomp left enabled | host kernel / Docker escape is out of scope; seccomp is not tuned or audited |
-| fork bomb / memory / CPU starvation | `--pids-limit 64`, `--memory 256m`, `--cpus 1`, `--ulimit nproc=64:64`, `--ulimit nofile=256:256`, wall-clock subprocess timeout | no host-wide user quota; no sustained stress proof |
+| fork bomb / memory / CPU starvation | `--pids-limit 64`, `--memory 256m --memory-swap 256m` (256 MB total; no extra swap), `--cpus 1`, `--ulimit nproc=64:64`, `--ulimit nofile=256:256`, wall-clock timeout | no host-wide user quota; no sustained stress proof |
 | disk fill | `/work` tmpfs 64 MB, `/tmp` tmpfs 16 MB, root read-only | output volume growth within tmpfs not quota-tested at 64 MB |
 | stale or swapped image | default is a full `sha256:` image ID from the release archive; archive sha256 verified in CI; `--pull=never`; unpinned tag override raises | no registry signature attestation / signed SBOM; source-to-image provenance is release notes + recipe, not an OCI attestation |
 | arbitrary test code / unexpected preset | `demo`/`selftest` allowlist; no `test_design` execution | `--allow-any` exists for a trusted local operator; do not expose it as a service |
@@ -37,7 +37,7 @@ docker run --rm --pull=never --network=none --ipc=none --read-only
   --tmpfs /work:rw,nosuid,nodev,size=64m
   --tmpfs /tmp:rw,nosuid,nodev,size=16m
   --cap-drop ALL --security-opt no-new-privileges:true
-  --pids-limit 64 --memory 256m --cpus 1
+  --pids-limit 64 --memory 256m --memory-swap 256m --cpus 1
   --ulimit nofile=256:256 --ulimit nproc=64:64
   -u 65534:65534
   -v <AITB_SRC>:/src:ro -w /work
@@ -82,9 +82,22 @@ hardening (no AITB source mount). Observed:
 | uid / gid | `65534 / 65534` |
 | `NoNewPrivs` | `1` |
 | `CapEff` | all zero |
+| `Seccomp` | `2` (filter mode; Docker default profile — not a custom audit) |
 | `RLIMIT_NOFILE` | soft/hard `256` / `256` |
 | cgroup memory.max / pids.max / cpu.max | `268435456` / `64` / `100000 100000` |
 
-All seven scripted expectations passed. This is a narrow, container-side probe:
+All eight scripted expectations passed. This is a narrow, container-side probe:
 it is not a packet capture, not a kernel-escape test, not a sustained stress test,
 and not an independent audit.
+
+## One-shot resource-limit probes (2026-12-21)
+
+`python lab-v0/sandbox_resource_probes.py --json` runs three separate containers with the same flags:
+
+| Probe | Observed | Result |
+|---|---|---|
+| disk | wrote 67,108,864 bytes into `/work` then `errno=28` (ENOSPC) | tmpfs 64m enforced |
+| memory | 300 MB touched pages under `--memory 256m` → **exit 137** (OOM kill) | memory limit enforced **only after** adding `--memory-swap 256m`; before this, default swap left a 256MB+256MB = 512MB envelope and 300MB fit |
+| pids | 63 children spawned then `errno=11` (EAGAIN) under pids-limit 64 | pids limit enforced |
+
+This found a real hardening bug in our earlier flag set: `--memory 256m` alone did not cap the memory+swap envelope at 256MB. `--memory-swap 256m` fixes it. The resource probes are one-shot, finite tests, not a sustained stress test.

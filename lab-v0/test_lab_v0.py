@@ -775,7 +775,9 @@ def test_docker_command_is_digest_pinned_and_has_hardening_limits():
     assert "no-new-privileges:true" in cmd and "65534:65534" in cmd
     pairs = {cmd[i]: cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a in
              ("--pids-limit", "--memory", "--cpus", "--ulimit", "-v")}
-    assert "--pids-limit" in cmd and "--memory" in cmd and "--cpus" in cmd
+    assert "--pids-limit" in cmd and "--memory" in cmd and cmd[cmd.index("--memory") + 1] == "256m"
+    assert "--memory-swap" in cmd and cmd[cmd.index("--memory-swap") + 1] == "256m"
+    assert "--cpus" in cmd
     assert cmd.count("--ulimit") == 2
     mounts = [cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a == "-v"]
     assert mounts and all(m.endswith(":ro") for m in mounts), "source mount must be read-only"
