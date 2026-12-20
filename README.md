@@ -93,7 +93,7 @@ The bench-health snapshot records several states of ORB, including our own obser
 - ORB: https://github.com/SynomosAI/open-review-bench
 - AITB: https://github.com/AITB-Bench/aitb-bench
 - The external ledgers in this snapshot are copied from ORB's public `claims/outside_receipts.jsonl` and kept separate from our sample receipts.
-- No license file has been added to this draft. Treat as a review draft; do not assume reuse permission beyond whatever the source repositories allow.
+- **Licence:** code and executable scripts are Apache-2.0 (`LICENSE`); documentation, reports, data, fixtures and receipts are CC BY 4.0 (`LICENSE-TEXT`); brand names and logos are not licensed. See `NOTICE.md` for the file-type layering. This remains an alpha/review draft: a licence governs reuse and is not a certification, endorsement, or independent validation.
 
 
 ## Receipt integrity and signed authorship (2026-12-20)
