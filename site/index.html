@@ -289,7 +289,7 @@
               <button id="verify-reset" class="btn verify-btn-quiet" type="button">Reload sample</button>
               <span id="verify-status" class="verify-status" role="status" aria-live="polite">Loading sample…</span>
             </div>
-            <p class="verify-foot">Ed25519 verification needs a browser with WebCrypto Ed25519 on a secure page. If your browser cannot check the signature, the result says <code>NOT EVALUABLE</code> — never an implied pass. For the CLI path: <code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo</code>.</p>
+            <p class="verify-foot">Ed25519 verification needs a browser with WebCrypto Ed25519 on a secure page. If your browser cannot check the signature, the result says <code>NOT EVALUABLE</code> — never an implied pass. For the CLI path: <code>uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo</code>.</p>
           </div>
 
           <aside class="verify-result" aria-label="Local verification result">
@@ -344,13 +344,13 @@
             <p class="terminal-label">ROUTE B · ONE COMMAND / NO ACCOUNT</p>
             <h3>Or run it with one command.</h3>
             <div class="codebox">
-              <pre id="cmd-verify"><code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo
-uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab check receipt.json --requirement requirement.json</code></pre>
+              <pre id="cmd-verify"><code>uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo
+uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab check receipt.json --requirement requirement.json</code></pre>
               <button class="copy-btn" type="button" data-copy-target="cmd-verify">Copy</button>
             </div>
             <p class="terminal-foot">Python 3.10+ · public demo data · no account or upload. For the same four outcomes without installing: use <a href="#verify">Verify a receipt</a> above.</p>
             <div class="codebox">
-              <pre id="cmd-manifest"><code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab-mcp</code></pre>
+              <pre id="cmd-manifest"><code>uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab-mcp</code></pre>
               <button class="copy-btn" type="button" data-copy-target="cmd-manifest">Copy</button>
             </div>
             <p class="terminal-foot">MCP over stdio: lgd_lab_explain · lgd_lab_check_receipt · lgd_lab_make_request. It never sends a request or signs for you.</p>

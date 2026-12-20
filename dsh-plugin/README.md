@@ -32,4 +32,4 @@ not truth or authority. External independent validation = 0. Do not use it on
 credentials, customer data or production decisions.
 
 For the browser path (no install): <https://synomosai.github.io/lgd-lab/#verify>.
-CLI path: `uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo`.
+CLI path: `uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo`.
