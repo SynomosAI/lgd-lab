@@ -6,7 +6,7 @@
 ## Fastest path (2026-12-20)
 
 - Browser (no install): https://synomosai.github.io/lgd-lab/#verify — paste a Lab Receipt + requirement; SHA-256 and WebCrypto Ed25519 verification plus the five gates run locally. It reports NOT EVALUABLE if the browser lacks Ed25519; no upload.
-- CLI (uvx): `uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo` → `lgd-lab check receipt.json --requirement requirement.json`; `lgd-lab explain` lists outcomes and gate order. Python 3.10+.
+- CLI (uvx): `uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo` → `lgd-lab check receipt.json --requirement requirement.json`; `lgd-lab explain` lists outcomes and gate order. Python 3.10+.
 - MCP (stdio): `lgd-lab-mcp` exposes `lgd_lab_explain`, `lgd_lab_check_receipt`, `lgd_lab_make_request`. `make_request` only validates and drafts; it never submits, signs or runs an instrument.
 - DSH bundle: `dsh-plugin/` (configuration-only bundle wrapping the MCP server through `uvx`). Requires `uvx` and network on first use.
 - Updated snapshot tests: 97 passed (12 new entry-point tests incl. CLI, MCP, browser-verifier parity; node needed for the parity test and skipped if absent). Runner/security/docker profiles are in CI.

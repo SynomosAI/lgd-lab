@@ -13,7 +13,7 @@ LGD Lab is part of the **SynomosAI** ecosystem. Mother-brand core: *Human & AI, 
 | What you want | Do this |
 |---|---|
 | Try it in ten seconds, no install | Open **https://synomosai.github.io/lgd-lab/#verify**, paste a receipt + requirement (or click a preset). Digest + Ed25519 verification and the five gates run in the browser; nothing is uploaded. |
-| One developer command | `uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo` then `lgd-lab check receipt.json --requirement requirement.json`. Python 3.10+. |
+| One developer command | `uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo` then `lgd-lab check receipt.json --requirement requirement.json`. Python 3.10+. |
 | Use it from an agent | Run the MCP server `lgd-lab-mcp` (stdio). It exposes `lgd_lab_explain`, `lgd_lab_check_receipt` and `lgd_lab_make_request`. The DSH bundle is in `dsh-plugin/` (requires `uvx`). |
 | Ask us to run one claim | Use the GitHub “Lab test request” form. A maintainer must apply `lab-run`; a request is not a verdict. |
 
