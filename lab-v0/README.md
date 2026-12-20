@@ -3,7 +3,7 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
-**Numbers (2026-12-20).** Current headline counts live in `numbers.json`: **13 test files, 111 items** (Snapshot 97, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 116 items** (Snapshot 102, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
 
 > **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
 
@@ -119,6 +119,10 @@ This is still an allowlist/light guard, not a security sandbox.
 ## Docker sandbox path integrated into runner (2026-12-19)
 
 `lab_runner.py --sandbox` (or `run_request(..., sandbox=True)`) now dispatches AITB `demo`/`selftest` to `run_aitb_docker()`: Docker 29.7.2 + local `python:3.13-slim`, `--network none --read-only`, tmpfs `/work`, uid 65534, cap-drop ALL, no-new-privileges, pids 64, memory 256m, cpus 1. It copies the read-only AITB source into tmpfs and runs the allowlisted preset. Demo: PASS 3; selftest: FAIL 3 expected negative controls + FAIL 3, PASS 1, exit 0 (current upstream); `negative_control_items=3`. 4 new tests in `test_lab_docker.py` (skip if no Docker). Full suite at that point: 37 passed in 86.20s. Still a pilot, not a hardened service.
+
+## Docker sandbox hardening register (2026-12-21)
+
+[`THREAT-MODEL.md`](THREAT-MODEL.md) is the threat model and explicit non-claims. `lab_runner.docker_command()` now pins `python:3.13-slim@sha256:7249…fce50` (observed via `docker image inspect`), uses `--pull=never`, disables IPC and network, adds `/tmp` tmpfs + file/process limits, and `run_aitb_docker()` refuses an unpinned `LAB_DOCKER_IMAGE` override. New policy tests assert the digest pin and flags; actual Docker demo/selftest are rerun separately. This is still **pilot**: not a production-grade multi-tenant sandbox, no custom seccomp audit, no SBOM/CVE scan, Docker daemon remains trusted/root-level.
 
 
 ## Seat start/output/stop protocols (2026-12-19)

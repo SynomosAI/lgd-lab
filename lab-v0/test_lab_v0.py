@@ -762,6 +762,32 @@ def test_receipt_cli_and_checkpoint_log_also_use_the_authority_gate():
     assert "signer_authority.require_authority(" in inspect.getsource(receipt_log.build_log)
 
 
+def test_docker_command_is_digest_pinned_and_has_hardening_limits():
+    import lab_runner
+    cmd = lab_runner.docker_command("demo")
+    assert any(a.startswith("python:3.13-slim@sha256:") for a in cmd), "image must be digest pinned"
+    assert "--pull=never" in cmd and "--privileged" not in cmd
+    assert "--network=none" in cmd and "--ipc=none" in cmd and "--read-only" in cmd
+    assert "--cap-drop" in cmd and cmd[cmd.index("--cap-drop") + 1] == "ALL"
+    assert "no-new-privileges:true" in cmd and "65534:65534" in cmd
+    pairs = {cmd[i]: cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a in
+             ("--pids-limit", "--memory", "--cpus", "--ulimit", "-v")}
+    assert "--pids-limit" in cmd and "--memory" in cmd and "--cpus" in cmd
+    assert cmd.count("--ulimit") == 2
+    mounts = [cmd[i + 1] for i, a in enumerate(cmd[:-1]) if a == "-v"]
+    assert mounts and all(m.endswith(":ro") for m in mounts), "source mount must be read-only"
+    assert any(x.startswith("/work:") for x in cmd) and any(x.startswith("/tmp:") for x in cmd)
+    assert any("mode=1777" in x for x in cmd if x.startswith("/work:")), "workdir must be writable by uid 65534"
+
+
+def test_unpinned_docker_image_is_refused_before_any_run(monkeypatch):
+    import lab_runner
+    monkeypatch.setattr(lab_runner, "AITB_SRC", HERE)
+    monkeypatch.setattr(lab_runner, "DOCKER_IMAGE", "python:3.13-slim")
+    with pytest.raises(RuntimeError, match="digest-pinned"):
+        lab_runner.run_aitb_docker("demo", "REQ-UNPINNED")
+
+
 def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
     registry = json.loads((HERE / "signers.json").read_text(encoding="utf-8"))
     old_id = "lab-demo-20261220"
