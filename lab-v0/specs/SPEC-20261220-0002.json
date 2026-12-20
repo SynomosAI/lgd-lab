@@ -1,0 +1,20 @@
+{
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored",
+  "status": "proposed",
+  "instrument": "ORB",
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261220-0002",
+  "request_id": "REQ-20261220-0002",
+  "title": "A receipt that cites no decision id does not prove authorization (design only)",
+  "claim_scope": "A receipt that cites no decision id proves only that something happened; it does not prove it was authorised. With a decision id cited and recorded in scope the authority check may pass; without a citation it must not return ALLOW.",
+  "positive_case": "A receipt whose authority block cites a decision id that exists in the referenced decision record and lies in scope -> the authority check may return PASS / authorised.",
+  "negative_control": "The same receipt with the decision id removed -> for a requirement that asks for a decision citation the result must NOT be ALLOW: NOT_EVALUABLE (missing citation) or REFUSE (unknown decision).",
+  "oracle": "The check passes only when cited-and-recorded is authorised and the uncited receipt is NOT_EVALUABLE or REFUSE. ALLOW without a citation is FAIL.",
+  "stop_condition": "Missing receipt field or an unloadable decision register -> NOT_EVALUABLE, not counted as pass.",
+  "does_not_cover": [
+    "whether the decision itself was correct",
+    "signature/identity authenticity of the decision record",
+    "regulatory or legal authority",
+    "any existing lab executable"
+  ]
+}

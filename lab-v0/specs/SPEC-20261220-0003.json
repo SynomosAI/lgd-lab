@@ -1,0 +1,20 @@
+{
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored",
+  "status": "proposed",
+  "instrument": "ORB",
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261220-0003",
+  "request_id": "REQ-20261220-0003",
+  "title": "Validity window: as_of > valid_until turns an ALLOW into STALE (evaluate_claim, sample receipt)",
+  "claim_scope": "For lab-v0/receipts/LAB-20261219-0001.json and requirement {required_evidence_level E2, require_independent false, as_of 2026-12-20, valid_until 2026-12-31} evaluate_claim returns ALLOW; with as_of 2027-01-02 (after valid_until) the same receipt must return STALE with first_blocking_gate freshness.",
+  "positive_case": "receipt lab-v0/receipts/LAB-20261219-0001.json, requirement {required_evidence_level: E2, require_independent: false, as_of: 2026-12-20, valid_until: 2026-12-31} -> evaluate_claim outcome ALLOW, all five gates PASS.",
+  "negative_control": "Same receipt and requirement with as_of moved to 2027-01-02 (after valid_until) -> outcome STALE and first_blocking_gate == freshness; gates 1-4 PASS, gate 5 FAIL.",
+  "oracle": "evaluate_claim outcome equals ALLOW for the in-window pair and STALE with first_blocking_gate freshness for the lapsed pair. Anything else is FAIL.",
+  "stop_condition": "Missing as_of or valid_until -> NOT EVALUABLE, never STALE. If an earlier gate is not PASS the pair is not a freshness test and is not counted.",
+  "does_not_cover": [
+    "whether the receipt is true",
+    "policy correctness",
+    "requirements without as_of / valid_until",
+    "trust in the real-time clock"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+ "schema": "lgd-lab-author-ticket/0.1",
+ "ticket_id": "AT-20261220-0004",
+ "request_id": "REQ-20261220-0004",
+ "created_at": "2026-12-20T17:24:46+08:00",
+ "status": "draft_needs_author",
+ "instrument": "ORB",
+ "claim": "A delegation chain with two hops that widen scope is not a valid authority path.",
+ "test_design": "two-hop delegation chain: narrowing accepted, widening rejected — design only, no executable yet",
+ "route_seats": [
+  "didaskalos",
+  "ops",
+  "lex"
+ ],
+ "lex_gate_blocked": false,
+ "current_execution": "orb.probe",
+ "current_execution_scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
+ "current_execution_available": true,
+ "questions_for_author": [
+  "positive_case: what input should be accepted?",
+  "negative_control: what mutation must make the checker fail?",
+  "oracle: which exact verdict/output counts as pass or fail?",
+  "scope: which claim does this test cover, and which does it not cover?",
+  "stop_condition: what makes the run invalid rather than merely failing?",
+  "registration: which existing lab-catalog execution covers this, or who authors the new bounded test?"
+ ],
+ "must_not": [
+  "do not run test_design as a command",
+  "do not edit expected values without sign-off",
+  "do not mark executable until a bounded spec is registered and reviewed"
+ ],
+ "note": "A ticket is not an approved test. It becomes a bounded test only through lab-catalog.json and review.",
+ "spec_id": "SPEC-20261220-0004"
+}
