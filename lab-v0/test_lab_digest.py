@@ -11,9 +11,9 @@ import lab_digest
 
 def test_digest_shows_pending_and_answered_requests_separately():
     d = lab_digest.build()
-    assert d["requests"]["total"] == 2
+    assert d["requests"]["total"] == 3
     assert d["requests"]["answered"] == 1
-    assert d["requests"]["pending"] == ["REQ-20261219-0001"]
+    assert d["requests"]["pending"] == ["REQ-20261219-0001", "REQ-20261220-0005"]
 
 
 def test_digest_carries_latest_orb_health_and_human_gates():
