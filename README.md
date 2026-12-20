@@ -15,7 +15,7 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 - `docs/LAB-NINE-VOICE-AUTONOMY-20261219.md` — seat duties and autonomy limits.
 - `docs/ORB-ACCEPTANCE-WINDOWS-20261219.md` — our own ORB acceptance runs and upstream issue #108.
 - `llms.txt` — an agent-readable map of the same entry points and limits.
-- GitHub Issues → "Lab test request" — the alpha outside-request form (not auto-executed).
+- GitHub Issues → "Lab test request" — the alpha outside-request form. A maintainer may apply the `lab-run` label to run one allowlisted instrument and post a prototype auto-response (`lab-auto.yml`); submitting alone does not execute anything.
 
 ## What is actually here
 
@@ -27,7 +27,7 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 
 ## What it does not do
 
-- No live endpoint, account, queue daemon, quota, SLA or human reviewer yet.
+- No live endpoint, account, queue daemon, quota, SLA or human reviewer yet. The `lab-run` label path is a maintainer-triggered prototype, not a public service.
 - No independent external receipt has been issued by this lab yet.
 - Free-text `test_design` is recorded, not compiled into code. A proposed spec does not edit the execution catalogue.
 - Nine seats are deterministic routing over the roster, not nine autonomous LLM processes in production.
@@ -59,4 +59,11 @@ The bench-health snapshot records several states of ORB, including our own obser
 
 ## Receipt integrity (2026-12-20)
 
-The sample receipts now include a deterministic `payload_sha256` digest and an explicit **unsigned** signature state. There is no signer or signature verifier in this alpha; `lab_v0.check` rejects a tampered body and any receipt claiming a verified signature. The public sample paths were also redacted; the follow-on LGD claim-outcome layer adds seven tests and brings the self-contained 9-file suite to **51 passed** (Gate 0 baseline at `2b1edaf` was 38; the Gate-1 step was 44). Details and bounds: `lab-v0/README.md` Gate 1 section.
+The sample receipts now include a deterministic `payload_sha256` digest and an explicit **unsigned** signature state. There is no signer or signature verifier in this alpha; `lab_v0.check` rejects a tampered body and any receipt claiming a verified signature. The public sample paths were also redacted; the follow-on LGD claim-outcome layer adds seven tests and brings the self-contained 9-file suite to **55 passed** (Gate 0 baseline at `2b1edaf` was 38; the Gate-1 step was 44). Details and bounds: `lab-v0/README.md` Gate 1 section.
+
+
+## Maintainer-triggered auto-response (2026-12-20)
+
+`.github/workflows/lab-auto.yml` listens for an issue label **`lab-run`** (a maintainer must apply it; submitting the form alone does nothing). It parses the issue form with `lab-v0/lab_auto.py`, runs the same `lab_submit.validate` checks, then runs **one allowlisted instrument**: ORB probe at the pinned snapshot, or AITB demo/selftest via the existing Docker pilot. It writes a response JSON + comment.md, uploads them as the workflow artifact, and comments a short result on the issue.
+
+Not automatic: arbitrary claims, arbitrary AITB presets, `test_design` execution, approval/certification. A failed or invalid request produces a comment that says the run did not produce a result (not a PASS). The workflow pins ORB `a64b1f4…` and AITB `9fa74d20…`; if either checkout is unavailable the run errors visibly. The `lab-run` label must exist in the repo.

@@ -1,0 +1,70 @@
+name: lab-auto
+
+# Maintainer-triggered only: someone opens a "Lab test request" issue, then a
+# maintainer applies the `lab-run` label. Untrusted issue text is passed through
+# lab_submit.validate() before any instrument runs.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  auto-response:
+    if: github.event.label.name == 'lab-run'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out LGD Lab
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check out pinned ORB snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: SynomosAI/open-review-bench
+          ref: a64b1f4ef6ad038b464710dfbb3787203c16b88a
+          path: orb-current-20261219
+          persist-credentials: false
+      - name: Check out pinned AITB snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: AITB-Bench/aitb-bench
+          ref: 9fa74d20b6e426e52bd42dae06027343df006e93
+          path: aitb-current-20261219
+          persist-credentials: false
+      - name: Write issue body to a file
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          Path("lab-issue-body.md").write_text(os.environ.get("ISSUE_BODY") or "", encoding="utf-8")
+          PY
+      - name: Run allowlisted instrument
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python lab-v0/lab_auto.py --issue-body-file lab-issue-body.md --issue-number "$ISSUE_NUMBER" --out-dir lab-auto-out --run-url "$RUN_URL"
+      - name: Upload response
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab-auto-issue-${{ github.event.issue.number }}
+          path: lab-auto-out
+      - name: Comment on the request issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ -f lab-auto-out/comment.md ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file lab-auto-out/comment.md
+          fi

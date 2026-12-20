@@ -4,6 +4,7 @@ import copy
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 import jsonschema
@@ -14,6 +15,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import lab_v0
 import claim_outcome
+import lab_auto
 import receipt_integrity
 
 
@@ -246,3 +248,73 @@ def test_claim_outcome_without_a_declared_validity_window_is_not_evaluable():
     out = claim_outcome.evaluate_claim(r, req)
     assert out["outcome"] == "NOT EVALUABLE"
     assert out["first_blocking_gate"] == "freshness"
+
+
+_ISSUE_BODY = """### claim
+
+The AITB demo preset at the recorded commit has three checks that pass.
+
+### evidence
+
+https://github.com/AITB-Bench/aitb-bench
+
+### requested_instrument
+
+AITB
+
+### AITB preset (optional)
+
+demo
+
+### test_design (optional)
+
+_No response_
+
+### domain_hints (optional)
+
+medical, itu
+"""
+
+
+def test_issue_form_parser_builds_a_valid_request_and_request_id():
+    req = lab_auto.build_request(_ISSUE_BODY, 42, today=date(2026, 12, 20))
+    assert req["request_id"] == "REQ-20261220-0042"
+    assert req["requested_instrument"] == "AITB"
+    assert req["preset"] == "demo"
+    assert req["evidence"] == ["https://github.com/AITB-Bench/aitb-bench"]
+    assert req["domain_hints"] == ["medical", "itu"]
+    assert "test_design" not in req
+    assert lab_auto.lab_submit.validate(req) == []
+
+
+def test_issue_form_parser_crlf_and_bad_request():
+    req = lab_auto.parse_issue_body(_ISSUE_BODY.replace("\n", "\r\n"))
+    assert req["claim"].startswith("The AITB demo preset")
+    with pytest.raises(ValueError):
+        lab_auto.build_request("### claim\n\nshort\n", 42, today=date(2026, 12, 20))
+
+
+def test_auto_process_writes_a_response_comment_without_claiming_a_verdict(monkeypatch, tmp_path):
+    def fake_run(req, responses=None, orb_out=None, sandbox=False):
+        assert sandbox is True
+        p = Path(responses) / (req["request_id"] + ".json")
+        p.write_text(json.dumps({"instrument": "AITB", "preset": "demo", "exit_code": 0,
+                                 "counts": {"PASS": 3}, "negative_control_items": 0}), encoding="utf-8")
+        return p
+
+    monkeypatch.setattr(lab_auto.lab_runner, "run_request", fake_run)
+    code, doc = lab_auto.process_issue(_ISSUE_BODY, 42, tmp_path, today=date(2026, 12, 20))
+    assert code == 0
+    assert doc["status"] == "answered" and doc["instrument"] == "AITB"
+    comment = (tmp_path / "comment.md").read_text(encoding="utf-8")
+    assert "LGD Lab auto response" in comment
+    assert "not a verdict" in comment.lower()
+    assert "PASS" in comment
+
+
+def test_auto_process_writes_an_error_comment_for_a_bad_request(tmp_path):
+    code, doc = lab_auto.process_issue("### claim\n\nshort\n", 42, tmp_path, today=date(2026, 12, 20))
+    assert code == 1 and doc["status"] == "error"
+    comment = (tmp_path / "comment.md").read_text(encoding="utf-8")
+    assert "did not produce a result" in comment
+    assert "not an ALLOW" in comment

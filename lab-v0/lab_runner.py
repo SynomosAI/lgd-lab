@@ -21,8 +21,8 @@ from lab_submit import validate as validate_request
 
 HERE = Path(__file__).resolve().parent
 RESPONSES = HERE / "responses"
-ORB_DIR = HERE.parent / "orb-current-20261219"
-AITB_SERVER = HERE.parent.parent / "plugins" / "dsh-plugin-aitb" / "server.py"
+ORB_DIR = Path(os.environ.get("LAB_ORB_DIR", str(HERE.parent / "orb-current-20261219")))
+AITB_SERVER = Path(os.environ.get("LAB_AITB_SERVER", str(HERE.parent.parent / "plugins" / "dsh-plugin-aitb" / "server.py")))
 
 
 def _now():
@@ -99,7 +99,7 @@ def run_aitb(preset, request_id, offline=True, allow_any=False, timeout_s=30, ar
 
 
 DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", "python:3.13-slim")
-AITB_SRC = HERE.parent / "aitb-current-20261219"
+AITB_SRC = Path(os.environ.get("LAB_AITB_SRC", str(HERE.parent / "aitb-current-20261219")))
 _DOCKER_COPY_RUN = ("import sys,os,shutil; shutil.copytree('/src','/work/aitb'); "
                     "os.chdir('/work/aitb'); sys.path.insert(0,'/work/aitb'); "
                     "from aitb_bench.core import main; main()")

@@ -63,4 +63,4 @@
 
 - 三份样例 receipt 增加 `integrity.canonicalization = "lgd-lab-cjson/1"`、`payload_sha256`（除 integrity 外全字段的 deterministic JSON 的 sha256）与 `signature = {state:"unsigned", verified:false, reason}`；`lab_v0.check` 会拒篡改、拒缺 integrity、拒声称 verified。没有签名器/验签器，**不要把这说成已签名或已独立验证**。
 - 公开样例中的本地绝对路径与个人主机名已改相对引用/显式 `[redacted local host]`；`lab-v0` 测试会扫描公开 JSON/MD/HTML/TXT。运行时 runner 输出仍是本地工作记录，提交前仍需同样的红线检查。
-- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；加入 `claim_outcome.py` 的 7 条 LGD 四值测试后 **51 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
+- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；加入 `claim_outcome.py` 的 7 条 LGD 四值测试后 **55 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
