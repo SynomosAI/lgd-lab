@@ -733,3 +733,39 @@ def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
     assert revoked["history"][-1]["event"] == "revoke"
     with pytest.raises(ValueError):
         signer_authority.revoke_signer(revoked, old_id, "2026-12-20", "twice")
+
+
+def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
+    site = HERE.parent / "site"
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="zh-CN">' in html
+    assert 'class="skip-link"' in html
+    assert 'id="main-content"' in html
+    assert "not a certification" in html.lower()
+    assert "0</span>\n          <span class=\"stat-label\">外部独立验证" in html
+    for ref in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg))"', html):
+        assert (site / ref).is_file(), ref
+    assert (site / ".nojekyll").is_file()
+    js = (site / "app.js").read_text(encoding="utf-8")
+    for element_id in re.findall(r'el\("([^"]+)"\)', js):
+        assert 'id="%s"' % element_id in html, element_id
+
+
+def test_site_explorer_scenarios_are_the_real_claim_outcome_results():
+    raw = (HERE.parent / "site" / "data.js").read_text(encoding="utf-8")
+    prefix = "window.LGD_DATA = "
+    assert prefix in raw
+    data = json.loads(raw.split(prefix, 1)[1].strip().rstrip(";"))
+    assert data["labMain"] == "40242ac"
+    assert [s["outcome"] for s in data["scenarios"]] == [
+        "ALLOW", "NOT EVALUABLE", "STALE", "REFUSE"]
+    receipt = lab_v0.load()[0]
+    for scenario in data["scenarios"]:
+        tested = copy.deepcopy(receipt)
+        if scenario["outcome"] == "REFUSE":
+            tested["claim"] += " (tampered demo)"
+        got = claim_outcome.evaluate_claim(tested, scenario["requirement"])
+        assert got["outcome"] == scenario["outcome"]
+        assert got["first_blocking_gate"] == scenario["result"]["first_blocking_gate"]
+        assert [(g["name"], g["status"]) for g in got["gates"]] == [
+            (g["name"], g["status"]) for g in scenario["result"]["gates"]]
