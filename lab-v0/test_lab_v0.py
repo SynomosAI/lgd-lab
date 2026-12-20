@@ -812,6 +812,40 @@ def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
         signer_authority.revoke_signer(revoked, old_id, "2026-12-20", "twice")
 
 
+def test_signer_ledger_is_signed_chained_append_only_and_rejects_tamper(tmp_path):
+    import signer_ledger
+    signers = receipt_signing.load_signers()
+    private_key = receipt_signing.load_private_key(HERE / "keys" / "lab-demo-20261220.seed")
+    e1 = {"event": "rotate", "from": "old", "to": "new", "at": "2026-12-20", "reason": "example"}
+    ledger = signer_ledger.append_entry([], e1, "lab-demo-20261220", private_key, signers)
+    assert signer_ledger.verify_ledger(ledger, signers) == []
+    assert ledger[0]["integrity"]["signature"]["state"] == "signed"
+    assert ledger[0]["prev_sha256"] == signer_ledger.GENESIS
+
+    e2 = {"event": "revoke", "key_id": "new", "at": "2026-12-21", "reason": "example"}
+    ledger2 = signer_ledger.append_entry(ledger, e2, "lab-demo-20261220", private_key, signers)
+    assert len(ledger) == 1, "append_entry must not mutate its input"
+    assert ledger2[1]["seq"] == 2
+    assert ledger2[1]["prev_sha256"] == receipt_integrity.payload_sha256(ledger2[0])
+    assert signer_ledger.verify_ledger(ledger2, signers) == []
+
+    tampered = copy.deepcopy(ledger2)
+    tampered[0]["event"]["reason"] = "changed"
+    assert any("mismatch" in e for e in signer_ledger.verify_ledger(tampered, signers))
+    assert any("prev_sha256" in e or "seq" in e
+               for e in signer_ledger.verify_ledger(ledger2[1:], signers))
+
+    with pytest.raises(signer_authority.SignerAuthorityError, match="not valid until"):
+        signer_ledger.append_entry([], {"event": "x", "at": "2026-12-19"},
+                                   "lab-demo-20261220", private_key, signers)
+
+    path = tmp_path / "signer-ledger.jsonl"
+    signer_ledger.append_file(path, e1, "lab-demo-20261220", private_key, signers)
+    signer_ledger.append_file(path, e2, "lab-demo-20261220", private_key, signers)
+    assert signer_ledger.verify_ledger(signer_ledger.read_ledger(path), signers) == []
+    assert path.read_text(encoding="utf-8").count("\n") == 2
+
+
 def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
     site = HERE.parent / "site"
     html = (site / "index.html").read_text(encoding="utf-8")
