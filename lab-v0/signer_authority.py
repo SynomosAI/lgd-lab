@@ -32,6 +32,7 @@ SCHEMA_ACTION = {
     "lgd-lab-adjudication/0.1": "sign_adjudication",
     "lgd-lab-instrument-qualification/0.1": "sign_qualification",
     "lgd-lab-receipt-log/0.1": "sign_receipt",
+    "lgd-lab-signer-ledger-entry/0.1": "sign_lifecycle",
 }
 
 
