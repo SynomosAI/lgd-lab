@@ -8,9 +8,21 @@
       "public_key": "owu/t/A1k/CQ1SgE9jUQl1121LCRY56TQ0yQCXL3+P8=",
       "label": "public demo test signer",
       "identity": "LGD Lab public demo signer (not a real identity)",
-      "status": "active",
+      "status": "test_only",
       "valid_from": "2026-12-20",
       "valid_until": "9999-12-31",
+      "permissions": [],
+      "key_class": "public_demo"
+    },
+    {
+      "key_id": "lgd-lab-operator-20261220",
+      "alg": "Ed25519",
+      "public_key": "pZTeMBCNJkpxmMeumsRtN74Vfoh4KS/V21oe20hat98=",
+      "label": "LGD Lab operator signer",
+      "identity": "LGD Lab operator (private seed stored outside the public repository)",
+      "status": "active",
+      "valid_from": "2026-12-20",
+      "valid_until": "2027-12-31",
       "permissions": [
         "sign_receipt",
         "sign_reliance",
@@ -20,9 +32,17 @@
         "sign_adjudication",
         "sign_qualification"
       ],
-      "key_class": "public_demo"
+      "key_class": "operator"
     }
   ],
-  "revision": 1,
-  "history": []
+  "revision": 2,
+  "history": [
+    {
+      "event": "provision_operator",
+      "key_id": "lgd-lab-operator-20261220",
+      "at": "2026-12-20",
+      "reason": "provision LGD Lab operator key; private seed outside repo",
+      "revision": 2
+    }
+  ]
 }
