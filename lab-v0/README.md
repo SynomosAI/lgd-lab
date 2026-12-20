@@ -128,7 +128,7 @@ This is still an allowlist/light guard, not a security sandbox.
 
 `sandbox_resource_probes.py` (2026-12-21) tests three one-shot limits: disk write hit ENOSPC after exactly 67,108,864 bytes; pids spawned 63 then EAGAIN; 300MB touched memory was OOM-killed (exit 137) after we added `--memory-swap 256m`. That last flag was a real bugfix — with `--memory 256m` alone, default swap allowed 256m RAM + 256m swap (512m total), and the 300MB probe had fit. Still one-shot, not sustained stress.
 
-`sandbox_stress_probes.py` (2026-12-21) adds a short repeated soak: 50 cycles of 32MB touched allocation + GC, 4MB write/delete and 750 total forked children inside one container → 0 errors, elapsed 2.219s, max memory.current 10,944,512 bytes, memory.peak 44,490,752 bytes, zero OOM kills. It is a finite repeated cycle, not a long-duration stress test.
+`sandbox_stress_probes.py` (2026-12-21) adds a short repeated soak: 50 cycles of 32MB touched allocation + GC, 4MB write/delete and 750 total forked children inside one container → 0 errors, elapsed 2.219s, max memory.current 10,944,512 bytes, memory.peak 44,490,752 bytes, zero OOM kills. A separate 1000-cycle run (15,000 forks, 44.427s) also passed with 0 errors and 0 OOM kills; it remains a finite soak, not an hours-long stress test.
 
 
 ## Seat start/output/stop protocols (2026-12-19)
@@ -230,12 +230,12 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 
 ## Gate 6 — signed withdrawal / supersession lifecycle (2026-12-20)
 
-- `lifecycle.py`: signed events (`withdraw` or `supersede`, target_report_id, effective_at, reason, optional replacement_report_id); history is never deleted. Signature binds the statement; **signer authority to withdraw is not verified**.
+- `lifecycle.py`: signed events (`withdraw` or `supersede`, target_report_id, effective_at, reason, optional replacement_report_id); history is never deleted. Signature binds the statement; **signer authority is checked at `effective_at`** via the shared `signer_authority` gate (updated 2026-12-21, PR #48). The public demo key is policy mechanics, not a real identity.
 - `state_of(report_id, events, as_of)` returns active/withdrawn/superseded at the date; `apply(outcome, report_id, events, as_of)` attaches lifecycle state and downgrades an ALLOW to **STALE** with `first_blocking_gate="lifecycle"` + next_action (use replacement or re-evaluate). REFUSE / NOT EVALUABLE keep priority.
 - Tests: withdrawing after an ALLOW yields STALE; before effective_at still active; supersede points at replacement; missing E3 remains NOT EVALUABLE; tampered event fails. No active event is applied to the current sample receipts.
 - 9-file suite: **85 passed** (`test_lab_v0.py` 55).
 
-**Still not done:** structured scope matching, dispute/appeal, instrument qualification registry, larger evaluation catalogue, real external witness/adoption.
+**Still not done (Gate 6 snapshot; later gates added some of these):** structured scope matching, dispute/appeal, instrument qualification registry, larger evaluation catalogue, real external witness/adoption.
 
 
 ## Gate 7 — structured scope matching + signed dispute (2026-12-20)
