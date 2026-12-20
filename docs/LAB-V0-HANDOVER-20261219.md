@@ -140,3 +140,9 @@
 - `signers.json` 0.2：identity/key_class/status/valid_from/valid_until/permissions + revision/history。**按 owner 指令**：public demo `lab-demo-20261220` 恢复 active、permissions 全部（仍是 public test key，不是真实身份）；operator `lgd-lab-operator-20261220` 保留为 retired/unused（私钥在 repo 外，不用于签发）。样例 receipt 仍是 demo-signed fixtures，authority 检查按 demo 身份通过，但仍不是独立验证。
 - `signer_authority.py`：check_authority / check_object_authority / revoke_signer / rotate_signer；测试 expired/revoked/缺权限/rotation/重复 revoke。Snapshot 82 passed、全部 96 passed。
 - 边界：authority 检查是独立层，不是 `receipt_integrity` 的自动全部默认；未在所有签名路径强制；history 还是 registry JSON，不是签名 append-only ledger。
+
+
+## Self-use 追加（2026-12-20）：我们自己的 AITB selftest 请求
+
+- 自有 Lab test request issue #21（AITB selftest），维护者打 `lab-run`；lab-auto run 50568605741 success，自动回帖 REQ-20261220-0021：exit_code 0、FAIL 3、PASS 1、negative_control_items 3。
+- 据此签 `reliance-self-use.json`（REL-20261220-0010）：receipt 0003 + scope + E1 same-operator requirement → ALLOW；verify 与 authority check 通过。这是内部 E1 使用，非独立验证。

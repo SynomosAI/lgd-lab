@@ -53,3 +53,6 @@
 
 ## Audit P1 signer authority
 - signers.json schema 0.2 adds identity/key_class/status/validity/permissions/revision/history. signer_authority.py checks active+valid+permission, and rotate/revoke helpers. Per owner directive the public demo key lab-demo-20261220 is active with all sign_* permissions for the prototype phase; operator key lgd-lab-operator-20261220 is retired/unused. Authority is separate from cryptographic receipt_integrity and not enforced on every signing path. Tests: snapshot 82, all 12 files 96.
+
+## Self-use
+- Internal Lab request issue #21 (AITB selftest, lab-auto run 50568605741 success); response REQ-20261220-0021 exit_code 0, FAIL 3, PASS 1, negative_control_items 3. reliance-self-use.json REL-20261220-0010 verifies ALLOW for E1 same-operator scope; internal use, not independent validation.

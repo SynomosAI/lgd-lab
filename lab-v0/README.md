@@ -276,3 +276,11 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `signer_authority.py`: `check_authority(key_id, action, as_of)`, `check_object_authority(obj, as_of)` (schema→action map), `revoke_signer(registry, key_id, at, reason)`, `rotate_signer(registry, old_key_id, new_signer, at, reason)`.
 - Tests prove: the active demo key passes authority for a signed receipt on 2026-12-20; the retired operator key is rejected; expired, revoked and missing-permission demo-key states fail; rotation retires old + appends successor/history; revoking twice raises. Snapshot **82 passed** / 52 in `test_lab_v0.py`; all 12 files **96 passed**.
 - **Boundaries / not done:** authority validation remains a separate layer from `receipt_integrity.check_integrity` (signature ≠ authority) and is not yet enforced on every signing path. Public demo seed still signs all current sample fixtures and is NOT a real identity. The operator private seed is outside the repo and must be protected/rotated by the owner; there is no signed append-only audit ledger yet (history is registry JSON).
+
+
+## Self-use — dogfooding the Lab on our own AITB selftest request (2026-12-20)
+
+- We opened our own Lab test request: issue #21 “self-use: AITB selftest negative-control evidence”, applied `lab-run`, and the lab-auto workflow ran at main e5a6026 (run 50568605741, success). github-actions comment (issuecomment-7878754416) reports REQ-20261220-0021: AITB selftest, exit_code 0, counts FAIL 3 / PASS 1, negative_control_items 3. The response is the allowlisted instrument output, not a verdict.
+- We then signed `reliance-self-use.json` (Reliance Record REL-20261220-0010): receipt LAB-20261219-0003 + scope (project/commit/preset) + requirement E1/same-operator/valid_until 2026-12-31 → ALLOW, `first_blocking_gate` null; verify() passes and authority check passes for the active demo key.
+- This is **internal, same-operator E1 use** — not independent verification, not an external claim, and not a certification. It shows our own request→response→Reliance Record path in use.
+- The workflow response confirms the selftest's 3 negative-control items; it does not validate unrelated claims about LGD Lab.
