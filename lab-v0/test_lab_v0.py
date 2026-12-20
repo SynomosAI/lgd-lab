@@ -656,9 +656,9 @@ def test_upheld_adjudication_downgrades_allow_to_stale():
 def test_evaluation_catalogue_is_a_coverage_map_not_a_capacity_claim():
     cat = catalogue.load()
     assert catalogue.verify(cat) == []
-    assert cat["counts"] == {"executable": 3, "orb_acceptance_stations": 73,
-                             "orb_gap_cards": 23, "total": 99}
-    assert {e["id"] for e in cat["executable"]} == {"orb.probe", "aitb.demo", "aitb.selftest"}
+    assert cat["counts"] == {"executable": 4, "orb_acceptance_stations": 73,
+                             "orb_gap_cards": 23, "total": 100}
+    assert {e["id"] for e in cat["executable"]} == {"orb.probe", "aitb.demo", "aitb.selftest", "rfc9162.inclusion"}
     statuses = {}
     for g in cat["orb_gap_cards"]:
         statuses[g["status"]] = statuses.get(g["status"], 0) + 1

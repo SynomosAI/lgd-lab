@@ -26,6 +26,8 @@ def choose_execution(req):
     cat = load_catalog()["executions"]
     inst = req.get("requested_instrument")
     if inst == "ORB":
+        if req.get("spec_id") == "SPEC-20261220-0001" and "rfc9162.inclusion" in cat:
+            return "rfc9162.inclusion", cat["rfc9162.inclusion"], None
         return "orb.probe", cat["orb.probe"], None
     if inst == "AITB":
         preset = req.get("preset")

@@ -1,546 +1,556 @@
 {
-  "schema": "lgd-lab-evaluation-catalogue/0.1",
-  "generated_at": "2026-12-20",
-  "note": "A coverage snapshot, not a claim that the Lab can run all entries. Only entries under executable are runnable by the Lab today. ORB station metadata and gap cards are copied from the pinned public ORB snapshot and were not re-run by this Lab.",
-  "sources": [
-    {
-      "name": "orb.acceptance@a64b1f4",
-      "snapshot_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
-      "tested_commit": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
-      "file": "acceptance_report.json",
-      "sha256": "184df2485733d910ff9beb49a6347b777bd34affa8851bca2e927ed2e493ffdd",
-      "note": "station metadata only; the PASS statuses come from the source report, not a new Lab run"
-    },
-    {
-      "name": "orb.gap-cards@a64b1f4",
-      "snapshot_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
-      "file": "gap-cards/gap_cards.json",
-      "sha256": "21ec4cf76c24d65faeb32b253c78ca44afae991f6997529ada76b30af2a1ee59",
-      "note": "ORB known-gap cards; not checks the Lab can decide"
-    },
-    {
-      "name": "lab.executable",
-      "file": "lab-catalog.json",
-      "note": "the Lab v0 closed allowlist"
-    }
-  ],
-  "counts": {
-    "executable": 3,
-    "orb_acceptance_stations": 73,
-    "orb_gap_cards": 23,
-    "total": 99
+ "schema": "lgd-lab-evaluation-catalogue/0.1",
+ "generated_at": "2026-12-20",
+ "note": "A coverage snapshot, not a claim that the Lab can run all entries. Only entries under executable are runnable by the Lab today. ORB station metadata and gap cards are copied from the pinned public ORB snapshot and were not re-run by this Lab.",
+ "sources": [
+  {
+   "name": "orb.acceptance@a64b1f4",
+   "snapshot_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
+   "tested_commit": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
+   "file": "acceptance_report.json",
+   "sha256": "184df2485733d910ff9beb49a6347b777bd34affa8851bca2e927ed2e493ffdd",
+   "note": "station metadata only; the PASS statuses come from the source report, not a new Lab run"
   },
-  "executable": [
-    {
-      "id": "orb.probe",
-      "instrument": "ORB",
-      "scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
-      "requires": [
-        "claim"
-      ],
-      "allowlist": true
-    },
-    {
-      "id": "aitb.selftest",
-      "instrument": "AITB",
-      "scope": "tests AITB's own negative controls: 3 expected FAIL + 1 PASS. It does NOT evaluate the requester's claim.",
-      "requires": [
-        "preset=selftest"
-      ],
-      "allowlist": true
-    },
-    {
-      "id": "aitb.demo",
-      "instrument": "AITB",
-      "scope": "three-check smoke test of the bench itself; not a claim evaluation",
-      "requires": [
-        "preset=demo"
-      ],
-      "allowlist": true
-    }
-  ],
-  "orb_acceptance_stations": [
-    {
-      "id": "st-c6e454",
-      "station": "environment",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-990201",
-      "station": "probe self-test",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-a79c73",
-      "station": "probe four shapes",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-8bbb62",
-      "station": "seats self-test",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-c391c6",
-      "station": "seats table build",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-5c765d",
-      "station": "gap cards",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-7b2e27",
-      "station": "dossier rebuild + tamper refusal",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b096f3",
-      "station": "signing self-test",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-946983",
-      "station": "records chain",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-a705e8",
-      "station": "uc30 fixtures",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b31277",
-      "station": "expectation basis",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-d71f44",
-      "station": "reason reach",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-11df5b",
-      "station": "what would make it a pass",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-0056db",
-      "station": "garbage is refused, not thrown",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-3ed506",
-      "station": "packet provenance",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-521dd3",
-      "station": "lifecycle increment",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-2756c0",
-      "station": "lifecycle field mutation",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-8cb322",
-      "station": "plan import",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-56d91f",
-      "station": "card twins",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-d447d6",
-      "station": "interop table",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-381cbf",
-      "station": "outside worksheet",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-31a6c7",
-      "station": "filing channel",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-f75b2d",
-      "station": "outreach drafts",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-4a7e2e",
-      "station": "roles and permissions",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-ed8dc7",
-      "station": "format lock and schemas",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-f81448",
-      "station": "tamper and delete drills",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b68fe1",
-      "station": "delegation chains",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-476d3f",
-      "station": "page links",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-f569a3",
-      "station": "every python file parses",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-935533",
-      "station": "the bench finds its own contradictions",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-410127",
-      "station": "evidence survives an edit",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-ffda5b",
-      "station": "report keeps the results apart",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-0654b9",
-      "station": "a report can be corrected without erasing it",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b7e103",
-      "station": "audit describes the run",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-75ec34",
-      "station": "two machines agree, or someone says why",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-77d5f2",
-      "station": "failing is not the same as not being able to test",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-018ab7",
-      "station": "the capability list is not larger than the evidence",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-9ba000",
-      "station": "a part may not grow without saying what it costs",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-f38411",
-      "station": "an asset may not move without a signature",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-e67a9c",
-      "station": "a requirement may not be called done without evidence",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-0608e3",
-      "station": "a report that cannot be checked without us is not a credential",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-1f1ebf",
-      "station": "a rule may not change without a version and a reason",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-7194bf",
-      "station": "a dependency that is not named is a dependency nobody checked",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-a62198",
-      "station": "an exit that only its author can rehearse is not an exit",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-26d859",
-      "station": "a shared format is not a shared verdict",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-a1be44",
-      "station": "a green run is not a valid test",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-aad411",
-      "station": "an agent may not author its own legality",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-95281d",
-      "station": "attention is not adoption",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b8b786",
-      "station": "a claim of being better must run",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-ea8b87",
-      "station": "a module is where its record says",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-512acf",
-      "station": "a report must name the commit it ran on",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-e5a069",
-      "station": "the evidence a run stands on is one hashable list",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-62ae0e",
-      "station": "a report does not become reviewed by being written",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-5b771c",
-      "station": "a claim is only as strong as the receipt it names",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-0da4cd",
-      "station": "a deletion is a record, not an absence",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-5b3a3b",
-      "station": "a period nobody checks is a sentence",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-5e82d3",
-      "station": "a local rule may tighten the core, never loosen it",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-476533",
-      "station": "a redaction is a record, not an absence",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-976b7b",
-      "station": "a mapping says which clause, never that we comply",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-32c25b",
-      "station": "a dispute keeps the bytes and the rule that judged them",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-e4794b",
-      "station": "a verifier is a person, and not the author",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-0a53e4",
-      "station": "a plain note becomes a dispute, and the rules do not move",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-daab4b",
-      "station": "the report body speaks a second language and carries the same facts",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-7311aa",
-      "station": "a report names who issued it, and says nobody checked that",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-99593c",
-      "station": "a dataset somebody else can load, and a card that says what it cannot prove",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-4e6c11",
-      "station": "a claim of two institutions needs two of them",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-b29fea",
-      "station": "nothing crosses a border unless somebody wrote it down",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-660dca",
-      "station": "a citation is a claim with a time on it",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-d71e92",
-      "station": "a timestamp nobody walked is a claim about cryptography",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-46c7fb",
-      "station": "one entry can be proved to a stranger who does not hold the ledger",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-83b4d2",
-      "station": "the order the derived files are rendered in is written down, not remembered",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-70f9be",
-      "station": "an age can be recomputed, and the count it cannot reach is printed",
-      "status_in_source_report": "PASS"
-    },
-    {
-      "id": "st-a625b0",
-      "station": "a run's report can be carried into the tree, and a shorter one cannot",
-      "status_in_source_report": "PASS"
-    }
-  ],
-  "orb_gap_cards": [
-    {
-      "id": "GAP-01",
-      "field": "registry_root",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-02",
-      "field": "duplicate_item",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-03",
-      "field": "inclusion",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-04",
-      "field": "claim",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-05",
-      "field": "state_version",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-06",
-      "field": "grantee_enrolled",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-07",
-      "field": "scope_present",
-      "status": "covered"
-    },
-    {
-      "id": "GAP-08",
-      "field": "grant_current",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-09",
-      "field": "producer_enrolled",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-10",
-      "field": "authority_ref",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-11",
-      "field": "scope_covers_act",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-12",
-      "field": "order",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-13",
-      "field": "stage_declared",
-      "status": "covered"
-    },
-    {
-      "id": "GAP-14",
-      "field": "stage_evidence",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-15",
-      "field": "stage_trace",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-16",
-      "field": "stakeholder_evidence",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-17",
-      "field": "jurisdiction_evidence",
-      "status": "out_of_scope"
-    },
-    {
-      "id": "GAP-18",
-      "field": "passport_subject",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-19",
-      "field": "verifier_declared",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-20",
-      "field": "independent_replay",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-21",
-      "field": "receipt_size_binding",
-      "status": "analogous"
-    },
-    {
-      "id": "GAP-22",
-      "field": "policy_eval",
-      "status": "covered"
-    },
-    {
-      "id": "GAP-23",
-      "field": "policy_ref",
-      "status": "out_of_scope"
-    }
-  ]
+  {
+   "name": "orb.gap-cards@a64b1f4",
+   "snapshot_commit": "a64b1f4ef6ad038b464710dfbb3787203c16b88a",
+   "file": "gap-cards/gap_cards.json",
+   "sha256": "21ec4cf76c24d65faeb32b253c78ca44afae991f6997529ada76b30af2a1ee59",
+   "note": "ORB known-gap cards; not checks the Lab can decide"
+  },
+  {
+   "name": "lab.executable",
+   "file": "lab-catalog.json",
+   "note": "the Lab v0 closed allowlist"
+  }
+ ],
+ "counts": {
+  "executable": 4,
+  "orb_acceptance_stations": 73,
+  "orb_gap_cards": 23,
+  "total": 100
+ },
+ "executable": [
+  {
+   "id": "orb.probe",
+   "instrument": "ORB",
+   "scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
+   "requires": [
+    "claim"
+   ],
+   "allowlist": true
+  },
+  {
+   "id": "aitb.selftest",
+   "instrument": "AITB",
+   "scope": "tests AITB's own negative controls: 3 expected FAIL + 1 PASS. It does NOT evaluate the requester's claim.",
+   "requires": [
+    "preset=selftest"
+   ],
+   "allowlist": true
+  },
+  {
+   "id": "aitb.demo",
+   "instrument": "AITB",
+   "scope": "three-check smoke test of the bench itself; not a claim evaluation",
+   "requires": [
+    "preset=demo"
+   ],
+   "allowlist": true
+  },
+  {
+   "id": "rfc9162.inclusion",
+   "instrument": "ORB",
+   "scope": "SPEC-20261220-0001: verify_inclusion equals (result == VALID) on the five RFC 9162 vectors in lab-v0/vectors/scitt-rfc9162/v1 — 2 valid True, 3 invalid False (root = root_true)",
+   "requires": [
+    "claim",
+    "spec_id=SPEC-20261220-0001"
+   ],
+   "allowlist": true
+  }
+ ],
+ "orb_acceptance_stations": [
+  {
+   "id": "st-c6e454",
+   "station": "environment",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-990201",
+   "station": "probe self-test",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-a79c73",
+   "station": "probe four shapes",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-8bbb62",
+   "station": "seats self-test",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-c391c6",
+   "station": "seats table build",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-5c765d",
+   "station": "gap cards",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-7b2e27",
+   "station": "dossier rebuild + tamper refusal",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b096f3",
+   "station": "signing self-test",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-946983",
+   "station": "records chain",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-a705e8",
+   "station": "uc30 fixtures",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b31277",
+   "station": "expectation basis",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-d71f44",
+   "station": "reason reach",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-11df5b",
+   "station": "what would make it a pass",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-0056db",
+   "station": "garbage is refused, not thrown",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-3ed506",
+   "station": "packet provenance",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-521dd3",
+   "station": "lifecycle increment",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-2756c0",
+   "station": "lifecycle field mutation",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-8cb322",
+   "station": "plan import",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-56d91f",
+   "station": "card twins",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-d447d6",
+   "station": "interop table",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-381cbf",
+   "station": "outside worksheet",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-31a6c7",
+   "station": "filing channel",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-f75b2d",
+   "station": "outreach drafts",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-4a7e2e",
+   "station": "roles and permissions",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-ed8dc7",
+   "station": "format lock and schemas",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-f81448",
+   "station": "tamper and delete drills",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b68fe1",
+   "station": "delegation chains",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-476d3f",
+   "station": "page links",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-f569a3",
+   "station": "every python file parses",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-935533",
+   "station": "the bench finds its own contradictions",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-410127",
+   "station": "evidence survives an edit",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-ffda5b",
+   "station": "report keeps the results apart",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-0654b9",
+   "station": "a report can be corrected without erasing it",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b7e103",
+   "station": "audit describes the run",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-75ec34",
+   "station": "two machines agree, or someone says why",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-77d5f2",
+   "station": "failing is not the same as not being able to test",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-018ab7",
+   "station": "the capability list is not larger than the evidence",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-9ba000",
+   "station": "a part may not grow without saying what it costs",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-f38411",
+   "station": "an asset may not move without a signature",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-e67a9c",
+   "station": "a requirement may not be called done without evidence",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-0608e3",
+   "station": "a report that cannot be checked without us is not a credential",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-1f1ebf",
+   "station": "a rule may not change without a version and a reason",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-7194bf",
+   "station": "a dependency that is not named is a dependency nobody checked",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-a62198",
+   "station": "an exit that only its author can rehearse is not an exit",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-26d859",
+   "station": "a shared format is not a shared verdict",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-a1be44",
+   "station": "a green run is not a valid test",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-aad411",
+   "station": "an agent may not author its own legality",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-95281d",
+   "station": "attention is not adoption",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b8b786",
+   "station": "a claim of being better must run",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-ea8b87",
+   "station": "a module is where its record says",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-512acf",
+   "station": "a report must name the commit it ran on",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-e5a069",
+   "station": "the evidence a run stands on is one hashable list",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-62ae0e",
+   "station": "a report does not become reviewed by being written",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-5b771c",
+   "station": "a claim is only as strong as the receipt it names",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-0da4cd",
+   "station": "a deletion is a record, not an absence",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-5b3a3b",
+   "station": "a period nobody checks is a sentence",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-5e82d3",
+   "station": "a local rule may tighten the core, never loosen it",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-476533",
+   "station": "a redaction is a record, not an absence",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-976b7b",
+   "station": "a mapping says which clause, never that we comply",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-32c25b",
+   "station": "a dispute keeps the bytes and the rule that judged them",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-e4794b",
+   "station": "a verifier is a person, and not the author",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-0a53e4",
+   "station": "a plain note becomes a dispute, and the rules do not move",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-daab4b",
+   "station": "the report body speaks a second language and carries the same facts",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-7311aa",
+   "station": "a report names who issued it, and says nobody checked that",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-99593c",
+   "station": "a dataset somebody else can load, and a card that says what it cannot prove",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-4e6c11",
+   "station": "a claim of two institutions needs two of them",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-b29fea",
+   "station": "nothing crosses a border unless somebody wrote it down",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-660dca",
+   "station": "a citation is a claim with a time on it",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-d71e92",
+   "station": "a timestamp nobody walked is a claim about cryptography",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-46c7fb",
+   "station": "one entry can be proved to a stranger who does not hold the ledger",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-83b4d2",
+   "station": "the order the derived files are rendered in is written down, not remembered",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-70f9be",
+   "station": "an age can be recomputed, and the count it cannot reach is printed",
+   "status_in_source_report": "PASS"
+  },
+  {
+   "id": "st-a625b0",
+   "station": "a run's report can be carried into the tree, and a shorter one cannot",
+   "status_in_source_report": "PASS"
+  }
+ ],
+ "orb_gap_cards": [
+  {
+   "id": "GAP-01",
+   "field": "registry_root",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-02",
+   "field": "duplicate_item",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-03",
+   "field": "inclusion",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-04",
+   "field": "claim",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-05",
+   "field": "state_version",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-06",
+   "field": "grantee_enrolled",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-07",
+   "field": "scope_present",
+   "status": "covered"
+  },
+  {
+   "id": "GAP-08",
+   "field": "grant_current",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-09",
+   "field": "producer_enrolled",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-10",
+   "field": "authority_ref",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-11",
+   "field": "scope_covers_act",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-12",
+   "field": "order",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-13",
+   "field": "stage_declared",
+   "status": "covered"
+  },
+  {
+   "id": "GAP-14",
+   "field": "stage_evidence",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-15",
+   "field": "stage_trace",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-16",
+   "field": "stakeholder_evidence",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-17",
+   "field": "jurisdiction_evidence",
+   "status": "out_of_scope"
+  },
+  {
+   "id": "GAP-18",
+   "field": "passport_subject",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-19",
+   "field": "verifier_declared",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-20",
+   "field": "independent_replay",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-21",
+   "field": "receipt_size_binding",
+   "status": "analogous"
+  },
+  {
+   "id": "GAP-22",
+   "field": "policy_eval",
+   "status": "covered"
+  },
+  {
+   "id": "GAP-23",
+   "field": "policy_ref",
+   "status": "out_of_scope"
+  }
+ ]
 }

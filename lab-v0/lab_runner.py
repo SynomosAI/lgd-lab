@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from lab_submit import validate as validate_request
+from rfc9162_inclusion import run as rfc9162_run
 
 HERE = Path(__file__).resolve().parent
 RESPONSES = HERE / "responses"
@@ -179,6 +180,17 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
             "note": "Docker container run of AITB demo/selftest (pilot). Not a certification; not a hardened multi-tenant sandbox. No arbitrary preset; allowlist only."}
 
 
+def run_rfc9162(request_id):
+    r = rfc9162_run()
+    agree = r["agree"] == r["total"] and r["total"] == 5
+    return {"schema": "lgd-lab-response/0.1", "request_id": request_id, "instrument": "ORB",
+            "state": "answered", "created_at": _now(), "mode": "rfc9162-inclusion",
+            "spec_id": "SPEC-20261220-0001", "outcome": "AGREE" if agree else "DISAGREE",
+            "counts": {"agree": r["agree"], "disagree": r["total"] - r["agree"], "total": r["total"]},
+            "items": r["items"],
+            "note": "Bounded test SPEC-20261220-0001 over the five RFC 9162 vectors. Same-operator local run; not a certification."}
+
+
 def run_request(request, responses=None, orb_out=None, allow_any=False, sandbox=False):
     """request: parsed request dict or path; returns the written response path."""
     if not isinstance(request, dict):
@@ -189,7 +201,10 @@ def run_request(request, responses=None, orb_out=None, allow_any=False, sandbox=
     rid = request["request_id"]
     inst = request.get("requested_instrument")
     if inst == "ORB":
-        resp = run_orb(request.get("claim", ""), rid, orb_out or (HERE / "artifacts"))
+        if request.get("spec_id") == "SPEC-20261220-0001":
+            resp = run_rfc9162(rid)
+        else:
+            resp = run_orb(request.get("claim", ""), rid, orb_out or (HERE / "artifacts"))
     elif inst == "AITB":
         if sandbox:
             resp = run_aitb_docker(request.get("preset", ""), rid,

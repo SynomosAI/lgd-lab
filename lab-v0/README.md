@@ -128,7 +128,7 @@ This is still an allowlist/light guard, not a security sandbox.
 
 ## Lab Plan v0 + closed execution catalogue (2026-12-19)
 
-- `lab-catalog.json` is the closed list of what Lab v0 can actually run: `orb.probe`, `aitb.demo`, `aitb.selftest`. Each records its scope. AITB demo/selftest are smoke/negative-control runs, not evaluations of the requester's claim.
+- `lab-catalog.json` is the closed list of what Lab v0 can actually run: `orb.probe`, `aitb.demo`, `aitb.selftest`, `rfc9162.inclusion`. Each records its scope. AITB demo/selftest are smoke/negative-control runs, not evaluations of the requester's claim.
 - `lab_plan.py REQUEST.json` produces `plans/<REQ>.json/.md`: seats, lex gate, one registered execution or a clear reason it is unavailable. If `test_design` is free text it stays `recorded_not_executed` — v0 does not compile prose into code. If the lex gate blocks, `available` is false.
 - Example: `plans/REQ-20261219-0003.json` has execution `aitb.selftest` (available) and explicitly says its scope does NOT evaluate that claim; test design is a draft.
 - 4 tests in `test_lab_plan.py`. At that stage (9 test files): 44 passed in 74.17s.
@@ -256,10 +256,10 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 
 ## Gate 10 — evaluation catalogue coverage snapshot (2026-12-20)
 
-- `evaluation-catalogue.json` is a **coverage map, not a capacity claim**. It records 3 Lab-executable entries, 73 ORB acceptance stations (ids/stations/source statuses only), and 23 ORB gap cards: total **99 catalogue entries**. Sources: pinned ORB `a64b1f4` snapshot (acceptance station metadata tested_commit `3aeca12`) + `lab-catalog.json`; source file sha256 recorded.
-- Only the 3 under `executable` are runnable by Lab today (`orb.probe`, `aitb.demo`, `aitb.selftest`). The 73 station entries are copied source-report metadata and were NOT re-run by Lab; the 23 gap cards are known gaps, not checks the Lab can decide. Gap status mix: 3 covered / 11 analogous / 9 out_of_scope.
+- `evaluation-catalogue.json` is a **coverage map, not a capacity claim**. It records 4 Lab-executable entries, 73 ORB acceptance stations (ids/stations/source statuses only), and 23 ORB gap cards: total **100 catalogue entries**. Sources: pinned ORB `a64b1f4` snapshot (acceptance station metadata tested_commit `3aeca12`) + `lab-catalog.json`; source file sha256 recorded.
+- Only the 4 under `executable` are runnable by Lab today (`orb.probe`, `aitb.demo`, `aitb.selftest`, `rfc9162.inclusion`). The 73 station entries are copied source-report metadata and were NOT re-run by Lab; the 23 gap cards are known gaps, not checks the Lab can decide. Gap status mix: 3 covered / 11 analogous / 9 out_of_scope.
 - `catalogue.py` validates schema, group counts, total, ids and source hashes; tests catch wrong total/duplicate id. Tests: **85 passed**; `test_lab_v0.py` 55.
-- Do not describe this as “Inspect-scale 73 new tests” or as “Lab covers 99 checks”.
+- Do not describe this as “Inspect-scale 73 new tests” or as “Lab covers 100 checks”.
 - Still open: real external witness / real external adoption only.
 
 

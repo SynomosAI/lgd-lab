@@ -1,32 +1,50 @@
 {
-  "schema": "lgd-lab-catalog/0.1",
-  "note": "What this Lab v0 can actually execute today. It is a closed catalogue, not an arbitrary test runner. A free-text test_design is not executed; it needs a registered test or an author to add one.",
-  "executions": {
-    "orb.probe": {
-      "instrument": "ORB",
-      "mode": "orb-probe",
-      "how": "python probe.py --text <claim> --out <dir> (via lab_runner.run_orb)",
-      "scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
-      "requires": ["claim"],
-      "allowlist": true
-    },
-    "aitb.selftest": {
-      "instrument": "AITB",
-      "mode": "aitb",
-      "preset": "selftest",
-      "how": "run_aitb() or run_aitb_docker() with preset selftest",
-      "scope": "tests AITB's own negative controls: 3 expected FAIL + 1 PASS. It does NOT evaluate the requester's claim.",
-      "requires": ["preset=selftest"],
-      "allowlist": true
-    },
-    "aitb.demo": {
-      "instrument": "AITB",
-      "mode": "aitb",
-      "preset": "demo",
-      "how": "run_aitb() or run_aitb_docker() with preset demo",
-      "scope": "three-check smoke test of the bench itself; not a claim evaluation",
-      "requires": ["preset=demo"],
-      "allowlist": true
-    }
+ "schema": "lgd-lab-catalog/0.1",
+ "note": "What this Lab v0 can actually execute today. It is a closed catalogue, not an arbitrary test runner. A free-text test_design is not executed; it needs a registered test or an author to add one.",
+ "executions": {
+  "orb.probe": {
+   "instrument": "ORB",
+   "mode": "orb-probe",
+   "how": "python probe.py --text <claim> --out <dir> (via lab_runner.run_orb)",
+   "scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
+   "requires": [
+    "claim"
+   ],
+   "allowlist": true
+  },
+  "aitb.selftest": {
+   "instrument": "AITB",
+   "mode": "aitb",
+   "preset": "selftest",
+   "how": "run_aitb() or run_aitb_docker() with preset selftest",
+   "scope": "tests AITB's own negative controls: 3 expected FAIL + 1 PASS. It does NOT evaluate the requester's claim.",
+   "requires": [
+    "preset=selftest"
+   ],
+   "allowlist": true
+  },
+  "aitb.demo": {
+   "instrument": "AITB",
+   "mode": "aitb",
+   "preset": "demo",
+   "how": "run_aitb() or run_aitb_docker() with preset demo",
+   "scope": "three-check smoke test of the bench itself; not a claim evaluation",
+   "requires": [
+    "preset=demo"
+   ],
+   "allowlist": true
+  },
+  "rfc9162.inclusion": {
+   "instrument": "ORB",
+   "mode": "rfc9162-inclusion",
+   "how": "python lab-v0/rfc9162_inclusion.py (via lab_runner.run_rfc9162)",
+   "scope": "SPEC-20261220-0001: verify_inclusion equals (result == VALID) on the five RFC 9162 vectors in lab-v0/vectors/scitt-rfc9162/v1 — 2 valid True, 3 invalid False (root = root_true)",
+   "requires": [
+    "claim",
+    "spec_id"
+   ],
+   "allowlist": true,
+   "spec_id": "SPEC-20261220-0001"
   }
+ }
 }
