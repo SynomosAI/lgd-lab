@@ -1,0 +1,21 @@
+{
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored",
+  "status": "proposed",
+  "instrument": "ORB",
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261220-0004",
+  "request_id": "REQ-20261220-0004",
+  "title": "A two-hop delegation chain that widens scope is not a valid authority path (design only)",
+  "claim_scope": "A delegation chain with two hops that widen scope is not a valid authority path. A two-hop chain whose scopes narrow at each hop is valid; a chain where a later hop widens beyond its delegator is invalid.",
+  "positive_case": "A two-hop chain where every hop's granted scope is a subset of the delegator's own scope (e.g. read -> read) -> valid authority path.",
+  "negative_control": "The same chain where hop 2 widens beyond hop 1 (e.g. read -> write, or adds a resource) -> invalid, must be rejected.",
+  "oracle": "Valid chain accepted and widening chain rejected. If a widening chain is accepted, FAIL. If both are rejected the test is INCONCLUSIVE.",
+  "stop_condition": "Missing hop, missing scope field, or an unresolvable hop -> NOT_EVALUABLE, not counted as pass.",
+  "does_not_cover": [
+    "real-world legal authority",
+    "signature identity of the delegates",
+    "scope semantics beyond set inclusion",
+    "revocation or validity-window checks",
+    "any existing lab executable"
+  ]
+}
