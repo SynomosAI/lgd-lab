@@ -716,6 +716,52 @@ def test_signer_authority_requires_active_permitted_key_in_validity_window():
                    "lab-demo-20261220", "sign_receipt", "2026-12-20", narrow))
 
 
+def test_signer_authority_blocks_the_sign_atom_not_only_the_checker():
+    signers = receipt_signing.load_signers()
+    private_key = receipt_signing.load_private_key(HERE / "keys" / "lab-demo-20261220.seed")
+    doc = {"schema": "lgd-lab-lifecycle-event/0.1", "event_id": "LIF-AUTH-TEST"}
+
+    # Public demo key is active and permitted on 2026-12-20 -> signs.
+    good = signer_authority.sign_object(doc, "lab-demo-20261220", private_key,
+                                        "2026-12-20", signers)
+    assert good["integrity"]["signature"]["state"] == "signed"
+
+    # The same private key cannot sign before its valid_from date.
+    with pytest.raises(signer_authority.SignerAuthorityError, match="not valid until"):
+        signer_authority.sign_object(doc, "lab-demo-20261220", private_key,
+                                     "2026-12-19", signers)
+
+    # Nor after retirement/revocation or when the action is not in permissions.
+    retired = copy.deepcopy(signers)
+    retired["lab-demo-20261220"]["status"] = "retired"
+    with pytest.raises(signer_authority.SignerAuthorityError, match="not active"):
+        signer_authority.sign_object(doc, "lab-demo-20261220", private_key,
+                                     "2026-12-20", retired)
+
+    narrow = copy.deepcopy(signers)
+    narrow["lab-demo-20261220"]["permissions"] = ["sign_receipt"]
+    with pytest.raises(signer_authority.SignerAuthorityError, match="not permitted"):
+        signer_authority.sign_object(doc, "lab-demo-20261220", private_key,
+                                     "2026-12-20", narrow)
+
+
+def test_every_object_builder_uses_the_sign_gate_not_the_raw_primitive():
+    import inspect
+    builders = (lifecycle, reliance_record, precommitment, dispute,
+                adjudication, instrument_qualification)
+    for mod in builders:
+        source = inspect.getsource(mod)
+        assert "signer_authority.sign_object(" in source, mod.__name__
+        assert "receipt_integrity.sign_receipt(" not in source, mod.__name__
+
+
+def test_receipt_cli_and_checkpoint_log_also_use_the_authority_gate():
+    import inspect
+    import sign_receipt as sign_cli
+    assert "signer_authority.sign_object(" in inspect.getsource(sign_cli.sign_file)
+    assert "signer_authority.require_authority(" in inspect.getsource(receipt_log.build_log)
+
+
 def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
     registry = json.loads((HERE / "signers.json").read_text(encoding="utf-8"))
     old_id = "lab-demo-20261220"

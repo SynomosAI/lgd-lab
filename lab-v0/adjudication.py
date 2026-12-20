@@ -21,6 +21,7 @@ if str(HERE) not in sys.path:
 import dispute as dispute_mod  # noqa: E402
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-adjudication/0.1"
 KEY_ID = "lab-demo-20261220"
@@ -45,7 +46,7 @@ def build(adjudication_id: str, dispute_id: str, decision: str, rationale: str, 
         "decided_at": decided_at,
         "note": "Signed adjudication response. Signer authority is not verified; history is not deleted.",
     }
-    return receipt_integrity.sign_receipt(doc, KEY_ID, _private_key())
+    return signer_authority.sign_object(doc, KEY_ID, _private_key(), decided_at)
 
 
 def verify(adjudication: dict) -> list[str]:

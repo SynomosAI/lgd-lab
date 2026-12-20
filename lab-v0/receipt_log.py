@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -23,6 +24,7 @@ if str(HERE) not in sys.path:
 
 import receipt_integrity  # noqa: E402
 import receipt_signing  # noqa: E402
+import signer_authority  # noqa: E402
 from jcs8785 import canonicalize  # noqa: E402
 
 SCHEMA = "lgd-lab-receipt-log/0.1"
@@ -99,7 +101,8 @@ def _sorted_receipts(receipts):
     return sorted(receipts, key=lambda r: r.get("report_id", ""))
 
 
-def build_log(receipts: list[dict], *, signer_seed: Path | None = None) -> dict:
+def build_log(receipts: list[dict], *, signer_seed: Path | None = None,
+              as_of: str | None = None) -> dict:
     receipts = _sorted_receipts(receipts)
     errors = []
     for r in receipts:
@@ -118,6 +121,8 @@ def build_log(receipts: list[dict], *, signer_seed: Path | None = None) -> dict:
               for i, r in enumerate(receipts)}
     seed = signer_seed or (HERE / "keys" / (KEY_ID + ".seed"))
     private_key = receipt_signing.load_private_key(seed)
+    signer_authority.require_authority(KEY_ID, "sign_receipt",
+                                       as_of or date.today().isoformat())
     msg_digest = hashlib.sha256(checkpoint_message(len(receipts), root)).hexdigest()
     return {
         "schema": SCHEMA,
