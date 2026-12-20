@@ -2,7 +2,7 @@
 import glob, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-n = json.load(open(os.path.join(HERE, "numbers.json"), encoding="utf-8"))
+n = json.load(open(os.path.join(HERE, "numbers.json"), encoding="utf-8-sig"))
 files = sorted(glob.glob(os.path.join(HERE, "test_lab_*.py")))
 it = n["items"]
 parts = it["snapshot"] + it["runner"] + it["security"] + it["docker"]
