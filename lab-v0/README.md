@@ -155,10 +155,19 @@ This is still an allowlist/light guard, not a security sandbox.
 
 ## Gate 1 — receipt integrity + public snapshot hygiene (2026-12-20)
 
-- Every sample receipt now carries `integrity`: `canonicalization: "lgd-lab-cjson/1"`, a `payload_sha256` over the deterministic JSON of every top-level field except `integrity`, and `signature: {state: "unsigned", verified: false, reason: ...}`. `lab_v0.check` requires the block, recomputes the digest and rejects a changed body or any claim of a verified signature. This prototype has no signing key and no signature verifier: the only accepted state is **unsigned / verified false**. The digest is tamper-evident, not tamper-proof.
-- Canonicalization is a small deterministic JSON encoding (UTF-8, sort_keys, compact separators, no NaN/Infinity); it does **not** claim RFC 8785 conformance. Negative controls in `test_lab_v0.py` cover a tampered claim, a missing integrity block, a claimed `verified` state, and `verified: true` on an unsigned receipt.
+- **Signature state superseded by Gate 3 below.** Gate 1 added a digest and an explicit unsigned signature; that was the correct state before a real signing key existed. Current samples are signed over **RFC 8785** payload digests with the public demo key (`key_id: lab-demo-20261220`).
 - Public snapshot hygiene: sample receipts, `lab-index.json`, dossier JSON, `nine-voices.json` and the response example no longer expose absolute local paths or the personal hostname; the values are relative references or explicit redaction markers. A test scans non-hidden JSON/MD/HTML/TXT files under `lab-v0/` for local drive paths and the old hostname. Runtime runner output is still a local working record — do not commit it without the same redaction check.
 - `python lab_v0.py render` is accepted again (the documented subcommand had been missing; no-argument render still works).
+
+
+## Gate 3 — RFC 8785, Ed25519 signatures, Merkle receipt log (2026-12-20)
+
+- `jcs8785.py` is a full RFC 8785 canonicalizer (vendored from the workspace `tools/jcs.py`). It passed 6/6 official json-canonicalization vectors locally, including UTF-16 key ordering. `payload_sha256` is sha256 over the RFC 8785 bytes of every top-level field except `integrity`; `canonicalization: "RFC8785"`. It is no longer a "sorted compact JSON" lookalike.
+- `receipt_signing.py` + `signers.json` + `keys/lab-demo-20261220.seed`: Ed25519 signature over the 32-byte payload digest. A signed block has `state:"signed"`, `alg:"Ed25519"`, `key_id`, `signature`; it must NOT carry a self-asserted `verified`. `check_integrity` computes verification through the public signer registry. The seed is intentionally public test material: **not an identity, not a trust anchor, not external validation**.
+- `sign_receipt.py sign|verify` signs/verifies one receipt. Tampered signature bytes, unknown `key_id`, a changed body and a self-asserted `verified:true` all fail.
+- `receipt_log.py build|verify` writes `receipt-log.json`: leaves are sha256(0x00 || payload_sha256), nodes sha256(0x01 || left || right); it includes per-receipt inclusion proofs and an Ed25519-signed checkpoint over the declared tree size/root. Current 3-leaf root: `91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53`. Changed proof, changed root, or changed checkpoint fail verification.
+- **LGD boundary (why this is not "authority"):** a valid signature or Merkle root does not upgrade `evidence_level`/independence or change any verdict. A signed E2 same-operator sample evaluated against an E3 requirement is still `NOT EVALUABLE` (test). Signature is authorship, not truth, not permission. No external witness, no independent validation, no identity proof.
+- Tests: 9-file suite **59 passed**; the 29 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
 
 
 ## LGD claim-outcome layer — a receipt is not yet a claim decision (2026-12-20 prototype)

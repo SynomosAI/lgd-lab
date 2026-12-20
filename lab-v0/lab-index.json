@@ -72,12 +72,13 @@
         }
       ],
       "integrity": {
-        "canonicalization": "lgd-lab-cjson/1",
+        "canonicalization": "RFC8785",
         "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
         "signature": {
-          "state": "unsigned",
-          "verified": false,
-          "reason": "alpha prototype: no signing key; no signature was generated or verified"
+          "state": "signed",
+          "alg": "Ed25519",
+          "key_id": "lab-demo-20261220",
+          "signature": "AWCrzFQC7RnTz84oLx0PCRhP+w2pt5rtb2LaZj5xgiGnJ7E+wrjJc6jj+gCCjD/pPM7VISB80fupiXp4Tf8eDg=="
         }
       }
     },
@@ -147,12 +148,13 @@
         }
       },
       "integrity": {
-        "canonicalization": "lgd-lab-cjson/1",
+        "canonicalization": "RFC8785",
         "payload_sha256": "fa0bd6554e5ebedb7ce391f55de1c4169390f0d46aa5b9ee509407a9c4aeb114",
         "signature": {
-          "state": "unsigned",
-          "verified": false,
-          "reason": "alpha prototype: no signing key; no signature was generated or verified"
+          "state": "signed",
+          "alg": "Ed25519",
+          "key_id": "lab-demo-20261220",
+          "signature": "WJTOalDWM64VnnngYg7zQUHDGCY/EAKF3ox8+Hu9p7iXFrBuxyw0ry6q2sI+s5D/t3cLC0aW8KSdLyuW/6ZmCg=="
         }
       }
     },
@@ -222,12 +224,13 @@
         }
       },
       "integrity": {
-        "canonicalization": "lgd-lab-cjson/1",
+        "canonicalization": "RFC8785",
         "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
         "signature": {
-          "state": "unsigned",
-          "verified": false,
-          "reason": "alpha prototype: no signing key; no signature was generated or verified"
+          "state": "signed",
+          "alg": "Ed25519",
+          "key_id": "lab-demo-20261220",
+          "signature": "eSsS7cRdirLBx0Dvqi32jrC6FXKfKJpnSsiEdWk1ehSTCB+K0aykX0yw+LD3/aOD/GrtQw918knWTbS9G9eyCA=="
         }
       }
     }

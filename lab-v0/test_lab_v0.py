@@ -17,6 +17,7 @@ import lab_v0
 import claim_outcome
 import lab_auto
 import receipt_integrity
+import receipt_log
 
 
 def _rs():
@@ -117,16 +118,27 @@ def test_expected_red_is_not_pass():
     assert selftest["counts"]["PASS"] == 1
 
 
-def test_receipts_have_a_canonical_digest_and_explicit_unsigned_state():
+def test_receipts_have_an_rfc8785_digest_and_verify_with_the_registered_demo_signer():
     rs = lab_v0.load()
     for r in rs:
         integ = r["integrity"]
         assert integ["canonicalization"] == receipt_integrity.CANONICALIZATION
+        assert integ["canonicalization"] == "RFC8785"
         assert re.fullmatch(r"[0-9a-f]{64}", integ["payload_sha256"])
         assert integ["payload_sha256"] == receipt_integrity.payload_sha256(r)
-        assert integ["signature"]["state"] == "unsigned"
-        assert integ["signature"]["verified"] is False
+        sig = integ["signature"]
+        assert sig["state"] == "signed"
+        assert sig["alg"] == "Ed25519"
+        assert sig["key_id"] == "lab-demo-20261220"
+        assert "verified" not in sig  # the verifier computes it; the receipt must not assert it
         assert receipt_integrity.check_integrity(r) == []
+
+
+def test_rfc8785_canonical_json_uses_utf16_key_order_and_short_numbers():
+    # U+1F602 sorts before U+FB33 in UTF-16 code units, unlike code-point order.
+    got = receipt_integrity.canonical_json({"\ufb33": 1, "\U0001f602": 2})
+    assert got == '{"\U0001f602":2,"\ufb33":1}'
+    assert receipt_integrity.canonical_json({"x": 1e30}) == '{"x":1e+30}'
 
 
 def test_tampering_with_a_receipt_is_detected_by_the_digest():
@@ -136,17 +148,35 @@ def test_tampering_with_a_receipt_is_detected_by_the_digest():
     assert any("payload_sha256 mismatch" in e for e in errs)
 
 
-def test_a_receipt_cannot_claim_a_verified_signature_in_this_prototype():
+def test_signature_tampering_unknown_key_and_self_asserted_verified_are_rejected():
+    rs = _rs()
+    rs[0]["integrity"]["signature"]["signature"] = "AA=="
+    errs = lab_v0.check(rs)
+    assert any("Ed25519 signature verification failed" in e for e in errs)
+
+    rs = _rs()
+    rs[0]["integrity"]["signature"]["key_id"] = "unknown-key"
+    errs = lab_v0.check(rs)
+    assert any("not in the signer registry" in e for e in errs)
+
+    rs = _rs()
+    rs[0]["integrity"]["signature"]["verified"] = True
+    errs = lab_v0.check(rs)
+    assert any("must not self-assert verified" in e for e in errs)
+
     rs = _rs()
     rs[0]["integrity"]["signature"]["state"] = "verified"
     errs = lab_v0.check(rs)
     assert any("signature state" in e for e in errs)
 
-    rs = _rs()
-    rs[0]["integrity"]["signature"]["state"] = "unsigned"
-    rs[0]["integrity"]["signature"]["verified"] = True
-    errs = lab_v0.check(rs)
-    assert any("signature.verified must be false" in e for e in errs)
+
+def test_a_valid_signature_does_not_upgrade_evidence_level_or_independence():
+    r = lab_v0.load()[0]
+    assert receipt_integrity.check_integrity(r) == []
+    assert r["evidence_level"] == "E2" and r["independence"]["independent"] is False
+    out = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E3"))
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "evidence_level"
 
 
 def test_a_receipt_without_an_integrity_block_is_rejected():
@@ -176,7 +206,7 @@ def test_public_snapshot_contains_no_local_absolute_paths_or_personal_hostname()
 def test_wall_shows_signature_state_for_every_sample():
     wall = (HERE / "wall.html").read_text(encoding="utf-8")
     assert "<th>signature</th>" in wall
-    assert wall.count("<td>unsigned</td>") == 3
+    assert wall.count("<td>signed</td>") == 3
 
 
 def _claim_req(**kw):
@@ -319,3 +349,28 @@ def test_auto_process_writes_an_error_comment_for_a_bad_request(tmp_path):
     comment = (tmp_path / "comment.md").read_text(encoding="utf-8")
     assert "did not produce a result" in comment
     assert "not an ALLOW" in comment
+
+
+def test_merkle_receipt_log_inclusion_proofs_and_signed_checkpoint_verify():
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    receipts = lab_v0.load()
+    assert receipt_log.verify_log(log, receipts) == []
+    assert log["tree_size"] == len(log["entries"]) == 3
+    for i, e in enumerate(log["entries"]):
+        proof = log["inclusion_proofs"][e["report_id"]]["audit_path"]
+        assert receipt_log.verify_inclusion(e["leaf_hash"], i, log["tree_size"], proof, log["root_sha256"])
+        assert not receipt_log.verify_inclusion("00" * 32, i, log["tree_size"], proof, log["root_sha256"])
+
+
+def test_merkle_receipt_log_detects_a_changed_proof_or_root():
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    receipts = lab_v0.load()
+
+    log["inclusion_proofs"]["LAB-20261219-0001"]["audit_path"][0] = "00" * 32
+    assert any("inclusion proof failed" in e for e in receipt_log.verify_log(log, receipts))
+
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    log["root_sha256"] = "00" * 32
+    errs = receipt_log.verify_log(log, receipts)
+    assert any("root_sha256 does not match" in e for e in errs)
+    assert any("checkpoint signature failed" in e for e in errs)

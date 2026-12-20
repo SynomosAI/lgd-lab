@@ -1,36 +1,33 @@
 #!/usr/bin/env python3
-"""Receipt integrity helpers for the Lab Receipt v0 prototype.
+"""Receipt integrity and signed authorship for the Lab Receipt v0 prototype.
 
-This module is deliberately independent of any signing tool. It computes a
-deterministic digest over the receipt body and checks the explicit signature
-state. The current alpha never generates or verifies a signature: the only
-accepted state is unsigned / verified false. A receipt claiming a verified
-signature is rejected rather than silently trusted.
+The payload digest uses the full RFC 8785 JSON Canonicalization Scheme over
+every top-level field except `integrity`. A receipt may be:
 
-Canonicalization is a small deterministic JSON encoding (UTF-8, lexicographic
-key order via sort_keys, no insignificant whitespace). It is not claimed to be
-RFC 8785.
+* unsigned: explicit state `unsigned`, `verified: false`; or
+* signed: Ed25519 over the 32-byte payload digest, key_id resolved through the
+  public signer registry (`signers.json`).
+
+A valid signature is cryptographic authorship only. It is not truth, an
+evidence level, independence, an authorisation, or a certification. The
+verifier computes the result; the signature block must not claim `verified`.
 """
 from __future__ import annotations
 
 import copy
 import hashlib
-import json
 import re
 
-CANONICALIZATION = "lgd-lab-cjson/1"
-UNSIGNED_REASON = "alpha prototype: no signing key; no signature was generated or verified"
+from jcs8785 import canonicalize
+import receipt_signing as signing
+
+CANONICALIZATION = "RFC8785"
+UNSIGNED_REASON = "sample receipt is unsigned; no signature was generated or verified"
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def canonical_json(value) -> str:
-    return json.dumps(
-        value,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    )
+    return canonicalize(value).decode("utf-8")
 
 
 def body_without_integrity(receipt: dict) -> dict:
@@ -38,32 +35,48 @@ def body_without_integrity(receipt: dict) -> dict:
 
 
 def payload_sha256(receipt: dict) -> str:
-    """sha256 over canonical JSON of every top-level field except integrity."""
-    data = canonical_json(body_without_integrity(receipt)).encode("utf-8")
+    """sha256 over RFC 8785 canonical JSON of every top-level field except integrity."""
+    data = canonicalize(body_without_integrity(receipt))
     return hashlib.sha256(data).hexdigest()
 
 
-def build_integrity(receipt: dict) -> dict:
+def unsigned_signature() -> dict:
+    return {"state": "unsigned", "verified": False, "reason": UNSIGNED_REASON}
+
+
+def signed_signature(key_id: str, signature_b64: str) -> dict:
+    return {"state": "signed", "alg": "Ed25519", "key_id": key_id, "signature": signature_b64}
+
+
+def build_integrity(receipt: dict, signature=None) -> dict:
     return {
         "canonicalization": CANONICALIZATION,
         "payload_sha256": payload_sha256(receipt),
-        "signature": {
-            "state": "unsigned",
-            "verified": False,
-            "reason": UNSIGNED_REASON,
-        },
+        "signature": unsigned_signature() if signature is None else signature,
     }
 
 
-def seal(receipt: dict) -> dict:
-    """Attach a fresh digest and an explicit unsigned signature block."""
+def seal(receipt: dict, signature=None) -> dict:
+    """Attach a fresh digest and either the unsigned block or a supplied signature block."""
     out = copy.deepcopy(receipt)
-    out["integrity"] = build_integrity(out)
+    out["integrity"] = build_integrity(out, signature)
     return out
 
 
-def check_integrity(receipt: dict) -> list[str]:
-    """Return integrity errors; empty list means digest ok AND state unsigned."""
+def sign_receipt(receipt: dict, key_id: str, private_key) -> dict:
+    """Return a signed copy. The private key must correspond to key_id's registry key."""
+    out = seal(receipt)  # recompute the digest; any prior signature is discarded
+    signature_b64 = signing.sign_digest(out["integrity"]["payload_sha256"], private_key)
+    out["integrity"]["signature"] = signed_signature(key_id, signature_b64)
+    return out
+
+
+def check_integrity(receipt: dict, signers=None) -> list[str]:
+    """Return integrity errors; empty means digest ok and signature state valid.
+
+    `signers` defaults to the public signers.json registry. A self-asserted
+    `verified` field is rejected; the caller gets the computed result here.
+    """
     errors = []
     integ = receipt.get("integrity")
     if not isinstance(integ, dict):
@@ -80,11 +93,42 @@ def check_integrity(receipt: dict) -> list[str]:
     if not isinstance(sig, dict):
         errors.append("integrity: signature block missing")
         return errors
-    if sig.get("state") != "unsigned":
-        errors.append(
-            "integrity: signature state %r is not supported; this prototype can only represent unsigned"
-            % (sig.get("state"),)
-        )
-    if sig.get("verified") is not False:
-        errors.append("integrity: signature.verified must be false; no signature verification exists in this prototype")
+
+    state = sig.get("state")
+    if state == "unsigned":
+        if sig.get("verified") is not False:
+            errors.append("integrity: unsigned signature must have verified: false")
+        return errors
+
+    if state != "signed":
+        errors.append("integrity: signature state %r is not supported (expected unsigned or signed)" % (state,))
+        return errors
+
+    if "verified" in sig:
+        errors.append("integrity: signature must not self-assert verified; verification is computed by check_integrity")
+    if sig.get("alg") != signing.ALG:
+        errors.append("integrity: signed signature alg must be %r" % signing.ALG)
+    key_id = sig.get("key_id")
+    signature_b64 = sig.get("signature")
+    if not isinstance(key_id, str) or not key_id:
+        errors.append("integrity: signed signature needs a key_id")
+        return errors
+    if not isinstance(signature_b64, str) or not signature_b64:
+        errors.append("integrity: signed signature needs a signature value")
+        return errors
+
+    registry = signers if signers is not None else signing.load_signers()
+    signer = registry.get(key_id)
+    if not isinstance(signer, dict):
+        errors.append("integrity: signature key_id %r is not in the signer registry" % key_id)
+        return errors
+    if signer.get("alg") != signing.ALG:
+        errors.append("integrity: signer %r alg is not %r" % (key_id, signing.ALG))
+        return errors
+    try:
+        ok = signing.verify_digest(expected, signature_b64, signer.get("public_key", ""))
+    except (ValueError, TypeError):
+        ok = False
+    if not ok:
+        errors.append("integrity: Ed25519 signature verification failed for key_id %r" % key_id)
     return errors

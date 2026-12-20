@@ -57,10 +57,9 @@ The bench-health snapshot records several states of ORB, including our own obser
 - No license file has been added to this draft. Treat as a review draft; do not assume reuse permission beyond whatever the source repositories allow.
 
 
-## Receipt integrity (2026-12-20)
+## Receipt integrity and signed authorship (2026-12-20)
 
-The sample receipts now include a deterministic `payload_sha256` digest and an explicit **unsigned** signature state. There is no signer or signature verifier in this alpha; `lab_v0.check` rejects a tampered body and any receipt claiming a verified signature. The public sample paths were also redacted; the follow-on LGD claim-outcome layer adds seven tests and brings the self-contained 9-file suite to **55 passed** (Gate 0 baseline at `2b1edaf` was 38; the Gate-1 step was 44). Details and bounds: `lab-v0/README.md` Gate 1 section.
-
+The sample receipts now use **RFC 8785** canonical JSON over every field except `integrity` for `payload_sha256`, and carry an **Ed25519** signature from the public demo signer (`key_id: lab-demo-20261220`). The seed is public test material in `lab-v0/keys/`; this is not a real identity, a trust anchor, or independent validation. `lab_v0.check` recomputes the digest and verifies the signature; tampered bytes, unknown keys, and self-asserted `verified: true` are rejected. A signed digest only proves who signed bytes: it does not upgrade the evidence level, independence or verdict. A separate Merkle log (`lab-v0/receipt-log.json`) includes each sample's inclusion proof and a signed checkpoint. The public sample paths were also redacted. Self-contained 9-file suite: **59 passed** (Gate 0 baseline 38). Details and limits: `lab-v0/README.md` Gate 1/Gate 3 sections.
 
 ## Maintainer-triggered auto-response (2026-12-20)
 
