@@ -23,3 +23,49 @@ jobs:
         with:
           name: lgd-lab-test-run-manifest
           path: test-run-manifest.json
+
+  profile-tests:
+    name: profile-${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [runner, security, docker]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Check out pinned ORB snapshot (runner/security)
+        if: matrix.profile != 'docker'
+        uses: actions/checkout@v4
+        with:
+          repository: SynomosAI/open-review-bench
+          ref: a64b1f4ef6ad038b464710dfbb3787203c16b88a
+          path: orb-current-20261219
+          persist-credentials: false
+      - name: Check out pinned AITB snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: AITB-Bench/aitb-bench
+          ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
+          path: aitb-current-20261219
+          persist-credentials: false
+      - name: Make pinned AITB importable for the CI bridge (not docker profile)
+        if: matrix.profile != 'docker'
+        run: python -m pip install -e ./aitb-current-20261219
+      - name: Run test profile
+        env:
+          LAB_ORB_DIR: ${{ github.workspace }}/orb-current-20261219
+          LAB_AITB_SRC: ${{ github.workspace }}/aitb-current-20261219
+          LAB_AITB_SERVER: ${{ github.workspace }}/lab-v0/aitb_cli_bridge.py
+          PYTHONPATH: ${{ github.workspace }}/aitb-current-20261219
+        run: python lab-v0/record_test_run.py --profile "${{ matrix.profile }}" --out "${{ matrix.profile }}-test-run-manifest.json"
+      - name: Upload profile manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lgd-lab-${{ matrix.profile }}-test-run-manifest
+          path: ${{ matrix.profile }}-test-run-manifest.json

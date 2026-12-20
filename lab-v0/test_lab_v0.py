@@ -28,6 +28,7 @@ import dispute
 import instrument_qualification
 import adjudication
 import catalogue
+import record_test_run
 
 
 def _rs():
@@ -634,3 +635,15 @@ def test_catalogue_verify_detects_a_wrong_count_or_duplicate_id():
     bad = copy.deepcopy(cat)
     bad["orb_acceptance_stations"][1]["id"] = bad["orb_acceptance_stations"][0]["id"]
     assert any("duplicate ids" in e for e in catalogue.verify(bad))
+
+
+def test_test_inventory_covers_every_test_lab_file_exactly_once():
+    inv = json.loads((HERE / "test-inventory.json").read_text(encoding="utf-8"))
+    listed = []
+    for name, profile in inv["profiles"].items():
+        assert profile.get("scope") and profile.get("requires") is not None, name
+        listed.extend(profile["files"])
+    on_disk = sorted("lab-v0/" + p.name for p in HERE.glob("test_lab_*.py"))
+    assert sorted(listed) == on_disk
+    assert len(listed) == len(set(listed)) == 12
+    assert set(record_test_run.PROFILES) == {"snapshot", "runner", "security", "docker"}

@@ -1,0 +1,36 @@
+{
+  "schema": "lgd-lab-test-inventory/0.1",
+  "note": "Every lab-v0/test_lab_*.py must appear in at least one profile. A profile that cannot get its dependencies must be reported as skipped/unverified, never counted as passed.",
+  "profiles": {
+    "snapshot": {
+      "files": [
+        "lab-v0/test_lab_v0.py",
+        "lab-v0/test_lab_submit.py",
+        "lab-v0/test_lab_dossier.py",
+        "lab-v0/test_lab_ninevoice.py",
+        "lab-v0/test_lab_seat_protocols.py",
+        "lab-v0/test_lab_plan.py",
+        "lab-v0/test_lab_author_ticket.py",
+        "lab-v0/test_lab_spec_check.py",
+        "lab-v0/test_lab_digest.py"
+      ],
+      "scope": "public snapshot self-contained subset; excludes ORB/AITB checkouts and Docker tests",
+      "requires": ["python3.13", "requirements-test.txt"]
+    },
+    "runner": {
+      "files": ["lab-v0/test_lab_runner.py"],
+      "scope": "runner integration with pinned ORB/AITB checkouts and the AITB bridge",
+      "requires": ["pinned ORB checkout", "pinned AITB checkout", "aitb_bench importable", "aitb_cli_bridge.py"]
+    },
+    "security": {
+      "files": ["lab-v0/test_lab_security.py"],
+      "scope": "intake guard / path traversal / timeout clamp checks; needs the same runner dependencies for one live AITB call",
+      "requires": ["pinned ORB checkout", "pinned AITB checkout", "aitb_bench importable", "aitb_cli_bridge.py"]
+    },
+    "docker": {
+      "files": ["lab-v0/test_lab_docker.py"],
+      "scope": "Docker sandbox pilot tests; tests are skipped explicitly when the Docker daemon is unavailable",
+      "requires": ["Docker daemon", "pinned AITB checkout"]
+    }
+  }
+}

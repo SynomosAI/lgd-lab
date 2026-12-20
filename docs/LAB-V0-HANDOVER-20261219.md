@@ -63,7 +63,7 @@
 
 - [Gate1 历史] 样例 receipt 先加了 `lgd-lab-cjson/1` 摘要和显式 unsigned 状态。**已被 Gate 3 取代**（见文末）：现在是 RFC8785 摘要 + 公开 demo key 的 Ed25519 签名。之前“没有签名器”只适用于 Gate 1 时刻。
 - 公开样例中的本地绝对路径与个人主机名已改相对引用/显式 `[redacted local host]`；`lab-v0` 测试会扫描公开 JSON/MD/HTML/TXT。运行时 runner 输出仍是本地工作记录，提交前仍需同样的红线检查。
-- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；Gate1 44 → +claim_outcome 7=51 → +auto-response 4=55 → +签名/Merkle 测试 4=**79 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
+- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；Gate1 44 → +claim_outcome 7=51 → +auto-response 4=55 → +签名/Merkle 测试 4=**80 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
 
 
 ## Gate 3 追加（2026-12-20）：RFC 8785 + Ed25519 + Merkle receipt log
@@ -72,13 +72,13 @@
 - `receipt_signing.py` / `signers.json` / `keys/lab-demo-20261220.seed`：三份样例外以公开 **demo** 种子签 Ed25519；`sign_receipt.py sign|verify`；`lab_v0.check` 重算并验签。种子公开，**不是身份、信任锚或独立验证**。
 - `receipt_log.py` / `receipt-log.json`：3 个叶子的 Merkle root `91d0542c…ced53`，逐 receipt inclusion proof，另有 demo key 签的 checkpoint；改 proof/root/checkpoint 都会被拒。
 - **理论边界**：签名与 Merkle proof 只证明“谁签了哪些字节”与有序性；不升 `evidence_level`、不改 independence/verdict。签名的 E2 same-operator 样例对 E3 requirement 仍是 `NOT EVALUABLE`。
-- 9-file suite：**79 passed**（`test_lab_v0.py` 29）。
+- 9-file suite：**80 passed**（`test_lab_v0.py` 29）。
 
 
 ## Gate 4 追加（2026-12-20）：SD-JWT 选择性披露 demo
 
 - `sdjwt_receipt.py` 用 `sd-jwt` 0.10.4 reference implementation 从已签名 receipt 发 SD-JWT，只展示选中的 claim/verdict/evidence_level；锚 field（receipt_id/payload_sha256/key_id）保持可见；`check_verified_against_receipt` 拒“披露值与签名 receipt 不一致”。
-- `sdjwt-example.json` 是 demo；不宣称最终标准采纳，没有 holder key binding，SD-JWT 仍由公开 demo key 签，**不是独立验证**。9-file suite **79 passed**。
+- `sdjwt-example.json` 是 demo；不宣称最终标准采纳，没有 holder key binding，SD-JWT 仍由公开 demo key 签，**不是独立验证**。9-file suite **80 passed**。
 
 
 ## Gate 5 追加（2026-12-20）：Reliance Record + precommit + sample audit + witness protocol
@@ -87,13 +87,13 @@
 - `precommitment.py`：执行前 request 的 RFC8785 指纹并签名，改 claim/test_design 后验证失败；时间先后仍需外部锚。没有声称历史 precommit。
 - `sample_audit.py` + `sample-audit-example.json`：从签名 receipt-log root 确定性地抽 k 个；状态 selected_not_reviewed，只是计划不是审计结果。
 - `witness.py` + `witness-registry.json` + `witness-example-demo.json`：witness statement 演示，key 是本地 demo witness，**不是外部 witness**；真实外部 witness 还没有。
-- 9-file suite **79 passed**（`test_lab_v0.py` 49）。
+- 9-file suite **80 passed**（`test_lab_v0.py` 50）。
 
 
 ## Gate 6 追加（2026-12-20）：signed withdrawal / supersession
 
 - `lifecycle.py`：签名的 `withdraw` / `supersede` 事件；`state_of` / `apply`；撤回或替代后 ALLOW→STALE，`first_blocking_gate="lifecycle"`，历史不删；REFUSE/NOT EVALUABLE 仍优先；未验证 signer 的撤回权限。
-- 9-file suite **79 passed**（`test_lab_v0.py` 49）。未给样例 receipt 应用任何 active event。
+- 9-file suite **80 passed**（`test_lab_v0.py` 50）。未给样例 receipt 应用任何 active event。
 - 仍未做：scope matching、dispute/appeal、instrument qualification、较大评测目录、真实外部 witness/adoption。
 
 
@@ -101,14 +101,14 @@
 
 - `claim_outcome` 新增 `scope_match` gate（第 2 顺位）：requirement 的 nested `scope` 必须与 receipt 的对应叶子值完全一致；缺/不符 → NOT EVALUABLE（不是 REFUSE）；有 next_action。reliance 样例已重签并带 scope。完整 gate 顺序：receipt_integrity → scope_match → evidence_level → independence → freshness。
 - `dispute.py` + `dispute-example.json`：签名 dispute（target reliance id、challenged gate、counterexample sha256、reason、status=open），`verify` / `open_disputes`；它只是指控，不是 finding，不自动降级；adjudication 响应未实现。
-- 9-file suite **79 passed**（`test_lab_v0.py` 49）。仍缺 instrument qualification registry、更大评测目录、真实外部 witness/adoption。
+- 9-file suite **80 passed**（`test_lab_v0.py` 50）。仍缺 instrument qualification registry、更大评测目录、真实外部 witness/adoption。
 
 
 ## Gate 8 追加（2026-12-20）：instrument qualification registry
 
 - `instrument_qualification.py`：仅对 AITB selftest 的 **negative_control_sensitivity** 这一窄 scope 签发资格记录；要求 negative_control.required=true、observed>0、FAIL>=observed。样例来自 LAB-20261219-0003（3 个 expected-FAIL 负控，E1）；registry 为 demo registry。
 - `verify(record, receipt)` 重算并拒绝改记录/换 receipt；AITB demo 与 ORB receipt 无此资格。**不是一般 instrument 认证，不是独立验证，不证明 truth；仍是 same-operator E1。**
-- 9-file suite **79 passed**（`test_lab_v0.py` 49）。仍缺更大评测目录、真实外部 witness/adoption、dispute adjudication。
+- 9-file suite **80 passed**（`test_lab_v0.py` 50）。仍缺更大评测目录、真实外部 witness/adoption、dispute adjudication。
 
 
 ## Gate 9 追加（2026-12-20）：dispute adjudication / appeal response
@@ -116,12 +116,20 @@
 - `adjudication.py` + `adjudication-example.json`：签名 adjudication（`upheld` / `rejected`，rationale，decided_at）；`verify`、`latest_for`、`dispute_status`、`apply`。
 - 例子是 **rejected**（演示，不是真实裁决）；rejected 保持原 ALLOW；upheld 时 ALLOW/STALE → STALE、first_blocking_gate=`dispute`、next_action=重新评估；历史和 dispute 不删。
 - 边界：adjudicator authority 未验证，没有真实外部裁决人。
-- 9-file suite **79 passed**（`test_lab_v0.py` 49）。仍缺更大评测目录、真实外部 witness/adoption。
+- 9-file suite **80 passed**（`test_lab_v0.py` 50）。仍缺更大评测目录、真实外部 witness/adoption。
 
 
 ## Gate 10 追加（2026-12-20）：evaluation catalogue 覆盖快照
 
 - `evaluation-catalogue.json`：**coverage map, not capacity claim**。3 个 Lab executable (`orb.probe`,`aitb.demo`,`aitb.selftest`) + 73 个 ORB acceptance station metadata（来自 pinned ORB `a64b1f4`，tested_commit `3aeca12`；只取 id/station/status，未由 Lab 重跑）+ 23 个 ORB gap cards（3 covered/11 analogous/9 out_of_scope） = 99 entries；记录源文件 sha256。
-- `catalogue.py` 校验 schema / counts / 唯一 id / source sha；测试抓错误 total 与重复 id。9-file suite **79 passed**（`test_lab_v0.py` 49）。
+- `catalogue.py` 校验 schema / counts / 唯一 id / source sha；测试抓错误 total 与重复 id。9-file suite **80 passed**（`test_lab_v0.py` 50）。
 - 不得说“Lab 能评 99 项”或“73 个新测试”；只有 executable 3 项可跑。
 - 仍剩：真实外部 witness/adoption。
+
+
+## 审计整改 P0 追加（2026-12-20）：全仓 12 文件测试覆盖
+
+- `test-inventory.json`：12 个 test_lab_*.py 都有 profile：snapshot 9 / runner 1 / security 1 / docker 1。
+- `record_test_run.py --profile` 生成每个 profile 的 manifest；本地实跑：snapshot 80 + runner 5 + security 5 + docker 4 = **94 passed across 12 files**；之后 snapshot 再跑仍 80（`conftest.py` 清理）。
+- tests.yml：snapshot job + profile-tests matrix runner/security/docker；pin ORB a64b1f4 / AITB eec2fd28；pip install -e AITB；`aitb_cli_bridge.py` 提供 CI 的 aitb_run，Docker 不可用则 SKIP。
+- 边界：94 是本地全文件结果；不证明生产安全或第三方独立。

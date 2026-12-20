@@ -21,20 +21,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCOPE = [
-    "lab-v0/test_lab_v0.py",
-    "lab-v0/test_lab_submit.py",
-    "lab-v0/test_lab_dossier.py",
-    "lab-v0/test_lab_ninevoice.py",
-    "lab-v0/test_lab_seat_protocols.py",
-    "lab-v0/test_lab_plan.py",
-    "lab-v0/test_lab_author_ticket.py",
-    "lab-v0/test_lab_spec_check.py",
-    "lab-v0/test_lab_digest.py",
-]
+INVENTORY = ROOT / "lab-v0" / "test-inventory.json"
+PROFILES = json.loads(INVENTORY.read_text(encoding="utf-8"))["profiles"]
+SCOPE = PROFILES["snapshot"]["files"]
 DEPS = ["pytest", "jsonschema", "pluggy", "iniconfig", "packaging", "pygments",
         "attrs", "jsonschema-specifications", "referencing", "rpds-py",
-        "typing-extensions"]
+        "typing-extensions", "cryptography", "sd-jwt", "jwcrypto", "PyYAML"]
 LOCK = "requirements-test.txt"
 
 
@@ -52,10 +44,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(ROOT / "test-run-manifest.json"),
                     help="where to write the JSON manifest")
+    ap.add_argument("--profile", default="snapshot", choices=sorted(PROFILES),
+                    help="test profile from lab-v0/test-inventory.json")
     args = ap.parse_args()
     out = Path(args.out).resolve()
     lock = ROOT / LOCK
-    cmd = [sys.executable, "-m", "pytest", *SCOPE, "-q"]
+    profile = PROFILES[args.profile]
+    scope_files = profile["files"]
+    cmd = [sys.executable, "-m", "pytest", *scope_files, "-q"]
     started = datetime.now(timezone.utc)
     t0 = time.perf_counter()
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
@@ -81,10 +77,13 @@ def main() -> int:
         "started_at_utc": started.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "finished_at_utc": finished.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "duration_s": duration,
-        "scope": "public snapshot self-contained subset; excludes ORB/AITB checkouts and Docker tests",
-        "files": SCOPE,
-        "file_sha256": {rel: _sha256(ROOT / rel) for rel in SCOPE},
-        "command": ["python", "-m", "pytest", *SCOPE, "-q"],
+        "profile": args.profile,
+        "scope": profile["scope"],
+        "profile_requires": profile.get("requires", []),
+        "inventory_sha256": _sha256(INVENTORY),
+        "files": scope_files,
+        "file_sha256": {rel: _sha256(ROOT / rel) for rel in scope_files},
+        "command": ["python", "-m", "pytest", *scope_files, "-q"],
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(),
