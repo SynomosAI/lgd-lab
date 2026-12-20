@@ -17,7 +17,7 @@
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
-- Tests run in CI: 75 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
+- Tests run in CI: 77 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
 
 ## Hard limits
 
@@ -41,3 +41,6 @@
 
 ## Instrument qualification (Gate 8)
 - instrument_qualification.py + instrument-qualification-example.json + registry: signed narrow-scope negative_control_sensitivity qualification from AITB selftest (3 expected-FAIL controls, E1). Not a general certification/independent validation. Tests 75.
+
+## Dispute adjudication (Gate 9)
+- adjudication.py + example: signed upheld/rejected response; upheld downgrades ALLOW to STALE (first_blocking_gate=dispute), rejected keeps ALLOW. Adjudicator authority not verified. Tests 77.

@@ -26,6 +26,7 @@ import witness
 import lifecycle
 import dispute
 import instrument_qualification
+import adjudication
 
 
 def _rs():
@@ -583,3 +584,29 @@ def test_instrument_qualification_rejects_tamper_and_wrong_receipt():
     assert any("payload_sha256 mismatch" in e for e in instrument_qualification.verify(bad, selftest))
     errs = instrument_qualification.verify(record, demo)
     assert any("evidence payload_sha256 mismatch" in e for e in errs)
+
+
+def test_adjudication_example_rejects_dispute_and_keeps_allow():
+    dispute_record = json.loads((HERE / "dispute-example.json").read_text(encoding="utf-8"))
+    adjudication_record = json.loads((HERE / "adjudication-example.json").read_text(encoding="utf-8"))
+    reliance = json.loads((HERE / "reliance-example-allow.json").read_text(encoding="utf-8"))
+    assert adjudication.verify(adjudication_record) == []
+    assert adjudication.dispute_status(dispute_record, [adjudication_record]) == "rejected"
+    result = adjudication.apply(reliance, reliance["reliance_id"], [dispute_record], [adjudication_record])
+    assert result["outcome"] == "ALLOW"
+
+
+def test_upheld_adjudication_downgrades_allow_to_stale():
+    dispute_record = json.loads((HERE / "dispute-example.json").read_text(encoding="utf-8"))
+    reliance = json.loads((HERE / "reliance-example-allow.json").read_text(encoding="utf-8"))
+    upheld = adjudication.build("ADJ-TEST-UPHELD", dispute_record["dispute_id"], "upheld",
+                                "test: the counterexample was accepted", "2026-12-20")
+    assert adjudication.verify(upheld) == []
+    assert adjudication.dispute_status(dispute_record, [upheld]) == "upheld"
+    result = adjudication.apply(reliance, reliance["reliance_id"], [dispute_record], [upheld])
+    assert result["outcome"] == "STALE"
+    assert result["first_blocking_gate"] == "dispute"
+    assert "re-evaluate" in result["next_action"]
+    bad = copy.deepcopy(upheld)
+    bad["rationale"] = "changed after signature"
+    assert any("payload_sha256 mismatch" in e for e in adjudication.verify(bad))
