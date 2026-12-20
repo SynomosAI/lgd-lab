@@ -3,17 +3,17 @@
   "use strict";
 
   var gateLabels = {
-    receipt_integrity: "证据完整性",
-    scope_match: "scope 匹配",
-    evidence_level: "证据等级",
-    independence: "独立性",
-    freshness: "时效"
+    receipt_integrity: "Receipt integrity",
+    scope_match: "Scope match",
+    evidence_level: "Evidence level",
+    independence: "Independence",
+    freshness: "Freshness"
   };
   var outcomeTitles = {
-    ALLOW: "可依赖，但只在这组 requirement 下",
-    "NOT EVALUABLE": "证据不够，不能判过",
-    STALE: "过期了：不是 FAIL，也不是 ALLOW",
-    REFUSE: "完整性失败：拒绝"
+    ALLOW: "Reliance is allowed — only for this requirement",
+    "NOT EVALUABLE": "Not enough evidence: cannot pass",
+    STALE: "Expired: not FAIL, not ALLOW",
+    REFUSE: "Integrity failure: refused"
   };
 
   function el(id) { return document.getElementById(id); }
@@ -137,8 +137,8 @@
       });
       if (count) {
         count.textContent = shown === cards.length
-          ? "显示全部 " + cards.length + " 份报告"
-          : "显示 " + shown + " / " + cards.length + " 份报告";
+          ? "Showing all " + cards.length + " reports"
+          : "Showing " + shown + " / " + cards.length + " reports";
       }
       if (empty) empty.hidden = shown !== 0;
     }
@@ -166,17 +166,17 @@
         var target = el(btn.getAttribute("data-copy-target"));
         if (!target) return;
         var text = target.textContent.replace(/\n+$/, "");
-        var original = "复制";
+        var original = "Copy";
         function done(label) {
           btn.textContent = label;
           window.setTimeout(function () { btn.textContent = original; }, 2200);
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { done("已复制 ✓"); }, function () {
-            window.prompt("复制这段命令：", text);
+          navigator.clipboard.writeText(text).then(function () { done("Copied ✓"); }, function () {
+            window.prompt("Copy this command:", text);
           });
         } else {
-          window.prompt("复制这段命令：", text);
+          window.prompt("Copy this command:", text);
         }
       });
     });

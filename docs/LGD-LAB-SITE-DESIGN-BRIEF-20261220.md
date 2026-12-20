@@ -83,3 +83,10 @@
 - “Test · Verify · Trust” 作为品牌口号可以：三段短、动作清楚、与“测试—验证—信任”的流程一致。
 - 但 `Trust` 必须只是**志向/品牌词**，不能写成 certification、independent review 或结果 verdict；页面 FAQ 已写明：Trust 要靠公开证据赢取，不能被 logo 宣布。我们的 verdict 仍是四个 check outcomes。
 - 建议对外每处出现 logo 的页面都邻近 “Public preview / not a certification”，避免被读成认证徽章。
+
+
+## 9. 语言（2026-12-20 owner 指令）
+
+- 公共页 **默认英文**（`<html lang="en">`）；所有正文、导航、报告卡、FAQ、错误/空状态都是英文。
+- 顶栏保留一个中文按钮 **“中文”**（`lang="zh-CN"`），点击到中文 handover：`docs/LAB-V0-HANDOVER-20261219.md`。不是伪造整页翻译；按钮明确是 handover 链接。
+- JS 里的 gate label / outcome title / result count / copy feedback 也切为英文，避免英文页里夹中文标签。

@@ -738,11 +738,12 @@ def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
 def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
     site = HERE.parent / "site"
     html = (site / "index.html").read_text(encoding="utf-8")
-    assert '<html lang="zh-CN">' in html
+    assert '<html lang="en">' in html
     assert 'class="skip-link"' in html
     assert 'id="main-content"' in html
     assert "not a certification" in html.lower()
-    assert "0</span>\n          <span class=\"stat-label\">外部独立验证" in html
+    assert '<span class="stat-label">external independent validation / adoption</span>' in html
+    assert 'lang="zh-CN"' in html and ">中文</a>" in html
     for ref in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg|png))"', html):
         assert (site / ref).is_file(), ref
     assert (site / ".nojekyll").is_file()
