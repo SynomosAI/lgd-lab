@@ -1,0 +1,21 @@
+{
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261220-0001",
+  "request_id": "REQ-20261220-0001",
+  "title": "RFC 9162 SHA-256 hash-tree and inclusion-path vectors (5): verify_inclusion agrees on acceptance and rejection",
+  "instrument": "ORB",
+  "claim_scope": "The function verify_inclusion(leaf_data, index, size, path, root) in tools/merkle_receipt.py decides exactly as the five RFC 9162 SHA-256 hash-tree vectors in ietf-wg-scitt/examples test-vectors/scitt-rfc9162 v1 (PR #6, head a00df013f9) say: two VALID -> True, three invalid -> False when the root supplied is root_true.",
+  "positive_case": "valid-tree4-index0 and valid-tree8-index2: leaf_data = bytes.fromhex(leaf_entry.leaf_input_hex), index = leaf_index, size = tree_size, path = inclusion_path, root = root_true -> verify_inclusion returns True.",
+  "negative_control": "fail-tampered-path, fail-wrong-leaf-index, fail-wrong-tree-size -> verify_inclusion against root_true returns False. Additional mutation: flip one hex nibble in inclusion_path of a valid vector -> must become False.",
+  "oracle": "For each of the five vectors the boolean from verify_inclusion equals (result == VALID). Any disagreement is FAIL. If a field is missing or hex is malformed the outcome is NOT_EVALUABLE, never pass.",
+  "stop_condition": "Missing vector file or field, unreadable hex, or the vector bytes not matching SHA256SUMS -> the run is NOT_EVALUABLE and is not counted as pass. A verifier that compares against a root recomputed from the proof (reconstructed_root) rather than root_true is a FAIL, not a pass.",
+  "does_not_cover": [
+    "COSE_Sign1 statements or receipts and signature validity",
+    "transparency-log receipts, witness cosignatures, TSA timestamps",
+    "consistency proofs between two tree sizes",
+    "whether tree_size is checked against a signed tree head or checkpoint",
+    "the behaviour of any verifier other than tools/merkle_receipt.py"
+  ],
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored",
+  "status": "proposed"
+}

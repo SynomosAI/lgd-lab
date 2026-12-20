@@ -1,0 +1,34 @@
+{
+ "schema": "lgd-lab-author-ticket/0.1",
+ "ticket_id": "AT-20261220-0001",
+ "request_id": "REQ-20261220-0001",
+ "created_at": "2026-12-20T17:21:15+08:00",
+ "status": "draft_needs_author",
+ "instrument": "ORB",
+ "claim": "Our tools/merkle_receipt.verify_inclusion agrees with all five RFC 9162 SHA-256 hash-tree vectors in ietf-wg-scitt/examples PR #6 at head a00df013f9: two VALID vectors true, three invalid vectors false (against root_true).",
+ "test_design": "See SPEC-20261220-0001: verify_inclusion must return True for the two VALID vectors and False for the three invalid vectors (against root_true). positive/negative/oracle/stop are in the spec.",
+ "route_seats": [
+  "didaskalos",
+  "ops",
+  "lex"
+ ],
+ "lex_gate_blocked": false,
+ "current_execution": "orb.probe",
+ "current_execution_scope": "deterministic match of the sentence to ORB's existing gap cards/dossiers; may return HUMAN; not a verdict",
+ "current_execution_available": true,
+ "questions_for_author": [
+  "positive_case: what input should be accepted?",
+  "negative_control: what mutation must make the checker fail?",
+  "oracle: which exact verdict/output counts as pass or fail?",
+  "scope: which claim does this test cover, and which does it not cover?",
+  "stop_condition: what makes the run invalid rather than merely failing?",
+  "registration: which existing lab-catalog execution covers this, or who authors the new bounded test?"
+ ],
+ "must_not": [
+  "do not run test_design as a command",
+  "do not edit expected values without sign-off",
+  "do not mark executable until a bounded spec is registered and reviewed"
+ ],
+ "note": "A ticket is not an approved test. It becomes a bounded test only through lab-catalog.json and review.",
+ "spec_id": "SPEC-20261220-0001"
+}
