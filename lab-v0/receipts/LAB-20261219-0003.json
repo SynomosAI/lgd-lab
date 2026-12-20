@@ -64,12 +64,13 @@
     }
   },
   "integrity": {
-    "canonicalization": "lgd-lab-cjson/1",
+    "canonicalization": "RFC8785",
     "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
     "signature": {
-      "state": "unsigned",
-      "verified": false,
-      "reason": "alpha prototype: no signing key; no signature was generated or verified"
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "eSsS7cRdirLBx0Dvqi32jrC6FXKfKJpnSsiEdWk1ehSTCB+K0aykX0yw+LD3/aOD/GrtQw918knWTbS9G9eyCA=="
     }
   }
 }

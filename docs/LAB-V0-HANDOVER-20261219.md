@@ -61,6 +61,15 @@
 
 ## Gate 1 追加（2026-12-20）：receipt 完整性与隐私收口
 
-- 三份样例 receipt 增加 `integrity.canonicalization = "lgd-lab-cjson/1"`、`payload_sha256`（除 integrity 外全字段的 deterministic JSON 的 sha256）与 `signature = {state:"unsigned", verified:false, reason}`；`lab_v0.check` 会拒篡改、拒缺 integrity、拒声称 verified。没有签名器/验签器，**不要把这说成已签名或已独立验证**。
+- [Gate1 历史] 样例 receipt 先加了 `lgd-lab-cjson/1` 摘要和显式 unsigned 状态。**已被 Gate 3 取代**（见文末）：现在是 RFC8785 摘要 + 公开 demo key 的 Ed25519 签名。之前“没有签名器”只适用于 Gate 1 时刻。
 - 公开样例中的本地绝对路径与个人主机名已改相对引用/显式 `[redacted local host]`；`lab-v0` 测试会扫描公开 JSON/MD/HTML/TXT。运行时 runner 输出仍是本地工作记录，提交前仍需同样的红线检查。
-- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；加入 `claim_outcome.py` 的 7 条 LGD 四值测试后 **55 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
+- 自包含 9-file 测试套件：先 44 passed（Gate 0 的 38 + 6 条 integrity/privacy 负控）；Gate1 44 → +claim_outcome 7=51 → +auto-response 4=55 → +签名/Merkle 测试 4=**59 passed**。**Receipt 的 PASS 不等于 claim 的 ALLOW**：缺证据/低证据等级 NOT EVALUABLE，过期 STALE，篡改 REFUSE。
+
+
+## Gate 3 追加（2026-12-20）：RFC 8785 + Ed25519 + Merkle receipt log
+
+- `jcs8785.py`（完整 RFC 8785，本地官方向量 6/6）：样例 `canonicalization="RFC8785"`，`payload_sha256` 覆盖除 `integrity` 外的全部顶层字段。
+- `receipt_signing.py` / `signers.json` / `keys/lab-demo-20261220.seed`：三份样例外以公开 **demo** 种子签 Ed25519；`sign_receipt.py sign|verify`；`lab_v0.check` 重算并验签。种子公开，**不是身份、信任锚或独立验证**。
+- `receipt_log.py` / `receipt-log.json`：3 个叶子的 Merkle root `91d0542c…ced53`，逐 receipt inclusion proof，另有 demo key 签的 checkpoint；改 proof/root/checkpoint 都会被拒。
+- **理论边界**：签名与 Merkle proof 只证明“谁签了哪些字节”与有序性；不升 `evidence_level`、不改 independence/verdict。签名的 E2 same-operator 样例对 E3 requirement 仍是 `NOT EVALUABLE`。
+- 9-file suite：**59 passed**（`test_lab_v0.py` 29）。
