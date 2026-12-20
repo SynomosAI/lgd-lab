@@ -1,0 +1,75 @@
+{
+  "schema": "lgd-lab-reliance/0.1",
+  "reliance_id": "REL-20261220-0010",
+  "claim_id": "CLAIM-SELF-USE-20261220-0001",
+  "claim": "LGD Lab internally relies on the AITB selftest receipt for negative-control qualification: 3 expected-FAIL negative controls, E1 same-operator.",
+  "evaluated_at": "2026-12-20",
+  "requirement": {
+    "claim_id": "CLAIM-SELF-USE-20261220-0001",
+    "claim": "LGD Lab internally relies on the AITB selftest receipt for negative-control qualification: 3 expected-FAIL negative controls, E1 same-operator.",
+    "required_evidence_level": "E1",
+    "require_independent": false,
+    "as_of": "2026-12-20",
+    "valid_until": "2026-12-31",
+    "scope": {
+      "subject": {
+        "project_id": "AITB-Bench/aitb-bench",
+        "commit_sha": "eec2fd28b0",
+        "preset": "selftest"
+      }
+    }
+  },
+  "receipt": {
+    "report_id": "LAB-20261219-0003",
+    "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
+    "signature_key_id": "lab-demo-20261220"
+  },
+  "outcome": "ALLOW",
+  "first_blocking_gate": null,
+  "gates": [
+    {
+      "name": "receipt_integrity",
+      "status": "PASS",
+      "detail": "payload_sha256 and Ed25519 signature verify; authorship is not truth"
+    },
+    {
+      "name": "scope_match",
+      "status": "PASS",
+      "detail": "all declared scope fields match the receipt"
+    },
+    {
+      "name": "evidence_level",
+      "status": "PASS",
+      "detail": "receipt has E1, requirement is E1"
+    },
+    {
+      "name": "independence",
+      "status": "PASS",
+      "detail": "independent reproduction was not required for this claim"
+    },
+    {
+      "name": "freshness",
+      "status": "PASS",
+      "detail": "as_of 2026-12-20 is on or before valid_until 2026-12-31"
+    }
+  ],
+  "next_action": "all declared gates passed for this requirement; obtain an explicit authorisation before relying — an ALLOW outcome is not an entitlement",
+  "not_claimed": [
+    "a check outcome is not an authorisation or a release decision",
+    "this does not prove the claim beyond the gates named here",
+    "a valid signature proves authorship of this digest only; it is not truth or authority",
+    "not a certification, accreditation or independent third-party review",
+    "a signed reliance record is not an authorisation or entitlement",
+    "it cannot prove the underlying claim beyond the declared gates"
+  ],
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "fdb50bcef5eeb43f4639a866ef98178e838636edd5caeab0b38f60cd456e866e",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "Qbnk1Z56qaFmvMMjAlZKRfBo8gswu7QHOwwDwlJbNS9P0vXBwrxsZ/wo1aWT2s71xRcUN4qR7Vvi5HQtxWZaBA=="
+    }
+  }
+}

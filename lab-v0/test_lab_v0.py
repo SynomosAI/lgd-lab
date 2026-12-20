@@ -463,6 +463,12 @@ def test_signed_reliance_records_verify_with_the_signed_receipt():
     assert blocked["first_blocking_gate"] == "evidence_level"
     assert "submit evidence at the required level" in blocked["next_action"]
 
+    selftest = lab_v0.load()[2]
+    selfuse = json.loads((HERE / "reliance-self-use.json").read_text(encoding="utf-8"))
+    assert reliance_record.verify(selfuse, selftest) == []
+    assert selfuse["outcome"] == "ALLOW"
+    assert selfuse["first_blocking_gate"] is None
+
 
 def test_reliance_record_rejects_changed_outcome_or_changed_receipt():
     receipt = lab_v0.load()[0]
