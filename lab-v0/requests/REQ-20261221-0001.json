@@ -1,0 +1,16 @@
+{
+  "claim": "Under the six-value profile (ALLOW/REFUSE/NOT EVALUABLE/STALE/ALLOW_CONDITIONAL/ESCALATE), all 13 uc65 rows from Venkat Chintha match expected under the pinned wg0_hardest_check judge: uc65 13/13, total WG0 53/53.",
+  "evidence": [
+    "https://github.com/SynomosAI/open-review-bench/blob/main/fg-tida-20261216/wg0_hardest_check.py",
+    "https://github.com/fg-tida-wg0/use-cases/issues/65#issuecomment-7889682462"
+  ],
+  "requested_instrument": "ORB",
+  "negative_control": "A checker that treats an obligation-incomplete ALLOW_CONDITIONAL/ESCALATE as ALLOW must fail: those two rows must be NOT EVALUABLE.",
+  "notes": "uc65 rows run in ORB wg0_hardest_check after PR #119; this request puts the same claim through LGD Lab.",
+  "schema": "lgd-lab-request/0.1",
+  "request_id": "REQ-20261221-0001",
+  "received_at": "2026-12-21T00:12:21+08:00",
+  "state": "queued",
+  "answer_report_id": null,
+  "note": "Queued request only. No automatic runner and no verdict in v0."
+}
