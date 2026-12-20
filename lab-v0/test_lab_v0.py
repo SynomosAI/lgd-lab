@@ -855,6 +855,17 @@ def test_signer_ledger_is_signed_chained_append_only_and_rejects_tamper(tmp_path
     assert signer_ledger.verify_anchor(bad_anchor, entries, signers)
 
 
+def test_shipped_signer_ledger_and_signed_anchor_verify():
+    import signer_ledger
+    entries = signer_ledger.read_ledger(HERE / "signer-ledger.jsonl")
+    anchor = json.loads((HERE / "signer-ledger-anchor.json").read_text(encoding="utf-8"))
+    assert len(entries) == 2
+    assert signer_ledger.verify_ledger(entries) == []
+    assert signer_ledger.verify_anchor(anchor, entries) == []
+    assert anchor["entries"] == len(entries)
+    assert anchor["tail_sha256"] == signer_ledger.tail_sha256(entries)
+
+
 def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
     site = HERE.parent / "site"
     html = (site / "index.html").read_text(encoding="utf-8")
