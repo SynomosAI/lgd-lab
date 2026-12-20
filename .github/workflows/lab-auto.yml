@@ -17,22 +17,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out LGD Lab
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
       - name: Check out pinned ORB snapshot
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: SynomosAI/open-review-bench
           ref: a64b1f4ef6ad038b464710dfbb3787203c16b88a
           path: orb-current-20261219
           persist-credentials: false
       - name: Check out pinned AITB snapshot
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: AITB-Bench/aitb-bench
           ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
@@ -55,7 +55,7 @@ jobs:
           python lab-v0/lab_auto.py --issue-body-file lab-issue-body.md --issue-number "$ISSUE_NUMBER" --out-dir lab-auto-out --run-url "$RUN_URL"
       - name: Upload response
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: lab-auto-issue-${{ github.event.issue.number }}
           path: lab-auto-out

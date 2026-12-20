@@ -145,7 +145,7 @@ This is still an allowlist/light guard, not a security sandbox.
 - Tests: `test_lab_spec_check.py` 4 new; current full suite (11 test files): **50 passed in 12.09s**.
 
 
-**Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
+**Public alpha snapshot (2026-12-19):** https://github.com/SynomosAI/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
 
 
 ## Manual Lab Digest v0 (2026-12-19)

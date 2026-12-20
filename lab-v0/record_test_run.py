@@ -69,7 +69,7 @@ def main() -> int:
                    lines[-1] if lines else "")
     manifest = {
         "schema": "lgd-lab-test-run-manifest/v1",
-        "repo": "https://github.com/zhaoxinghua09-cell/lgd-lab",
+        "repo": "https://github.com/SynomosAI/lgd-lab",
         "commit_sha": _git("rev-parse", "HEAD"),
         "tree_sha": _git("rev-parse", "HEAD^{tree}"),
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),

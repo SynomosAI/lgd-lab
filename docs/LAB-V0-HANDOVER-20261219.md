@@ -56,7 +56,7 @@
 **能演示的已做；真正的外部使用与独立复评还没有。** 下一分不是再加一个功能，而是拿到 #108 的回复或第一份真实外部 case。
 
 
-**Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
+**Public alpha snapshot (2026-12-19):** https://github.com/SynomosAI/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
 
 
 ## Gate 1 追加（2026-12-20）：receipt 完整性与隐私收口
