@@ -28,6 +28,7 @@ import dispute
 import instrument_qualification
 import adjudication
 import catalogue
+import record_test_run
 
 
 def _rs():
@@ -47,20 +48,29 @@ def test_receipts_are_valid_against_schema():
 
 
 def test_the_wall_keeps_external_receipts_separate_from_samples():
-    lab_v0.render(lab_v0.load())
-    wall = (HERE / "wall.html").read_text(encoding="utf-8")
-    assert "Sample receipts only" in wall
-    assert "ORB external receipts" in wall
-    assert "bench outside runs: 6" in wall
-    assert "sister-repo outside runs: 16" in wall
-    assert "pending classification: 1" in wall
-    idx = json.loads((HERE / "lab-index.json").read_text(encoding="utf-8"))
-    assert idx["stats"]["total"] == 3
-    assert idx["external_registry"]["counts"]["bench_outside_run"] == 6
-    assert idx["external_registry"]["counts"]["sister_repo_outside_run"] == 16
-    assert idx["external_registry"]["counts"]["pending_classification"] == 1
-    # stats for the sample remain the sample; external rows are not folded into them
-    assert idx["stats"]["same_operator"] == 3
+    wall_path = HERE / "wall.html"
+    idx_path = HERE / "lab-index.json"
+    original = (wall_path.read_bytes(), idx_path.read_bytes())
+    try:
+        lab_v0.render(lab_v0.load())
+        wall = wall_path.read_text(encoding="utf-8")
+        assert "Sample receipts only" in wall
+        assert "ORB external receipts" in wall
+        assert "bench outside runs: 6" in wall
+        assert "sister-repo outside runs: 16" in wall
+        assert "pending classification: 1" in wall
+        idx = json.loads(idx_path.read_text(encoding="utf-8"))
+        assert idx["stats"]["total"] == 3
+        assert idx["external_registry"]["counts"]["bench_outside_run"] == 6
+        assert idx["external_registry"]["counts"]["sister_repo_outside_run"] == 16
+        assert idx["external_registry"]["counts"]["pending_classification"] == 1
+        # stats for the sample remain the sample; external rows are not folded into them
+        assert idx["stats"]["same_operator"] == 3
+    finally:
+        # Render uses the platform's newline style; the committed files are CRLF.
+        # Keep this test read-only with respect to tracked files across Linux/Windows.
+        wall_path.write_bytes(original[0])
+        idx_path.write_bytes(original[1])
 
 
 def test_remedies_exist_for_the_two_observed_uc30_reason_codes():
@@ -634,3 +644,15 @@ def test_catalogue_verify_detects_a_wrong_count_or_duplicate_id():
     bad = copy.deepcopy(cat)
     bad["orb_acceptance_stations"][1]["id"] = bad["orb_acceptance_stations"][0]["id"]
     assert any("duplicate ids" in e for e in catalogue.verify(bad))
+
+
+def test_test_inventory_covers_every_test_lab_file_exactly_once():
+    inv = json.loads((HERE / "test-inventory.json").read_text(encoding="utf-8"))
+    listed = []
+    for name, profile in inv["profiles"].items():
+        assert profile.get("scope") and profile.get("requires") is not None, name
+        listed.extend(profile["files"])
+    on_disk = sorted("lab-v0/" + p.name for p in HERE.glob("test_lab_*.py"))
+    assert sorted(listed) == on_disk
+    assert len(listed) == len(set(listed)) == 12
+    assert set(record_test_run.PROFILES) == {"snapshot", "runner", "security", "docker"}
