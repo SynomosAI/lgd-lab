@@ -23,6 +23,7 @@ import reliance_record
 import precommitment
 import sample_audit
 import witness
+import lifecycle
 
 
 def _rs():
@@ -486,3 +487,36 @@ def test_witness_statement_rejects_another_root_or_unknown_key():
     bad = copy.deepcopy(statement)
     bad["key_id"] = "not-registered"
     assert any("not in the witness registry" in e for e in witness.verify_statement(bad, log, registry))
+
+
+def test_lifecycle_withdraw_and_supersede_downgrade_allow_to_stale():
+    receipt = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(receipt, _claim_req())
+    assert out["outcome"] == "ALLOW"
+    withdraw = lifecycle.build("LIF-TEST-0001", "withdraw", receipt["report_id"], "2026-12-20",
+                               "test withdrawal of the sample")
+    assert lifecycle.verify_event(withdraw) == []
+    assert lifecycle.state_of(receipt["report_id"], [withdraw], "2026-12-19")["status"] == "active"
+    assert lifecycle.state_of(receipt["report_id"], [withdraw], "2026-12-20")["status"] == "withdrawn"
+    stale = lifecycle.apply(out, receipt["report_id"], [withdraw], "2026-12-20")
+    assert stale["outcome"] == "STALE" and stale["first_blocking_gate"] == "lifecycle"
+    assert "withdrawn/superseded receipt" in stale["next_action"]
+
+    supersede = lifecycle.build("LIF-TEST-0002", "supersede", receipt["report_id"], "2026-12-20",
+                                "test supersession", "LAB-20261219-0002")
+    after = lifecycle.apply(out, receipt["report_id"], [supersede], "2026-12-20")
+    assert after["outcome"] == "STALE"
+    assert "LAB-20261219-0002" in after["next_action"]
+
+
+def test_lifecycle_does_not_override_higher_priority_and_rejects_tamper():
+    receipt = lab_v0.load()[0]
+    blocked = claim_outcome.evaluate_claim(receipt, _claim_req(required_evidence_level="E3"))
+    withdraw = lifecycle.build("LIF-TEST-0003", "withdraw", receipt["report_id"], "2026-12-20",
+                               "test priority")
+    after = lifecycle.apply(blocked, receipt["report_id"], [withdraw], "2026-12-20")
+    assert after["outcome"] == "NOT EVALUABLE"
+
+    bad = copy.deepcopy(withdraw)
+    bad["reason"] = "changed after signature"
+    assert any("payload_sha256 mismatch" in e for e in lifecycle.verify_event(bad))
