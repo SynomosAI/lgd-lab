@@ -1,0 +1,12 @@
+{
+  "schema": "lgd-lab-witness-registry/0.1",
+  "note": "Local demo witness key only; not an external witness, not independent validation. A real witness must be an external party with its own key.",
+  "witnesses": [
+    {
+      "key_id": "witness-demo-20261220",
+      "alg": "Ed25519",
+      "public_key": "Ezy3xRgXnNrTQMVoZCGjEYcyGUWEA9McEnTrRw6Mirg=",
+      "label": "local demo witness (not external)"
+    }
+  ]
+}

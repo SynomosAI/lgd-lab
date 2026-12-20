@@ -1,0 +1,63 @@
+{
+  "schema": "lgd-lab-reliance/0.1",
+  "reliance_id": "REL-20261220-0002",
+  "claim_id": "CLAIM-20261220-0002",
+  "claim": "LAB-20261219-0001 is independently reproduced to E3",
+  "evaluated_at": "2026-12-20",
+  "requirement": {
+    "claim_id": "CLAIM-20261220-0002",
+    "claim": "LAB-20261219-0001 is independently reproduced to E3",
+    "required_evidence_level": "E3",
+    "require_independent": false,
+    "as_of": "2026-12-20",
+    "valid_until": "2026-12-31"
+  },
+  "receipt": {
+    "report_id": "LAB-20261219-0001",
+    "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
+    "signature_key_id": "lab-demo-20261220"
+  },
+  "outcome": "NOT EVALUABLE",
+  "first_blocking_gate": "evidence_level",
+  "gates": [
+    {
+      "name": "receipt_integrity",
+      "status": "PASS",
+      "detail": "payload_sha256 matches; signature state is unsigned (not verified)"
+    },
+    {
+      "name": "evidence_level",
+      "status": "NOT_EVALUATED",
+      "detail": "receipt has E2, requirement is E3; absence of evidence is not a pass"
+    },
+    {
+      "name": "independence",
+      "status": "NOT_EVALUATED",
+      "detail": "not reached: blocked by evidence_level"
+    },
+    {
+      "name": "freshness",
+      "status": "NOT_EVALUATED",
+      "detail": "not reached: blocked by evidence_level"
+    }
+  ],
+  "next_action": "submit evidence at the required level (E3+ requires an independent rerun), then evaluate this claim again",
+  "not_claimed": [
+    "a check outcome is not an authorisation or a release decision",
+    "this does not prove the claim beyond the gates named here",
+    "no signature verification exists in this prototype; unsigned is not authenticity",
+    "not a certification, accreditation or independent third-party review",
+    "a signed reliance record is not an authorisation or entitlement",
+    "it cannot prove the underlying claim beyond the declared gates"
+  ],
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "04fbb4df1c11f8158efa21d9dd2b5b7e9916c44e4051ed882bb18c7a9d928def",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "x2XhQyWuHw3/GJU6vO5mrJGa3pqf42CHwyJLqOL20gfPJsFwc9FCNFhzgEFEWJ8PJHJvXyXd1IkOnOvmP6tbBQ=="
+    }
+  }
+}

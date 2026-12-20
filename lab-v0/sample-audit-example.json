@@ -1,0 +1,15 @@
+{
+  "schema": "lgd-lab-sample-audit/0.1",
+  "tree_size": 3,
+  "root_sha256": "91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53",
+  "sample_size": 1,
+  "rule": "sort indices by sha256(root_bytes||uint32be(index)) ascending, take first k, report in index order",
+  "selected_indices": [
+    2
+  ],
+  "selected_report_ids": [
+    "LAB-20261219-0003"
+  ],
+  "status": "selected_not_reviewed",
+  "note": "A reproducible sampling plan only. No sampled receipt has been re-reviewed or independently audited."
+}

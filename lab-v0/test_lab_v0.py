@@ -19,6 +19,10 @@ import lab_auto
 import receipt_integrity
 import receipt_log
 import sdjwt_receipt
+import reliance_record
+import precommitment
+import sample_audit
+import witness
 
 
 def _rs():
@@ -412,3 +416,73 @@ def test_sdjwt_tamper_and_receipt_mismatch_are_detected():
     changed = first[:mid] + ("A" if first[mid] != "A" else "B") + first[mid + 1:] + presentation[len(first):]
     with pytest.raises(Exception):
         sdjwt_receipt.verify_presentation(changed)
+
+
+def test_signed_reliance_records_verify_with_the_signed_receipt():
+    receipt = lab_v0.load()[0]
+    allow = json.loads((HERE / "reliance-example-allow.json").read_text(encoding="utf-8"))
+    blocked = json.loads((HERE / "reliance-example-blocked.json").read_text(encoding="utf-8"))
+    assert reliance_record.verify(allow, receipt) == []
+    assert reliance_record.verify(blocked, receipt) == []
+    assert allow["outcome"] == "ALLOW"
+    assert blocked["outcome"] == "NOT EVALUABLE"
+    assert blocked["first_blocking_gate"] == "evidence_level"
+    assert "submit evidence at the required level" in blocked["next_action"]
+
+
+def test_reliance_record_rejects_changed_outcome_or_changed_receipt():
+    receipt = lab_v0.load()[0]
+    allow = json.loads((HERE / "reliance-example-allow.json").read_text(encoding="utf-8"))
+    bad = copy.deepcopy(allow)
+    bad["outcome"] = "REFUSE"
+    assert any("payload_sha256 mismatch" in e for e in reliance_record.verify(bad, receipt))
+
+    changed_receipt = copy.deepcopy(receipt)
+    changed_receipt["claim"] += " [changed after signing]"
+    errs = reliance_record.verify(allow, changed_receipt)
+    assert any("recomputed outcome" in e for e in errs)
+
+
+def test_precommit_binds_the_defining_request_fields():
+    req = json.loads((HERE / "requests/REQ-20261219-0002.json").read_text(encoding="utf-8"))
+    pre = precommitment.build(req, "PRE-TEST-0001", "2026-12-20")
+    assert precommitment.verify(pre, req) == []
+    changed = copy.deepcopy(req)
+    changed["claim"] += " [changed after precommit]"
+    errs = precommitment.verify(pre, changed)
+    assert any("request fingerprint differs" in e for e in errs)
+
+
+def test_sample_audit_plan_is_reproducible_and_tamper_evident():
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    audit = json.loads((HERE / "sample-audit-example.json").read_text(encoding="utf-8"))
+    assert sample_audit.verify(audit, log) == []
+    assert audit == sample_audit.build(log, audit["sample_size"])
+    assert audit["status"] == "selected_not_reviewed"
+    bad = copy.deepcopy(audit)
+    bad["selected_indices"] = [(audit["selected_indices"][0] + 1) % log["tree_size"]]
+    assert any("declared rule" in e for e in sample_audit.verify(bad, log))
+
+
+def test_witness_statement_verifies_against_checkpoint_and_demo_registry():
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    statement = json.loads((HERE / "witness-example-demo.json").read_text(encoding="utf-8"))
+    registry = witness.load_witness_registry()
+    assert witness.verify_statement(statement, log, registry) == []
+    assert statement["key_id"] == "witness-demo-20261220"
+    assert "not external" in statement["witness"].lower()
+    bad = copy.deepcopy(statement)
+    bad["witness"] = "a changed claim"
+    assert any("signature failed" in e for e in witness.verify_statement(bad, log, registry))
+
+
+def test_witness_statement_rejects_another_root_or_unknown_key():
+    log = json.loads((HERE / "receipt-log.json").read_text(encoding="utf-8"))
+    statement = json.loads((HERE / "witness-example-demo.json").read_text(encoding="utf-8"))
+    registry = witness.load_witness_registry()
+    other = copy.deepcopy(log)
+    other["root_sha256"] = "00" * 32
+    assert any("does not match" in e for e in witness.verify_statement(statement, other, registry))
+    bad = copy.deepcopy(statement)
+    bad["key_id"] = "not-registered"
+    assert any("not in the witness registry" in e for e in witness.verify_statement(bad, log, registry))

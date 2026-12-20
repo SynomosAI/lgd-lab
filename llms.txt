@@ -17,7 +17,7 @@
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
-- Tests run in CI: 62 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
+- Tests run in CI: 68 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
 
 ## Hard limits
 
@@ -29,3 +29,6 @@
 
 ## Selective disclosure (demo)
 - sdjwt-example.json: SD-JWT presentation from signed receipt, discloses claim/verdict/evidence_level only. Uses sd-jwt 0.10.4 reference library; not final-standard adoption, no holder key binding, demo key only. Tests: 61.
+
+## Governance layer (Gate 5)
+- reliance_record.py: signed Reliance Record with 4-valued outcome and next_action (examples include ALLOW and NOT EVALUABLE). precommitment.py: signed request fingerprint. sample_audit.py: deterministic sample plan from signed receipt-log root, selected_not_reviewed. witness.py: Ed25519 witness statement protocol, local demo witness only (not external). Tests: 68.
