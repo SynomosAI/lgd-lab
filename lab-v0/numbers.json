@@ -1,14 +1,14 @@
 {
  "schema": "lgd-lab-numbers/1",
  "as_of": "2026-12-21",
- "commit": "038a921",
+ "commit": "91f0389",
  "test_files": 13,
  "items": {
   "snapshot": 106,
   "runner": 5,
   "security": 5,
-  "docker": 5,
-  "total": 121
+  "docker": 6,
+  "total": 122
  },
  "note": "Single source of truth for the headline counts quoted in README.md and lab-v0/README.md. Update this file in the same change as the run that produced the numbers; old figures are history only.",
  "superseded_historical": {
