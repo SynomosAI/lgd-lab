@@ -1,0 +1,32 @@
+{
+  "schema": "lgd-lab-instrument-qualification/0.1",
+  "qualification_id": "QUAL-20261220-0001",
+  "instrument": {
+    "name": "aitb",
+    "version": "checkpoint eec2fd28b0",
+    "preset": "selftest"
+  },
+  "qualified_scope": "negative_control_sensitivity",
+  "rationale": "observed 3 expected-FAIL negative controls in the AITB selftest",
+  "observed_negative_controls": 3,
+  "negative_control_required": true,
+  "fail_count": 3,
+  "evidence_level": "E1",
+  "issued_at": "2026-12-20",
+  "evidence_receipt": {
+    "report_id": "LAB-20261219-0003",
+    "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
+    "signature_key_id": "lab-demo-20261220"
+  },
+  "note": "Narrow qualification of negative-control sensitivity only. Same-operator evidence; not independent validation, not a general instrument certification.",
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "8dd6771ab2f57632e8ecfda334232a21b20cf025aabb41e7eea5f12095160ec7",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "Pfi+WkuecKQ8KntIZpRO5rHPwRlI2PpXxDx3MoRIkHwzl0Nr4H1gUKectML+jkQ1sxUkWqTHizUyckKsLzrzBg=="
+    }
+  }
+}
