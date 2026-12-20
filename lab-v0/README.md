@@ -167,7 +167,7 @@ This is still an allowlist/light guard, not a security sandbox.
 - `sign_receipt.py sign|verify` signs/verifies one receipt. Tampered signature bytes, unknown `key_id`, a changed body and a self-asserted `verified:true` all fail.
 - `receipt_log.py build|verify` writes `receipt-log.json`: leaves are sha256(0x00 || payload_sha256), nodes sha256(0x01 || left || right); it includes per-receipt inclusion proofs and an Ed25519-signed checkpoint over the declared tree size/root. Current 3-leaf root: `91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53`. Changed proof, changed root, or changed checkpoint fail verification.
 - **LGD boundary (why this is not "authority"):** a valid signature or Merkle root does not upgrade `evidence_level`/independence or change any verdict. A signed E2 same-operator sample evaluated against an E3 requirement is still `NOT EVALUABLE` (test). Signature is authorship, not truth, not permission. No external witness, no independent validation, no identity proof.
-- Tests: 9-file suite **59 passed**; the 29 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
+- Tests: 9-file suite **62 passed**; the 32 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
 
 
 ## LGD claim-outcome layer — a receipt is not yet a claim decision (2026-12-20 prototype)
@@ -181,7 +181,7 @@ Gates, checked in this fixed order and stopped at the first non-PASS gate:
 3. `independence` — if `require_independent` is true, the receipt must declare an independent run; otherwise NOT EVALUABLE.
 4. `freshness` — `as_of <= valid_until` required; after the window → **STALE**; no window declared → NOT EVALUABLE.
 
-The result carries `outcome`, `first_blocking_gate`, four gate rows (`PASS`/`FAIL`/`NOT_EVALUATED`) and `not_claimed`. Gates after the blocking gate are recorded `NOT_EVALUATED` (“not reached”), not a second refusal. `as_of`/`valid_until` live in the claim requirement because the prototype receipts do not yet carry a validity window.
+The result carries `outcome`, `first_blocking_gate`, four gate rows (`PASS`/`FAIL`/`NOT_EVALUATED`), an actionable `next_action` (what would change a blocked result) and `not_claimed`. Gates after the blocking gate are recorded `NOT_EVALUATED` (“not reached”), not a second refusal. `as_of`/`valid_until` live in the claim requirement because the prototype receipts do not yet carry a validity window.
 
 Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). With the seven claim-outcome tests the self-contained 9-file suite is **55 passed**.
 
@@ -195,3 +195,12 @@ This is a proposed **claim evaluation** prototype, not an accreditation, not an 
 It can run only the existing allowlist: **ORB probe** (pinned `SynomosAI/open-review-bench` at `a64b1f4…`) or **AITB demo/selftest in the Docker pilot** (pinned `AITB-Bench/aitb-bench` at `eec2fd28…`). The workflow writes `lab-auto-out/<request>.json`, `comment.md` and `lab-auto-result.json`, uploads the artifact and comments a short result on the issue. It never runs `test_design` as code, never accepts another preset, and never posts an approval/certification. Validation/run failure yields a comment saying no result was produced, not PASS.
 
 Boundary: the label path is a maintainer-triggered alpha prototype, not a public service; it depends on the two pinned external checkouts and the Docker pilot. `lab_runner.py` accepts `LAB_ORB_DIR`, `LAB_AITB_SRC`, `LAB_AITB_SERVER` overrides for local testing.
+
+
+## Gate 4 — SD-JWT selective disclosure (2026-12-20 demo)
+
+- `sdjwt_receipt.py` uses the `sd-jwt` 0.10.4 reference implementation (P-256/EdDSA; `jwcrypto`, `PyYAML` pinned) to issue an SD-JWT from a signed receipt and present only chosen fields (`SDJWTIssuer` / `SDJWTHolder` / `SDJWTVerifier`).
+- Anchor claims stay visible: `iss`, `receipt_id`, `receipt_payload_sha256`, `receipt_signature_key_id`; the signed receipt itself is still verified with `receipt_integrity`. `check_verified_against_receipt` rejects any disclosed value that differs from the signed receipt.
+- `sdjwt-example.json` discloses only `claim`, `verdict`, `evidence_level` from LAB-20261219-0001; fields such as `limitations`, `evidence_refs`, `counts`, `independence` are not in the presentation. Verification + tamper tests in `test_lab_v0.py`.
+- **Boundary:** this is a demonstration presentation layer on top of the signed receipt, using the 2024 reference implementation. We do not claim final SD-JWT standard adoption; there is no holder key binding (nonce/aud) in this demo; the SD-JWT issuer reuses the public demo Ed25519 key and is not external validation. `sd-jwt==0.10.4` plus pinned deps are test/demo-only dependencies.
+- 9-file suite: **62 passed**; `test_lab_v0.py` 32.

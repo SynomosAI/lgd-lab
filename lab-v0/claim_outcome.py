@@ -113,6 +113,24 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
     if outcome is None:
         outcome = "ALLOW"
 
+    if blocking is None:
+        next_action = ("all declared gates passed for this requirement; obtain an explicit "
+                       "authorisation before relying — an ALLOW outcome is not an entitlement")
+    elif blocking == "receipt_integrity":
+        next_action = ("provide an intact, correctly signed receipt; a changed body or an invalid "
+                       "signature is not repaired by argument")
+    elif blocking == "evidence_level":
+        next_action = ("submit evidence at the required level (E3+ requires an independent rerun), "
+                       "then evaluate this claim again")
+    elif blocking == "independence":
+        next_action = ("add a declaration of independent reproduction, or drop the independence "
+                       "requirement if this use does not need it; otherwise the result stays NOT EVALUABLE")
+    elif blocking == "freshness":
+        next_action = ("re-evaluate with an as_of inside the declared validity window, or issue a "
+                       "fresh requirement; do not present an expired result as ALLOW")
+    else:
+        next_action = "inspect first_blocking_gate and supply the missing evidence it names"
+
     return {
         "schema": SCHEMA,
         "claim_id": requirement.get("claim_id"),
@@ -121,6 +139,7 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
         "outcome": outcome,
         "first_blocking_gate": blocking,
         "gates": gates,
+        "next_action": next_action,
         "not_claimed": [
             "a check outcome is not an authorisation or a release decision",
             "this does not prove the claim beyond the gates named here",
