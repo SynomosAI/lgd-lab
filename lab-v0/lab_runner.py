@@ -52,6 +52,8 @@ def run_orb(claim, request_id, out_root):
     # would otherwise be resolved under the ORB checkout instead of the caller.
     out = Path(out_root).resolve() / (request_id + "-orb")
     out.mkdir(parents=True, exist_ok=True)
+    if not (Path(ORB_DIR) / "probe.py").exists():
+        raise SystemExit("ORB directory not found or has no probe.py: %s. Set LAB_ORB_DIR to a checkout that contains probe.py." % ORB_DIR)
     env = dict(os.environ); env.setdefault("PYTHONIOENCODING", "utf-8")
     p = subprocess.run([sys.executable, "probe.py", "--text", claim, "--out", str(out)],
                        cwd=str(ORB_DIR), capture_output=True, text=True, encoding="utf-8",
