@@ -88,3 +88,7 @@ The sample receipts now use **RFC 8785** canonical JSON over every field except 
 `.github/workflows/lab-auto.yml` listens for an issue label **`lab-run`** (a maintainer must apply it; submitting the form alone does nothing). It parses the issue form with `lab-v0/lab_auto.py`, runs the same `lab_submit.validate` checks, then runs **one allowlisted instrument**: ORB probe at the pinned snapshot, or AITB demo/selftest via the existing Docker pilot. It writes a response JSON + comment.md, uploads them as the workflow artifact, and comments a short result on the issue.
 
 Not automatic: arbitrary claims, arbitrary AITB presets, `test_design` execution, approval/certification. A failed or invalid request produces a comment that says the run did not produce a result (not a PASS). The workflow pins ORB `a64b1f4…` and AITB `eec2fd28…`; if either checkout is unavailable the run errors visibly. The `lab-run` label must exist in the repo.
+
+## Numbers — single source (2026-12-20)
+
+Headline counts for this snapshot live in [lab-v0/numbers.json](lab-v0/numbers.json): **13 test files**, **111 items** — Snapshot 97, Runner 5, Security 5, Docker 4. Old figures (9/12 files, 85/99 passed) are historical only and are not the current state. Change the JSON together with the run that produced it.

@@ -3,6 +3,8 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
+**Numbers (2026-12-20).** Current headline counts live in `numbers.json`: **13 test files, 111 items** (Snapshot 97, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+
 > **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
 
 What it does:
