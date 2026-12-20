@@ -11,7 +11,7 @@
 | Docker daemon | Trusted. Daemon access is root-level on the host; a compromised daemon is out of this boundary. |
 | Request | Untrusted input (JSON from a stranger). Validated; it must not choose a path or command. |
 | AITB source | A local checkout supplied by the operator. Read-only in the container; not proven clean by this run. |
-| Image | Official Python Alpine image pinned to a local digest (`python:3.13-alpine@sha256:2daf…a06e`); `--pull=never`. |
+| Image | Derived sandbox image pinned by content ID `sha256:0e638a7b…aedbc` (loaded from release archive sha256 `15e601…fe56`). Built from official base `python:3.13-alpine@sha256:2daf…a06e` plus busybox/busybox-binsh 1.38.0-r13. `--pull=never`. |
 | Workload | Only the allowlisted AITB presets `demo` / `selftest`; arbitrary presets are refused unless the operator explicitly sets `--allow-any` for local trusted use. |
 
 ## Threat → control
@@ -25,7 +25,7 @@
 | privilege escalation | uid `65534:65534`, `--cap-drop ALL`, `no-new-privileges:true`, default seccomp left enabled | host kernel / Docker escape is out of scope; seccomp is not tuned or audited |
 | fork bomb / memory / CPU starvation | `--pids-limit 64`, `--memory 256m`, `--cpus 1`, `--ulimit nproc=64:64`, `--ulimit nofile=256:256`, wall-clock subprocess timeout | no host-wide user quota; no sustained stress proof |
 | disk fill | `/work` tmpfs 64 MB, `/tmp` tmpfs 16 MB, root read-only | output volume growth within tmpfs not quota-tested at 64 MB |
-| stale or swapped image | image reference includes `@sha256:…`, default is pinned, `--pull=never`, unpinned `LAB_DOCKER_IMAGE` raises | no build attestation/SBOM yet; digest observed locally from `docker image inspect`, not a registry signature verification |
+| stale or swapped image | default is a full `sha256:` image ID from the release archive; archive sha256 verified in CI; `--pull=never`; unpinned tag override raises | no registry signature attestation / signed SBOM; source-to-image provenance is release notes + recipe, not an OCI attestation |
 | arbitrary test code / unexpected preset | `demo`/`selftest` allowlist; no `test_design` execution | `--allow-any` exists for a trusted local operator; do not expose it as a service |
 | info leak via environment | small explicit env only (`PYTHONDONTWRITEBYTECODE`, `PYTHONUNBUFFERED`, `AITB_RUNS`) | Docker daemon environment/host secrets are outside this check |
 | noisy output / hang | subprocess timeout (container timeout +30s), response caps items to 10 and verdict to 200 chars | no hostile-output fuzzing; not a serving boundary |
@@ -41,10 +41,10 @@ docker run --rm --pull=never --network=none --ipc=none --read-only
   --ulimit nofile=256:256 --ulimit nproc=64:64
   -u 65534:65534
   -v <AITB_SRC>:/src:ro -w /work
-  python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
+  sha256:0e638a7bb497ad2f6bbcfc65b5a639fb32f0db1a6ae68a89ce8f89adf15aedbc
 ```
 
-The Debian slim screens on 2026-12-21 found 35 then 21 Debian:13 OSV matches; we then switched to the smaller Alpine image above: 28 apk packages, 4 Alpine:v3.25 OSV matches (all busybox). Same AITB demo/selftest and sandbox probes pass. This is a match count, not severity or exploitability judgement. Re-pin deliberately; do not go back to a tag.
+OSV history on 2026-12-21: Debian slim 35 → 21 matches; official Alpine base 4 busybox matches. The runnable image above upgrades busybox/busybox-binsh to 1.38.0-r13 (all four had fixed versions) and its 28-package Alpine:v3.25 querybatch returns **0 matches**. AITB demo/selftest and sandbox probes pass. This is a match count, not severity or exploitability judgement. Re-pin deliberately; do not go back to a tag or unverified local build.
 
 ## Supply-chain checklist (partial, not a badge)
 
@@ -57,7 +57,7 @@ The Debian slim screens on 2026-12-21 found 35 then 21 Debian:13 OSV matches; we
 - [x] memory / CPU / pid / open-file limits
 - [x] negative-control unit test for unpinned image and command flags
 - [ ] independent registry signature / provenance verification (not done)
-- [~] partial inventory: 28 apk entries + Alpine:v3.25 OSV querybatch (4 records, all busybox); earlier Debian:13 screens were 35 then 21 — full signed SBOM and exploitability triage not done
+- [~] partial inventory: 28 apk entries + Alpine:v3.25 OSV querybatch **0 records on the patched image ID** (official base had 4 busybox); earlier Debian:13 screens were 35 then 21 — no full signed SBOM or exploitability triage
 - [ ] custom seccomp/AppArmor profile tuned and tested (not done; default left enabled)
 - [~] one bounded container-side TCP probe returned `network_connected=false` (2026-12-21); independent observation/egress proof still not done
 - [ ] sustained resource-limit stress test (not done)

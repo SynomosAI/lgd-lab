@@ -72,7 +72,7 @@ print("LAB_SANDBOX_PROBE_JSON=" + json.dumps(out, sort_keys=True))
 
 
 def probe():
-    if "@sha256:" not in lab_runner.DOCKER_IMAGE:
+    if not lab_runner.image_is_pinned(lab_runner.DOCKER_IMAGE):
         raise RuntimeError("refusing unpinned Docker image for sandbox probe")
     cmd = lab_runner.docker_base_args() + [PROBE_CODE]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",

@@ -765,7 +765,10 @@ def test_receipt_cli_and_checkpoint_log_also_use_the_authority_gate():
 def test_docker_command_is_digest_pinned_and_has_hardening_limits():
     import lab_runner
     cmd = lab_runner.docker_command("demo")
-    assert any(a.startswith("python:3.13-alpine@sha256:") for a in cmd), "image must be digest pinned"
+    assert any(a.startswith("sha256:") and re.fullmatch(r"sha256:[0-9a-f]{64}", a) for a in cmd), "image must be content-addressed"
+    assert lab_runner.image_is_pinned(lab_runner.SANDBOX_IMAGE_ID)
+    assert lab_runner.image_is_pinned("python:3.13-alpine@" + lab_runner.SANDBOX_IMAGE_ID)
+    assert not lab_runner.image_is_pinned("python:3.13-alpine")
     assert "--pull=never" in cmd and "--privileged" not in cmd
     assert "--network=none" in cmd and "--ipc=none" in cmd and "--read-only" in cmd
     assert "--cap-drop" in cmd and cmd[cmd.index("--cap-drop") + 1] == "ALL"
@@ -784,7 +787,7 @@ def test_unpinned_docker_image_is_refused_before_any_run(monkeypatch):
     import lab_runner
     monkeypatch.setattr(lab_runner, "AITB_SRC", HERE)
     monkeypatch.setattr(lab_runner, "DOCKER_IMAGE", "python:3.13-alpine")
-    with pytest.raises(RuntimeError, match="digest-pinned"):
+    with pytest.raises(RuntimeError, match="content-addressed"):
         lab_runner.run_aitb_docker("demo", "REQ-UNPINNED")
 
 

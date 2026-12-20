@@ -103,12 +103,15 @@ def run_aitb(preset, request_id, offline=True, allow_any=False, timeout_s=30, ar
             "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."}
 
 
-# Official Python 3.13 Alpine image, digest pinned after an OSV comparison on
-# 2026-12-21 (Docker 29.7.2): 28 apk packages, 4 Alpine:v3.25 OSV records (busybox).
-# The prior Debian slim screens were 35 and then 21 records. `--pull=never` means
-# a run uses this local digest-addressed image; unpinned override is refused.
-DOCKER_IMAGE_DIGEST = "sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e"
-DEFAULT_DOCKER_IMAGE = "python:3.13-alpine@" + DOCKER_IMAGE_DIGEST
+# Official Python 3.13 Alpine digest used as the build base (2026-12-21):
+# 28 apk packages, 4 Alpine:v3.25 OSV records (busybox 1.38.0-r9). The runnable
+# image below is that base plus busybox/busybox-binsh 1.38.0-r13; it has 0 OSV
+# querybatch hits on the 28-package inventory and is distributed as the release
+# asset `LGD-LAB-SANDBOX-IMAGE-busybox-r13-20261221.tar.gz`.
+# Docker Hub tags/image IDs are not stable; this image ID is pinned content.
+SANDBOX_BASE_IMAGE = "python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e"
+SANDBOX_IMAGE_ID = "sha256:0e638a7bb497ad2f6bbcfc65b5a639fb32f0db1a6ae68a89ce8f89adf15aedbc"
+DEFAULT_DOCKER_IMAGE = SANDBOX_IMAGE_ID
 DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", DEFAULT_DOCKER_IMAGE)
 AITB_SRC = Path(os.environ.get("LAB_AITB_SRC", str(HERE.parent / "aitb-current-20261219")))
 _DOCKER_COPY_RUN = ("import sys,os,shutil; shutil.copytree('/src','/work/aitb'); "
@@ -123,6 +126,12 @@ def docker_available():
         return p.returncode == 0 and bool((p.stdout or "").strip())
     except (OSError, subprocess.TimeoutExpired):
         return False
+
+
+def image_is_pinned(ref):
+    """True for a full image ID or name@sha256 digest; false for any tag."""
+    return bool(re.fullmatch(r"sha256:[0-9a-f]{64}", ref or "") or
+                re.fullmatch(r"[^\s]+@sha256:[0-9a-f]{64}", ref or ""))
 
 
 def docker_base_args(extra_before_image=None):
@@ -162,7 +171,7 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
 
     Real container boundary for this demo (no network, read-only root, tmpfs work,
     non-root, cap-drop, pids/mem/cpu limits), but still a pilot, not a hardened
-    multi-tenant sandbox. Uses the local digest-pinned python:3.13-alpine image.
+    multi-tenant sandbox. Uses the local pinned Alpine busybox-r13 image ID.
     """
     if not preset or not re.match(r"^[A-Za-z0-9_.-]+$", preset) or preset.startswith("-"):
         raise ValueError("AITB request needs a safe preset name (e.g. demo)")
@@ -174,8 +183,8 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
         timeout_s = 30
     if not AITB_SRC.is_dir():
         raise RuntimeError("AITB source not found: %s" % AITB_SRC)
-    if "@sha256:" not in DOCKER_IMAGE:
-        raise RuntimeError("LAB_DOCKER_IMAGE must be digest-pinned (name@sha256:...); refusing an unpinned image")
+    if not image_is_pinned(DOCKER_IMAGE):
+        raise RuntimeError("LAB_DOCKER_IMAGE must be content-addressed (sha256:<image-id> or name@sha256:<digest>); refusing an unpinned tag")
     cmd = docker_command(preset)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",

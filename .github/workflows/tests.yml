@@ -55,11 +55,14 @@ jobs:
           ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
           path: aitb-current-20261219
           persist-credentials: false
-      - name: Pull digest-pinned Python image for Docker profile
+      - name: Load pinned busybox-r13 sandbox image for Docker profile
         if: matrix.profile == 'docker'
         run: |
-          docker pull python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
-          docker image inspect python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e >/dev/null
+          IMG_TAR="$RUNNER_TEMP/LGD-LAB-SANDBOX-IMAGE-busybox-r13-20261221.tar.gz"
+          curl -fsSL -o "$IMG_TAR" "https://github.com/SynomosAI/lgd-lab/releases/download/sandbox-image-busybox-r13-20261221/LGD-LAB-SANDBOX-IMAGE-busybox-r13-20261221.tar.gz"
+          echo "15e601da044d40b22190eab9b448999b14818356f52428a1f5d8f4dded54fe56  $IMG_TAR" | sha256sum -c -
+          docker load -i "$IMG_TAR"
+          docker image inspect sha256:0e638a7bb497ad2f6bbcfc65b5a639fb32f0db1a6ae68a89ce8f89adf15aedbc >/dev/null
       - name: Run test profile
         env:
           LAB_ORB_DIR: ${{ github.workspace }}/orb-current-20261219
