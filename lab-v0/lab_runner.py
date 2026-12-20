@@ -103,10 +103,11 @@ def run_aitb(preset, request_id, offline=True, allow_any=False, timeout_s=30, ar
             "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."}
 
 
-# Docker Hub official image digest verified with `docker image inspect` on
-# 2026-12-20 (Docker 29.7.2). `--pull=never` means a run must use this local,
+# Docker Hub official image digest refreshed after an OSV screen on 2026-12-21
+# (Docker 29.7.2). It replaces 7249…fce50, whose 87-package OSV check showed
+# 35 records; this image shows 21. `--pull=never` means a run uses the local
 # digest-addressed image; an override without a digest is refused below.
-DOCKER_IMAGE_DIGEST = "sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50"
+DOCKER_IMAGE_DIGEST = "sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534"
 DEFAULT_DOCKER_IMAGE = "python:3.13-slim@" + DOCKER_IMAGE_DIGEST
 DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", DEFAULT_DOCKER_IMAGE)
 AITB_SRC = Path(os.environ.get("LAB_AITB_SRC", str(HERE.parent / "aitb-current-20261219")))
