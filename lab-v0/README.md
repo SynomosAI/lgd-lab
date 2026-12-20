@@ -124,6 +124,8 @@ This is still an allowlist/light guard, not a security sandbox.
 
 [`THREAT-MODEL.md`](THREAT-MODEL.md) is the threat model and explicit non-claims. `lab_runner.docker_command()` now pins `python:3.13-slim@sha256:7249…fce50` (observed via `docker image inspect`), uses `--pull=never`, disables IPC and network, adds `/tmp` tmpfs + file/process limits, and `run_aitb_docker()` refuses an unpinned `LAB_DOCKER_IMAGE` override. New policy tests assert the digest pin and flags; actual Docker demo/selftest are rerun separately. This is still **pilot**: not a production-grade multi-tenant sandbox, no custom seccomp audit, no SBOM/CVE scan, Docker daemon remains trusted/root-level.
 
+`sandbox_probes.py` (2026-12-21) runs seven bounded container-side probes with the same `docker_base_args()`: external TCP connect fails, rootfs write blocked, `/work` writable, uid/gid 65534, NoNewPrivs=1, CapEff=0, nofile=256. All passed; cgroup memory=268435456, pids=64, cpu.max=100000 100000. It is a narrow probe, not independent packet capture / stress / escape testing. `THREAT-MODEL.md` still lists SBOM/CVE and custom seccomp as not done.
+
 
 ## Seat start/output/stop protocols (2026-12-19)
 

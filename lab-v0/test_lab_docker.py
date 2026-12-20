@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import lab_runner
+import sandbox_probes
 
 pytestmark = pytest.mark.skipif(not lab_runner.docker_available(), reason="Docker daemon not available")
 
@@ -43,3 +44,11 @@ def test_run_request_sandbox_flag_writes_a_docker_mode_response(tmp_path):
     r = json.loads(p.read_text(encoding="utf-8"))
     assert r["mode"] == "docker"
     assert r["instrument"] == "AITB" and r["counts"] == {"PASS": 3}
+
+
+def test_sandbox_boundary_probes_all_hold_in_the_hardened_container():
+    r = sandbox_probes.probe()
+    assert r["all_expected"] is True, r["checks"]
+    assert r["checks"]["no_external_tcp_connection"] is True
+    assert r["checks"]["rootfs_write_blocked"] is True
+    assert r["checks"]["zero_cap_eff"] is True
