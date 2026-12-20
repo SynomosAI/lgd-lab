@@ -844,6 +844,15 @@ def test_signer_ledger_is_signed_chained_append_only_and_rejects_tamper(tmp_path
     signer_ledger.append_file(path, e2, "lab-demo-20261220", private_key, signers)
     assert signer_ledger.verify_ledger(signer_ledger.read_ledger(path), signers) == []
     assert path.read_text(encoding="utf-8").count("\n") == 2
+    entries = signer_ledger.read_ledger(path)
+    anchor = signer_ledger.make_anchor(entries, "lab-demo-20261220", private_key,
+                                       "2026-12-21", signers)
+    assert signer_ledger.verify_anchor(anchor, entries, signers) == []
+    assert any("tail_sha256" in e or "entries" in e
+               for e in signer_ledger.verify_anchor(anchor, entries[:-1], signers))
+    bad_anchor = copy.deepcopy(anchor)
+    bad_anchor["tail_sha256"] = "0" * 64
+    assert signer_ledger.verify_anchor(bad_anchor, entries, signers)
 
 
 def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():

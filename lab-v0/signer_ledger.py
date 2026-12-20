@@ -30,6 +30,7 @@ import signer_authority  # noqa: E402
 
 SCHEMA = "lgd-lab-signer-ledger/0.1"
 ENTRY_SCHEMA = "lgd-lab-signer-ledger-entry/0.1"
+ANCHOR_SCHEMA = "lgd-lab-signer-ledger-anchor/0.1"
 GENESIS = "0" * 64
 
 
@@ -105,9 +106,41 @@ def append_file(path: str | Path, event: dict, key_id: str, private_key, signers
     return out
 
 
+def make_anchor(entries: list[dict], key_id: str, private_key, as_of: str, signers=None) -> dict:
+    """Return a signed checkpoint of entry count and tail payload digest.
+
+    Retain this object separately (ideally externally). If an operator controls
+    both ledger and anchor they can still replace both; this is not a
+    transparency service. Authority is checked at checkpoint time.
+    """
+    errors = verify_ledger(entries, signers)
+    if errors:
+        raise ValueError("refusing to anchor invalid ledger: " + "; ".join(errors))
+    body = {"schema": ANCHOR_SCHEMA, "ledger_schema": SCHEMA,
+            "entries": len(entries), "tail_sha256": tail_sha256(entries)}
+    return signer_authority.sign_object(body, key_id, private_key, as_of, signers)
+
+
+def verify_anchor(anchor, entries: list[dict], signers=None) -> list[str]:
+    """Compare a signed anchor to a ledger; catches truncation/extension vs the anchor."""
+    errors = []
+    if not isinstance(anchor, dict) or anchor.get("schema") != ANCHOR_SCHEMA:
+        return ["anchor: schema must be %r" % ANCHOR_SCHEMA]
+    if anchor.get("ledger_schema") != SCHEMA:
+        errors.append("anchor: ledger_schema must be %r" % SCHEMA)
+    if anchor.get("entries") != len(entries):
+        errors.append("anchor: entries %r does not match ledger length %d"
+                      % (anchor.get("entries"), len(entries)))
+    if anchor.get("tail_sha256") != tail_sha256(entries):
+        errors.append("anchor: tail_sha256 does not match ledger tail")
+    errors.extend("anchor: " + e for e in receipt_integrity.check_integrity(anchor, signers))
+    return errors
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Verify an lgd-lab signer ledger JSONL")
     ap.add_argument("path", help="ledger JSONL path")
+    ap.add_argument("--anchor", help="optional signed anchor JSON to compare")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
@@ -116,6 +149,13 @@ def main(argv=None) -> int:
         print("ledger read: %s" % exc)
         return 2
     errors = verify_ledger(entries)
+    if a.anchor:
+        try:
+            anchor = json.loads(Path(a.anchor).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print("anchor read: %s" % exc)
+            return 2
+        errors += verify_anchor(anchor, entries)
     out = {"schema": SCHEMA, "entries": len(entries), "tail_sha256": tail_sha256(entries),
            "valid": not errors, "errors": errors}
     print(json.dumps(out, ensure_ascii=False, indent=2) if a.json else
