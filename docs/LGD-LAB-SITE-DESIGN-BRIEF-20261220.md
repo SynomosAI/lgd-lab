@@ -74,3 +74,12 @@
 - NN/g Trustworthiness in Web Design：https://www.nngroup.com/articles/trustworthy-design/
 - NN/g Progressive Disclosure：https://www.nngroup.com/articles/progressive-disclosure/
 - 我们的竞品 v2 报告：`docs/LGD-LAB-COMPETITIVE-REPORT-20261220.md`
+
+
+## 8. 最终 logo 与宣传语（owner 采用）
+
+- 使用 owner 提供的最终 lockup：shield + flask + orbit + **LGD Lab** + **Open AI Trust Laboratory** + **Test · Verify · Trust**，存 `site/assets/lgd-lab-logo.png`，用于 header / `og:image`。
+- favicon 与 footer 保留同母题的 `logo-mark.svg`。
+- “Test · Verify · Trust” 作为品牌口号可以：三段短、动作清楚、与“测试—验证—信任”的流程一致。
+- 但 `Trust` 必须只是**志向/品牌词**，不能写成 certification、independent review 或结果 verdict；页面 FAQ 已写明：Trust 要靠公开证据赢取，不能被 logo 宣布。我们的 verdict 仍是四个 check outcomes。
+- 建议对外每处出现 logo 的页面都邻近 “Public preview / not a certification”，避免被读成认证徽章。

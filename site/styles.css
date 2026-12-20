@@ -90,7 +90,7 @@ code { font-family: var(--mono); font-size: 0.89em; }
 }
 .topbar-inner { display: flex; align-items: center; gap: 26px; min-height: 76px; }
 .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; flex: 0 0 auto; }
-.brand img { width: 48px; height: 48px; display: block; }
+.brand .brand-logo { height: 70px; width: auto; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.08; }
 .brand-name { font-size: 1.28rem; font-weight: 850; letter-spacing: -0.03em; }
 .brand-name span { color: #008fc5; }
@@ -354,6 +354,7 @@ details p { margin: -2px 18px 16px; color: var(--muted); font-size: .9rem; }
 @media (max-width: 760px) {
   .container { width: min(100% - 28px, 1180px); }
   .topbar-inner { flex-wrap: wrap; gap: 7px; padding: 9px 0 6px; }
+  .brand .brand-logo { height: 56px; }
   .site-nav { margin-left: 0; width: 100%; padding-bottom: 4px; }
   .section { padding: 64px 0; }
   .hero-inner { padding: 55px 0 85px; }

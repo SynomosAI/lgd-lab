@@ -19,7 +19,12 @@ python -m http.server 8000 --directory site
 - `styles.css` — visual system, responsive layout, reduced-motion rules.
 - `data.js` — precomputed `claim_outcome` scenarios for `LAB-20261219-0001` (ALLOW / NOT EVALUABLE / STALE / REFUSE), generated from `lab-v0/claim_outcome.py`.
 - `app.js` — four-outcome explorer, report search/filter, copy buttons.
-- `assets/logo-mark.svg` — vector mark based on the owner-provided shield/flask/check/orbit reference; used by header, footer, favicon.
+- `assets/lgd-lab-logo.png` — the final owner-supplied lockup: shield/flask/orbit mark + LGD Lab + “Open AI Trust Laboratory” + **Test · Verify · Trust**. Used in the header and as `og:image`.
+- `assets/logo-mark.svg` — derived vector mark (same shield/flask/check/orbit idea), used in the footer and as favicon.
+
+## Brand line
+
+“Test · Verify · Trust” is an aspirational brand line, not a certification or an independent-review claim. The FAQ says this explicitly; the page always states “not a certification”.
 
 ## Accuracy boundary
 
