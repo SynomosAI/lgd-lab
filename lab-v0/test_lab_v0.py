@@ -744,6 +744,8 @@ def test_public_site_uses_local_safe_assets_and_keeps_boundaries_visible():
     assert "not a certification" in html.lower()
     assert '<span class="stat-label">external independent validation / adoption</span>' in html
     assert 'lang="zh-CN"' in html and ">中文</a>" in html
+    assert "Human &amp; AI" in html and "Living and Evolving Together." in html
+    assert "共生 · 共治 · 共进化" in html
     for ref in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg|png))"', html):
         assert (site / ref).is_file(), ref
     assert (site / ".nojekyll").is_file()

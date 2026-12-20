@@ -6,9 +6,12 @@ This is a snapshot of a local prototype for a small assurance lab: one receipt s
 
 **Status: alpha, preview only.** It is not a service, not an accredited testing laboratory, not a certification, and not externally reviewed. No seat or script may approve, sign for a human, or change expected values.
 
+LGD Lab is part of the **SynomosAI** ecosystem. Mother-brand core: *Human & AI, Living and Evolving Together.* (人与 AI，共生共进。) Brand philosophy: **Symbiosis · Governance · Co-evolution**.
+
 ## Start here
 
 - **Public site** — https://synomosai.github.io/lgd-lab/ — interactive overview: what LGD adds, four-outcome explorer, reports, boundaries and how to try (`site/`; design notes: `docs/LGD-LAB-SITE-DESIGN-BRIEF-20261220.md`).
+- **Culture charter v0.1 (draft)** — `docs/LGD-LAB-ORGANIZATIONAL-CULTURE-20261220.md` — SynomosAI brand core + LGD Lab's seven values, roles, red lines, rituals and a 30/60/90 plan.
 - `lab-v0/wall.html` — the report wall prototype, including sample receipts and ORB's external ledger kept separate.
 - `lab-v0/digests/20261219.md` — the one-page manual daily digest (no scheduler implied).
 - `lab-v0/dossiers/SynomosAI-open-review-bench.html` — a sample standards-review dossier.
