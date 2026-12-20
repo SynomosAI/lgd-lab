@@ -1,6 +1,9 @@
 # LGD Lab — public alpha snapshot (2026-12-19)
 
-![LGD Lab — Open AI Trust Laboratory — Test · Verify · Trust](site/assets/lgd-lab-logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/assets/lgd-lab-logo-dark.png">
+  <img alt="LGD Lab — Open AI Trust Laboratory — Test · Verify · Trust" src="site/assets/lgd-lab-logo.png">
+</picture>
 
 This is a snapshot of a local prototype for a small assurance lab: one receipt shape, one public report wall, a request intake, a nine-seat routing layer, and runners for ORB (claim probe) and AITB (instrument test bench).
 
