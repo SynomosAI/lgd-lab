@@ -1,0 +1,19 @@
+{
+  "schema": "lgd-lab-adjudication/0.1",
+  "adjudication_id": "ADJ-20261220-0001",
+  "dispute_id": "DISP-20261220-0001",
+  "decision": "rejected",
+  "rationale": "Example only: no real adjudication has taken place; this demonstrates the rejected path.",
+  "decided_at": "2026-12-20",
+  "note": "Signed adjudication response. Signer authority is not verified; history is not deleted.",
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "a93e497e81c52b143954fa31b962523f6270f66f5357710bac28919ac7136e91",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "qRFPPoRyWGxFlGqxbOQ2W8Wljk/p0e6yTEvjOnm0vHnzj5Fd8PBK9rPXTzTEAQgMPsfWd9rsXsYgWQuqJJx1Ag=="
+    }
+  }
+}
