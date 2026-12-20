@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install test dependencies
-        run: python -m pip install -r requirements-test.txt
+        run: python -m pip install --only-binary :all: -r requirements-test.txt  # NOSONAR: requirements-test.txt pins exact versions; runner is GitHub-hosted
       - name: Run self-contained lab-v0 tests
         run: python lab-v0/record_test_run.py --out test-run-manifest.json
       - name: Upload test-run manifest
@@ -53,9 +53,6 @@ jobs:
           ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
           path: aitb-current-20261219
           persist-credentials: false
-      - name: Make pinned AITB importable for the CI bridge (not docker profile)
-        if: matrix.profile != 'docker'
-        run: python -m pip install -e ./aitb-current-20261219
       - name: Run test profile
         env:
           LAB_ORB_DIR: ${{ github.workspace }}/orb-current-20261219
