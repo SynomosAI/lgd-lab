@@ -1,0 +1,23 @@
+{
+  "schema": "lgd-lab-instrument-qualification-registry/0.1",
+  "note": "Demo qualification registry. One signed narrow-scope qualification only; same-operator E1 evidence, not a general certification or independent validation.",
+  "qualifications": [
+    {
+      "qualification_id": "QUAL-20261220-0001",
+      "instrument": {
+        "name": "aitb",
+        "version": "checkpoint eec2fd28b0",
+        "preset": "selftest"
+      },
+      "qualified_scope": "negative_control_sensitivity",
+      "observed_negative_controls": 3,
+      "evidence_level": "E1",
+      "evidence_receipt": {
+        "report_id": "LAB-20261219-0003",
+        "payload_sha256": "79e3527e2288708b7744952b9f1ea48dc1869db3b4231b4762312f0b4ab67a6c",
+        "signature_key_id": "lab-demo-20261220"
+      },
+      "record_file": "instrument-qualification-example.json"
+    }
+  ]
+}

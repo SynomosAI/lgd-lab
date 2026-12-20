@@ -25,6 +25,7 @@ import sample_audit
 import witness
 import lifecycle
 import dispute
+import instrument_qualification
 
 
 def _rs():
@@ -555,3 +556,30 @@ def test_dispute_tamper_and_invalid_counterexample_digest_are_rejected():
     assert any("payload_sha256 mismatch" in e for e in dispute.verify(bad))
     with pytest.raises(ValueError):
         dispute.build("DISP-TEST", "REL-TEST", "evidence_level", "not-a-hash", "bad hash", "2026-12-20")
+
+
+def test_instrument_qualification_is_narrow_negative_control_evidence_not_a_certification():
+    receipts = lab_v0.load()
+    selftest = [r for r in receipts if r["report_id"] == "LAB-20261219-0003"][0]
+    demo = [r for r in receipts if r["report_id"] == "LAB-20261219-0002"][0]
+    record = json.loads((HERE / "instrument-qualification-example.json").read_text(encoding="utf-8"))
+    assert instrument_qualification.verify(record, selftest) == []
+    assert record["qualified_scope"] == "negative_control_sensitivity"
+    assert record["observed_negative_controls"] == 3
+    assert record["evidence_level"] == "E1"
+    assert instrument_qualification.assess(selftest)["qualified_scope"] == "negative_control_sensitivity"
+    assert instrument_qualification.assess(demo)["qualified_scope"] is None
+    with pytest.raises(ValueError):
+        instrument_qualification.build(demo, "QUAL-TEST", "2026-12-20")
+
+
+def test_instrument_qualification_rejects_tamper_and_wrong_receipt():
+    receipts = lab_v0.load()
+    selftest = receipts[2]
+    demo = receipts[1]
+    record = json.loads((HERE / "instrument-qualification-example.json").read_text(encoding="utf-8"))
+    bad = copy.deepcopy(record)
+    bad["observed_negative_controls"] = 99
+    assert any("payload_sha256 mismatch" in e for e in instrument_qualification.verify(bad, selftest))
+    errs = instrument_qualification.verify(record, demo)
+    assert any("evidence payload_sha256 mismatch" in e for e in errs)
