@@ -1,0 +1,63 @@
+{
+  "schema": "lgd-lab-reliance/0.1",
+  "reliance_id": "REL-20261220-0001",
+  "claim_id": "CLAIM-20261220-0001",
+  "claim": "LAB-20261219-0001 is usable as E2 evidence for this internal review before 2026-12-31",
+  "evaluated_at": "2026-12-20",
+  "requirement": {
+    "claim_id": "CLAIM-20261220-0001",
+    "claim": "LAB-20261219-0001 is usable as E2 evidence for this internal review before 2026-12-31",
+    "required_evidence_level": "E2",
+    "require_independent": false,
+    "as_of": "2026-12-20",
+    "valid_until": "2026-12-31"
+  },
+  "receipt": {
+    "report_id": "LAB-20261219-0001",
+    "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
+    "signature_key_id": "lab-demo-20261220"
+  },
+  "outcome": "ALLOW",
+  "first_blocking_gate": null,
+  "gates": [
+    {
+      "name": "receipt_integrity",
+      "status": "PASS",
+      "detail": "payload_sha256 matches; signature state is unsigned (not verified)"
+    },
+    {
+      "name": "evidence_level",
+      "status": "PASS",
+      "detail": "receipt has E2, requirement is E2"
+    },
+    {
+      "name": "independence",
+      "status": "PASS",
+      "detail": "independent reproduction was not required for this claim"
+    },
+    {
+      "name": "freshness",
+      "status": "PASS",
+      "detail": "as_of 2026-12-20 is on or before valid_until 2026-12-31"
+    }
+  ],
+  "next_action": "all declared gates passed for this requirement; obtain an explicit authorisation before relying — an ALLOW outcome is not an entitlement",
+  "not_claimed": [
+    "a check outcome is not an authorisation or a release decision",
+    "this does not prove the claim beyond the gates named here",
+    "no signature verification exists in this prototype; unsigned is not authenticity",
+    "not a certification, accreditation or independent third-party review",
+    "a signed reliance record is not an authorisation or entitlement",
+    "it cannot prove the underlying claim beyond the declared gates"
+  ],
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "03c552046ad7f75c989a25f29ee1a0c8eb2118768fdb7e84f07b9aae29921937",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "7MJ1vUeQF5uLySgWEHN9p69I+hrm1TieY+4y5xomnwHO9nlcMNda8KY1dwxXOQKhN+1k8+57WFjIClKHfQzUBQ=="
+    }
+  }
+}

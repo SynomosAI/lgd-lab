@@ -167,7 +167,7 @@ This is still an allowlist/light guard, not a security sandbox.
 - `sign_receipt.py sign|verify` signs/verifies one receipt. Tampered signature bytes, unknown `key_id`, a changed body and a self-asserted `verified:true` all fail.
 - `receipt_log.py build|verify` writes `receipt-log.json`: leaves are sha256(0x00 || payload_sha256), nodes sha256(0x01 || left || right); it includes per-receipt inclusion proofs and an Ed25519-signed checkpoint over the declared tree size/root. Current 3-leaf root: `91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53`. Changed proof, changed root, or changed checkpoint fail verification.
 - **LGD boundary (why this is not "authority"):** a valid signature or Merkle root does not upgrade `evidence_level`/independence or change any verdict. A signed E2 same-operator sample evaluated against an E3 requirement is still `NOT EVALUABLE` (test). Signature is authorship, not truth, not permission. No external witness, no independent validation, no identity proof.
-- Tests: 9-file suite **62 passed**; the 32 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
+- Tests: 9-file suite **68 passed**; the 38 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
 
 
 ## LGD claim-outcome layer — a receipt is not yet a claim decision (2026-12-20 prototype)
@@ -203,4 +203,13 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - Anchor claims stay visible: `iss`, `receipt_id`, `receipt_payload_sha256`, `receipt_signature_key_id`; the signed receipt itself is still verified with `receipt_integrity`. `check_verified_against_receipt` rejects any disclosed value that differs from the signed receipt.
 - `sdjwt-example.json` discloses only `claim`, `verdict`, `evidence_level` from LAB-20261219-0001; fields such as `limitations`, `evidence_refs`, `counts`, `independence` are not in the presentation. Verification + tamper tests in `test_lab_v0.py`.
 - **Boundary:** this is a demonstration presentation layer on top of the signed receipt, using the 2024 reference implementation. We do not claim final SD-JWT standard adoption; there is no holder key binding (nonce/aud) in this demo; the SD-JWT issuer reuses the public demo Ed25519 key and is not external validation. `sd-jwt==0.10.4` plus pinned deps are test/demo-only dependencies.
-- 9-file suite: **62 passed**; `test_lab_v0.py` 32.
+- 9-file suite: **68 passed**; `test_lab_v0.py` 38.
+
+
+## Gate 5 — Reliance Record, precommit, sample audit, witness protocol (2026-12-20)
+
+- `reliance_record.py`: signs one claim-level decision (requirement + receipt anchor + outcome + first_blocking_gate + gates + next_action). `reliance-example-allow.json` (ALLOW) and `reliance-example-blocked.json` (NOT EVALUABLE); `verify(record, receipt)` recomputes from the signed receipt and rejects changed outcome/receipt. A signed reliance record is not an entitlement.
+- `precommitment.py`: RFC 8785 fingerprint of the defining request fields before execution, signed by demo key; `verify(precommit, request)` detects later claim/test-design change. Timestamp ordering still needs an external anchor. No historical precommit is claimed.
+- `sample_audit.py` + `sample-audit-example.json`: deterministic sample selection from the signed receipt-log root (`sha256(root||uint32be(index))`), status `selected_not_reviewed`. It is a sampling plan, not an audit result.
+- `witness.py` + `witness-registry.json` + `witness-example-demo.json`: Ed25519 witness statement over tree_size/root; local demo witness key, explicitly **not an external witness**. A real witness must be the external party's own key. No external witness exists yet.
+- Tests: **68 passed**, `test_lab_v0.py` 38, including reliance/precommit/sample-audit/witness positive and negative controls.

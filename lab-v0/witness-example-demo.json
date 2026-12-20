@@ -1,0 +1,10 @@
+{
+  "schema": "lgd-lab-witness-statement/0.1",
+  "witness": "local demo witness (not external)",
+  "key_id": "witness-demo-20261220",
+  "tree_size": 3,
+  "root_sha256": "91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53",
+  "scope": "observed checkpoint root only; not truth of receipts, not independence of the evaluation",
+  "alg": "Ed25519",
+  "signature": "ZdtPBRfwMDV+h57vtMyquVsJdLsQP9t5Nc1qfdKOxjjuEqQHm/NIeYf9Dh6C1YTLcqfMXIUqCZ1P5zU9zyfvAw=="
+}
