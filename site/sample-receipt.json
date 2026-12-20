@@ -1,0 +1,67 @@
+{
+  "schema": "lgd-lab-receipt/0.1",
+  "report_id": "LAB-20261219-0001",
+  "origin": "ORB",
+  "source_report_id": "ORB-REPORT-0001",
+  "source_ref": "orb-current-20261219/reports/ORB-REPORT-0001.json",
+  "claim": "ORB acceptance: 73 stations, summary PASS at the recorded commit, environment and reviewer",
+  "subject": {
+    "project_id": "SynomosAI/open-review-bench",
+    "commit_sha": "3aeca12d50780e8c33d7b76586f484e1ea352eb7",
+    "census_commit": "d5a48a1860e5e8d706bf674e8aeda826b17f57fd"
+  },
+  "instrument": {
+    "name": "acceptance",
+    "version": "acceptance.py as committed at 3aeca12",
+    "rule_version": "uc30-record/1.1"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "win32"
+  },
+  "verdict": "PASS",
+  "counts": {
+    "total": 73,
+    "by_result": {
+      "PASS": 73
+    },
+    "PASS": 73,
+    "FAIL": 0,
+    "not_passed": 0
+  },
+  "evidence_level": "E2",
+  "authorization_status": "NOT_GRANTED",
+  "independence": {
+    "kind": "maintainer",
+    "independent": false,
+    "name": "Steven Zhao"
+  },
+  "negative_control": {
+    "recorded": false
+  },
+  "limitations": [
+    "a maintainer ran this; E3 needs an outside party to repeat it and E4 needs an outside review, and the count of outside records on this bench is 0",
+    "a case result says the station held, not that the check is the right check"
+  ],
+  "not_claimed": [
+    "not a certification",
+    "not an independent third-party review"
+  ],
+  "evidence_refs": [
+    {
+      "id": "EV-0001",
+      "sha256": "a3b30bc26da2a3b53c2375c0ffda12a6417b3b42b00bfa292e55e05e9cff2da3",
+      "state": "held"
+    }
+  ],
+  "integrity": {
+    "canonicalization": "RFC8785",
+    "payload_sha256": "ec3322e6c67809fef33dec95dacd8afe1616ce5cb7f6d36f0fcd3f2cb148114a",
+    "signature": {
+      "state": "signed",
+      "alg": "Ed25519",
+      "key_id": "lab-demo-20261220",
+      "signature": "AWCrzFQC7RnTz84oLx0PCRhP+w2pt5rtb2LaZj5xgiGnJ7E+wrjJc6jj+gCCjD/pPM7VISB80fupiXp4Tf8eDg=="
+    }
+  }
+}

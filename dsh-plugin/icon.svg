@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">LGD Lab</title>
+  <desc id="logo-desc">A shield holding a laboratory flask with a check mark, circled by an orbit and four dots.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06152f"/>
+      <stop offset="0.6" stop-color="#0a2455"/>
+      <stop offset="1" stop-color="#0a306f"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b74ff"/>
+      <stop offset="0.55" stop-color="#22c9ef"/>
+      <stop offset="1" stop-color="#9af4ff"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4ce7ff"/>
+      <stop offset="1" stop-color="#0b70ff"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="154" height="154" rx="36" fill="url(#bg)" stroke="#1a4b8c" stroke-width="2"/>
+  <circle cx="80" cy="80" r="64" fill="none" stroke="#1d5d9f" stroke-width="1.4" opacity="0.75"/>
+  <g opacity="0.45" filter="url(#soft)">
+    <path d="M80 19 L121 34 V73 C121 98 102 118 80 130 C58 118 39 98 39 73 V34 Z" fill="none" stroke="#17c9f1" stroke-width="7"/>
+  </g>
+  <ellipse cx="80" cy="86" rx="60" ry="18" transform="rotate(-25 80 86)" fill="none" stroke="url(#aqua)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M80 22 L118 36 V72 C118 96 101 114 80 125 C59 114 42 96 42 72 V36 Z" fill="#071b3d" fill-opacity="0.88" stroke="#f5fcff" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M74 46 H86 V70 L103 97 C106 102 102 108 96 108 H64 C58 108 54 102 57 97 L74 70 Z" fill="#0b2e64" stroke="#f5fcff" stroke-width="3.7" stroke-linejoin="round"/>
+  <path d="M61 94 H99 L102 98 C104 102 101 105 97 105 H63 C59 105 56 102 58 98 Z" fill="url(#liquid)"/>
+  <path d="M70 88 L78 96 L93 78" fill="none" stroke="#f8ffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="112" y="37" width="6" height="6" rx="1" fill="#9af4ff"/>
+  <rect x="122" y="28" width="8" height="8" rx="1" fill="#27d6f4"/>
+  <rect x="132" y="41" width="5" height="5" rx="1" fill="#0d8bff"/>
+  <circle cx="43" cy="87" r="2.2" fill="#bff9ff"/>
+  <circle cx="80" cy="118" r="2.2" fill="#bff9ff"/>
+  <circle cx="117" cy="86" r="2.2" fill="#bff9ff"/>
+</svg>

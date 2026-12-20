@@ -1,0 +1,22 @@
+{
+  "name": "@synomosai/lgd-lab-dsh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LGD Lab receipt checker for DeepSeek Harness (prototype): explain outcomes, check a receipt, draft a Lab request.",
+  "type": "module",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

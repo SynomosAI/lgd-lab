@@ -10,6 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
+  <script src="verify.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
         <a href="#what">Why LGD</a>
         <a href="#how">How it works</a>
         <a href="#explorer">Outcome demo</a>
+        <a href="#verify">Verify a receipt</a>
         <a href="#try">Try it</a>
         <a href="#reports">Reports</a>
         <a href="#limits">Boundaries</a>
@@ -75,14 +77,14 @@
     <div class="container stats-wrap" aria-label="Status numbers as of 2026-12-20">
       <div class="stats">
         <div class="stat">
-          <span class="stat-value">12</span>
+          <span class="stat-value">13</span>
           <span class="stat-label">test files all accounted for</span>
-          <span class="stat-note">snapshot · runner · security · docker profiles.</span>
+          <span class="stat-note">snapshot now has 10 files incl. entry-point tests; runner/security/docker in CI.</span>
         </div>
         <div class="stat">
-          <span class="stat-value">99</span>
-          <span class="stat-label">tests passing · repository-wide</span>
-          <span class="stat-note">snapshot 85; run locally and in CI, not an external audit.</span>
+          <span class="stat-value">97</span>
+          <span class="stat-label">snapshot tests passing</span>
+          <span class="stat-note">updated 2026-12-20 · includes CLI, MCP and browser parity; not an external audit.</span>
         </div>
         <div class="stat">
           <span class="stat-value">1</span>
@@ -253,6 +255,68 @@
       </div>
     </section>
 
+    <section class="section" id="verify" aria-labelledby="verify-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">TRY A RECEIPT · NO ACCOUNT · LOCAL ONLY</p>
+          <h2 id="verify-title">Paste a receipt.<br>Watch the gates decide.</h2>
+          <p>The four examples above are precomputed. This one runs in your browser: it recomputes the digest, checks the Ed25519 signature with WebCrypto, then applies the same five gates. <strong>Nothing you paste leaves this page.</strong></p>
+        </div>
+
+        <div class="verify-grid">
+          <div class="verify-pane">
+            <div class="verify-label-row">
+              <label for="verify-receipt">Lab Receipt JSON</label>
+              <span class="tag">input</span>
+            </div>
+            <textarea id="verify-receipt" class="verify-json" spellcheck="false" autocomplete="off" placeholder="Load a sample or paste a Lab Receipt JSON object…"></textarea>
+
+            <div class="verify-label-row">
+              <label for="verify-requirement">Requirement JSON <span class="muted">— what are you relying on it for?</span></label>
+              <span class="tag">question</span>
+            </div>
+            <textarea id="verify-requirement" class="verify-json" spellcheck="false" autocomplete="off" placeholder="Load a sample or paste a requirement…"></textarea>
+
+            <div class="verify-presets" role="group" aria-label="One-click example requirements">
+              <button class="filter" type="button" data-verify-preset="allow">Allow · E2 internal</button>
+              <button class="filter" type="button" data-verify-preset="not-evaluable">Require E3 + independent</button>
+              <button class="filter" type="button" data-verify-preset="stale">Past validity date</button>
+              <button class="filter" type="button" data-verify-preset="refuse">Tampered receipt</button>
+            </div>
+
+            <div class="verify-actions">
+              <button id="verify-run" class="btn btn-solid" type="button">Check locally</button>
+              <button id="verify-reset" class="btn verify-btn-quiet" type="button">Reload sample</button>
+              <span id="verify-status" class="verify-status" role="status" aria-live="polite">Loading sample…</span>
+            </div>
+            <p class="verify-foot">Ed25519 verification needs a browser with WebCrypto Ed25519 on a secure page. If your browser cannot check the signature, the result says <code>NOT EVALUABLE</code> — never an implied pass. For the CLI path: <code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo</code>.</p>
+          </div>
+
+          <aside class="verify-result" aria-label="Local verification result">
+            <p id="verify-empty" class="verify-empty">Load the bundled receipt, then press <strong>Check locally</strong>. The outcome updates here — no upload, no tracking.</p>
+            <div id="verify-result" hidden>
+              <div class="outcome-top">
+                <span class="outcome-pill outcome-ALLOW" id="verify-outcome">ALLOW</span>
+                <span class="tag">claim_outcome</span>
+              </div>
+              <h3 id="verify-result-title" aria-live="polite"></h3>
+              <p class="claim-text" id="verify-claim"></p>
+              <div class="req-chips" id="verify-chips" aria-label="Requirement checked"></div>
+              <ol class="gate-list" id="verify-gates" aria-label="Gates checked in fixed order"></ol>
+              <p class="next-action" id="verify-next"></p>
+              <div class="verify-actions">
+                <button id="verify-copy" class="btn btn-small" type="button">Copy summary</button>
+                <button id="verify-download" class="btn btn-small verify-btn-quiet" type="button">Download JSON</button>
+              </div>
+              <p class="not-claimed">Boundary: a check outcome is not an authorisation or release decision. A valid signature proves authorship of a digest — not truth, independence or authority. Prototype only.</p>
+            </div>
+            <pre id="verify-message" class="verify-message" role="alert" hidden></pre>
+          </aside>
+        </div>
+        <noscript><p class="verify-foot">JavaScript is needed for broad local verification. The canonical semantics and four sample outcomes are still visible above.</p></noscript>
+      </div>
+    </section>
+
     <section class="section section-alt" id="try" aria-labelledby="try-title">
       <div class="container">
         <div class="section-head">
@@ -277,21 +341,19 @@
           </div>
 
           <div class="terminal-card">
-            <p class="terminal-label">ROUTE B · VERIFY LOCALLY / NO ACCOUNT</p>
-            <h3>Or clone it and check for yourself.</h3>
+            <p class="terminal-label">ROUTE B · ONE COMMAND / NO ACCOUNT</p>
+            <h3>Or run it with one command.</h3>
             <div class="codebox">
-              <pre id="cmd-verify"><code>git clone https://github.com/SynomosAI/lgd-lab
-cd lgd-lab
-python -m pip install -r requirements-test.txt
-python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
+              <pre id="cmd-verify"><code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab demo
+uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab check receipt.json --requirement requirement.json</code></pre>
               <button class="copy-btn" type="button" data-copy-target="cmd-verify">Copy</button>
             </div>
-            <p class="terminal-foot">Python 3.10+ · All code and tests are public · This page does not run your input or upload anything.</p>
+            <p class="terminal-foot">Python 3.10+ · public demo data · no account or upload. For the same four outcomes without installing: use <a href="#verify">Verify a receipt</a> above.</p>
             <div class="codebox">
-              <pre id="cmd-manifest"><code>python lab-v0/record_test_run.py --profile snapshot</code></pre>
+              <pre id="cmd-manifest"><code>uvx --from https://github.com/SynomosAI/lgd-lab lgd-lab-mcp</code></pre>
               <button class="copy-btn" type="button" data-copy-target="cmd-manifest">Copy</button>
             </div>
-            <p class="terminal-foot">This command writes a manifest: file hashes, environment, exit code, commit and working_tree_clean.</p>
+            <p class="terminal-foot">MCP over stdio: lgd_lab_explain · lgd_lab_check_receipt · lgd_lab_make_request. It never sends a request or signs for you.</p>
           </div>
         </div>
       </div>
@@ -347,7 +409,7 @@ python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
           <article class="report-card" data-cat="audit">
             <div class="report-kicker"><span class="report-tag">AUDIT</span><span class="report-date">2026-12-20</span></div>
             <h3>Audit P0: full-repository test coverage</h3>
-            <p>All 12 test files mapped to four profiles; CI matrix, manifest and working_tree_clean; PR #17.</p>
+            <p>Test files mapped to four profiles; CI matrix, manifest and working_tree_clean; PR #17. The 2026-12-20 entry-point tests are in snapshot (see Verify a receipt).</p>
             <a class="report-link" href="https://github.com/SynomosAI/lgd-lab/pull/17" target="_blank" rel="noopener noreferrer">See PR #17 ↗</a>
           </article>
 
@@ -430,7 +492,7 @@ python -m pytest lab-v0/test_lab_v0.py -q</code></pre>
             <p>They are far ahead of us in real adoption, evaluation assets and institutions: AI Verify Sandbox has tested 30+ applications, Inspect has 200+ evals, AILuminate has public results for 27 systems. Our narrow focus is making the evidence-to-reliance decision semantics checkable. We are not claiming to lead.</p>
           </details>
           <details>
-            <summary>All 99 tests pass — does that make it reliable?</summary>
+            <summary>All snapshot tests pass — does that make it reliable?</summary>
             <p>No. Self-run tests passing shows our code paths and regressions work; it does not prove external reality, data correctness or the safety of any subject. External independent validation and real adoption remain 0, and we mark that as unknown.</p>
           </details>
           <details>

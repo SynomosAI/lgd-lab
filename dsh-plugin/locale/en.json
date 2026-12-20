@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LGD Lab receipt checker",
+    "description": "Explain the four LGD Lab outcomes, check a receipt against a stated requirement, or draft a Lab test request. The tools run locally in a prototype MCP server; only arguments you give the tools reach that process. No account is needed and nothing is submitted automatically. This is not a certification, authorisation or independent review; the public signer is a demo key."
+  }
+}

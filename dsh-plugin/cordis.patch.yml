@@ -1,0 +1,13 @@
+- insert:
+    - id: lgd-lab-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: lgd_lab
+        transport: stdio
+        command: uvx
+        args:
+          - --from
+          - git+https://github.com/SynomosAI/lgd-lab@main
+          - lgd-lab-mcp
+        startupTimeoutMs: 120000
+        failOnStartupError: true

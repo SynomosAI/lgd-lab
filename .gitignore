@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+build/
+*.egg-info/
 lab-v0/artifacts/
 lab-v0/runs/
 test-run-manifest.json
