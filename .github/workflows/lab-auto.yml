@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: AITB-Bench/aitb-bench
-          ref: 9fa74d20b6e426e52bd42dae06027343df006e93
+          ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
           path: aitb-current-20261219
           persist-credentials: false
       - name: Write issue body to a file
