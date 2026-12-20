@@ -11,7 +11,7 @@
 | Docker daemon | Trusted. Daemon access is root-level on the host; a compromised daemon is out of this boundary. |
 | Request | Untrusted input (JSON from a stranger). Validated; it must not choose a path or command. |
 | AITB source | A local checkout supplied by the operator. Read-only in the container; not proven clean by this run. |
-| Image | Official Python slim image pinned to a local digest (`python:3.13-slim@sha256:7249…fce50`); `--pull=never`. |
+| Image | Official Python Alpine image pinned to a local digest (`python:3.13-alpine@sha256:2daf…a06e`); `--pull=never`. |
 | Workload | Only the allowlisted AITB presets `demo` / `selftest`; arbitrary presets are refused unless the operator explicitly sets `--allow-any` for local trusted use. |
 
 ## Threat → control
@@ -41,10 +41,10 @@ docker run --rm --pull=never --network=none --ipc=none --read-only
   --ulimit nofile=256:256 --ulimit nproc=64:64
   -u 65534:65534
   -v <AITB_SRC>:/src:ro -w /work
-  python:3.13-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+  python:3.13-alpine@sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e
 ```
 
-Initial digest was observed 2026-12-20; refreshed 2026-12-21 to the digest above after an OSV screen: the old image had 35 Debian:13 OSV-matched records across 8 of 87 packages, the refreshed one has 21 across 8. This is a match count, not a severity or exploitability judgement. Re-pin deliberately; do not silently go back to a tag.
+The Debian slim screens on 2026-12-21 found 35 then 21 Debian:13 OSV matches; we then switched to the smaller Alpine image above: 28 apk packages, 4 Alpine:v3.25 OSV matches (all busybox). Same AITB demo/selftest and sandbox probes pass. This is a match count, not severity or exploitability judgement. Re-pin deliberately; do not go back to a tag.
 
 ## Supply-chain checklist (partial, not a badge)
 
@@ -57,7 +57,7 @@ Initial digest was observed 2026-12-20; refreshed 2026-12-21 to the digest above
 - [x] memory / CPU / pid / open-file limits
 - [x] negative-control unit test for unpinned image and command flags
 - [ ] independent registry signature / provenance verification (not done)
-- [~] partial OS package inventory (87 dpkg entries) + Debian:13 OSV querybatch (35 records old / 21 records refreshed image; 8 packages) — full signed SBOM and exploitability triage not done
+- [~] partial inventory: 28 apk entries + Alpine:v3.25 OSV querybatch (4 records, all busybox); earlier Debian:13 screens were 35 then 21 — full signed SBOM and exploitability triage not done
 - [ ] custom seccomp/AppArmor profile tuned and tested (not done; default left enabled)
 - [~] one bounded container-side TCP probe returned `network_connected=false` (2026-12-21); independent observation/egress proof still not done
 - [ ] sustained resource-limit stress test (not done)

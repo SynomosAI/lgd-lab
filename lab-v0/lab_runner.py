@@ -103,12 +103,12 @@ def run_aitb(preset, request_id, offline=True, allow_any=False, timeout_s=30, ar
             "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."}
 
 
-# Docker Hub official image digest refreshed after an OSV screen on 2026-12-21
-# (Docker 29.7.2). It replaces 7249…fce50, whose 87-package OSV check showed
-# 35 records; this image shows 21. `--pull=never` means a run uses the local
-# digest-addressed image; an override without a digest is refused below.
-DOCKER_IMAGE_DIGEST = "sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534"
-DEFAULT_DOCKER_IMAGE = "python:3.13-slim@" + DOCKER_IMAGE_DIGEST
+# Official Python 3.13 Alpine image, digest pinned after an OSV comparison on
+# 2026-12-21 (Docker 29.7.2): 28 apk packages, 4 Alpine:v3.25 OSV records (busybox).
+# The prior Debian slim screens were 35 and then 21 records. `--pull=never` means
+# a run uses this local digest-addressed image; unpinned override is refused.
+DOCKER_IMAGE_DIGEST = "sha256:2dafa4c95926379dcc636436837cce19e084c7c42cf65f141e011529febca06e"
+DEFAULT_DOCKER_IMAGE = "python:3.13-alpine@" + DOCKER_IMAGE_DIGEST
 DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", DEFAULT_DOCKER_IMAGE)
 AITB_SRC = Path(os.environ.get("LAB_AITB_SRC", str(HERE.parent / "aitb-current-20261219")))
 _DOCKER_COPY_RUN = ("import sys,os,shutil; shutil.copytree('/src','/work/aitb'); "
@@ -162,7 +162,7 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
 
     Real container boundary for this demo (no network, read-only root, tmpfs work,
     non-root, cap-drop, pids/mem/cpu limits), but still a pilot, not a hardened
-    multi-tenant sandbox. Uses a local python:3.13-slim image.
+    multi-tenant sandbox. Uses the local digest-pinned python:3.13-alpine image.
     """
     if not preset or not re.match(r"^[A-Za-z0-9_.-]+$", preset) or preset.startswith("-"):
         raise ValueError("AITB request needs a safe preset name (e.g. demo)")
