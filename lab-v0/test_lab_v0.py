@@ -297,6 +297,7 @@ def test_issue_form_parser_crlf_and_bad_request():
 def test_auto_process_writes_a_response_comment_without_claiming_a_verdict(monkeypatch, tmp_path):
     def fake_run(req, responses=None, orb_out=None, sandbox=False):
         assert sandbox is True
+        assert Path(responses).is_absolute() and Path(orb_out).is_absolute()
         p = Path(responses) / (req["request_id"] + ".json")
         p.write_text(json.dumps({"instrument": "AITB", "preset": "demo", "exit_code": 0,
                                  "counts": {"PASS": 3}, "negative_control_items": 0}), encoding="utf-8")

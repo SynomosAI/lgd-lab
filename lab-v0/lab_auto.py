@@ -114,7 +114,7 @@ def format_comment(req: dict, response: dict, run_url: str | None = None) -> str
 def process_issue(body: str, issue_number: int, out_dir: Path, *, today: dt.date | None = None,
                   run_url: str | None = None) -> tuple[int, dict]:
     """Write response + comment; return (exit_code, auto-result dict)."""
-    out = Path(out_dir)
+    out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     try:
         req = build_request(body, issue_number, today=today)
