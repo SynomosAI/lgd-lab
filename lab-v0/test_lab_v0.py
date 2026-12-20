@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import lab_v0
+import claim_outcome
 import receipt_integrity
 
 
@@ -174,3 +175,74 @@ def test_wall_shows_signature_state_for_every_sample():
     wall = (HERE / "wall.html").read_text(encoding="utf-8")
     assert "<th>signature</th>" in wall
     assert wall.count("<td>unsigned</td>") == 3
+
+
+def _claim_req(**kw):
+    req = {"required_evidence_level": "E2", "require_independent": False,
+           "as_of": "2026-12-20", "valid_until": "2026-12-31",
+           "claim_id": "CLAIM-TEST", "claim": "a test claim"}
+    req.update(kw)
+    return req
+
+
+def test_claim_outcome_allow_when_every_declared_gate_passes():
+    r = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(r, _claim_req())
+    assert out["outcome"] == "ALLOW"
+    assert out["first_blocking_gate"] is None
+    assert [g["name"] for g in out["gates"]] == list(claim_outcome.GATE_ORDER)
+    assert all(g["status"] == "PASS" for g in out["gates"])
+
+
+def test_claim_outcome_not_evaluable_when_evidence_level_is_too_low():
+    r = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E3"))
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "evidence_level"
+    assert out["gates"][1]["status"] == "NOT_EVALUATED"
+    assert all(g["status"] == "NOT_EVALUATED" for g in out["gates"][2:])
+
+
+def test_claim_outcome_not_evaluable_when_independence_is_required_but_absent():
+    r = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(r, _claim_req(require_independent=True))
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "independence"
+
+
+def test_claim_outcome_stale_after_the_validity_window():
+    r = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(r, _claim_req(as_of="2027-01-02"))
+    assert out["outcome"] == "STALE"
+    assert out["first_blocking_gate"] == "freshness"
+
+
+def test_claim_outcome_refuse_on_a_tampered_receipt():
+    r = _rs()[0]
+    r["claim"] += " [tampered]"
+    out = claim_outcome.evaluate_claim(r, _claim_req())
+    assert out["outcome"] == "REFUSE"
+    assert out["first_blocking_gate"] == "receipt_integrity"
+    assert all(g["status"] == "NOT_EVALUATED" for g in out["gates"][1:])
+
+
+def test_claim_outcome_priority_refuse_beats_stale_and_not_evaluable():
+    r = _rs()[0]
+    r["claim"] += " [tampered]"
+    out = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E4", as_of="2027-01-02"))
+    assert out["outcome"] == "REFUSE"
+    assert out["first_blocking_gate"] == "receipt_integrity"
+
+    r = lab_v0.load()[0]
+    out = claim_outcome.evaluate_claim(r, _claim_req(required_evidence_level="E4", as_of="2027-01-02"))
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "evidence_level"
+
+
+def test_claim_outcome_without_a_declared_validity_window_is_not_evaluable():
+    r = lab_v0.load()[0]
+    req = _claim_req()
+    del req["valid_until"]
+    out = claim_outcome.evaluate_claim(r, req)
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "freshness"

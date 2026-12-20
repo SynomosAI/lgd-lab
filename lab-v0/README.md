@@ -159,3 +159,21 @@ This is still an allowlist/light guard, not a security sandbox.
 - Canonicalization is a small deterministic JSON encoding (UTF-8, sort_keys, compact separators, no NaN/Infinity); it does **not** claim RFC 8785 conformance. Negative controls in `test_lab_v0.py` cover a tampered claim, a missing integrity block, a claimed `verified` state, and `verified: true` on an unsigned receipt.
 - Public snapshot hygiene: sample receipts, `lab-index.json`, dossier JSON, `nine-voices.json` and the response example no longer expose absolute local paths or the personal hostname; the values are relative references or explicit redaction markers. A test scans non-hidden JSON/MD/HTML/TXT files under `lab-v0/` for local drive paths and the old hostname. Runtime runner output is still a local working record — do not commit it without the same redaction check.
 - `python lab_v0.py render` is accepted again (the documented subcommand had been missing; no-argument render still works).
+
+
+## LGD claim-outcome layer — a receipt is not yet a claim decision (2026-12-20 prototype)
+
+`lab-v0/claim_outcome.py` adds a small, deliberately separate layer above a receipt. It does **not** change any measurement verdict (`PASS`/`FAIL`/`EXPECTED_RED`) and does not issue an authorisation. It answers one stated claim requirement with one of the four LGD check outcomes: `REFUSE > NOT EVALUABLE > STALE > ALLOW`.
+
+Gates, checked in this fixed order and stopped at the first non-PASS gate:
+
+1. `receipt_integrity` — `receipt_integrity.check_integrity`; digest mismatch / claimed-verified signature → **REFUSE**; missing integrity → NOT EVALUABLE.
+2. `evidence_level` — receipt level must be at least `required_evidence_level`; otherwise NOT EVALUABLE (missing evidence is not a pass).
+3. `independence` — if `require_independent` is true, the receipt must declare an independent run; otherwise NOT EVALUABLE.
+4. `freshness` — `as_of <= valid_until` required; after the window → **STALE**; no window declared → NOT EVALUABLE.
+
+The result carries `outcome`, `first_blocking_gate`, four gate rows (`PASS`/`FAIL`/`NOT_EVALUATED`) and `not_claimed`. Gates after the blocking gate are recorded `NOT_EVALUATED` (“not reached”), not a second refusal. `as_of`/`valid_until` live in the claim requirement because the prototype receipts do not yet carry a validity window.
+
+Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). With the seven claim-outcome tests the self-contained 9-file suite is **51 passed**.
+
+This is a proposed **claim evaluation** prototype, not an accreditation, not an entitlement, and not a formal proof.
