@@ -73,7 +73,9 @@ def main() -> int:
         "commit_sha": _git("rev-parse", "HEAD"),
         "tree_sha": _git("rev-parse", "HEAD^{tree}"),
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
-        "working_tree_clean": _git("status", "--porcelain") == "",
+        # The CI profile jobs check external repos into ignored/untracked paths;
+        # they are dependencies, not edits to the tracked lab tree.
+        "working_tree_clean": _git("status", "--porcelain", "--untracked-files=no") == "",
         "started_at_utc": started.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "finished_at_utc": finished.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "duration_s": duration,
