@@ -167,7 +167,7 @@ This is still an allowlist/light guard, not a security sandbox.
 - `sign_receipt.py sign|verify` signs/verifies one receipt. Tampered signature bytes, unknown `key_id`, a changed body and a self-asserted `verified:true` all fail.
 - `receipt_log.py build|verify` writes `receipt-log.json`: leaves are sha256(0x00 || payload_sha256), nodes sha256(0x01 || left || right); it includes per-receipt inclusion proofs and an Ed25519-signed checkpoint over the declared tree size/root. Current 3-leaf root: `91d0542c6c475c4350374c34cb7fb2dd6d58401ae584fa8b4902fd2add4ced53`. Changed proof, changed root, or changed checkpoint fail verification.
 - **LGD boundary (why this is not "authority"):** a valid signature or Merkle root does not upgrade `evidence_level`/independence or change any verdict. A signed E2 same-operator sample evaluated against an E3 requirement is still `NOT EVALUABLE` (test). Signature is authorship, not truth, not permission. No external witness, no independent validation, no identity proof.
-- Tests: 9-file suite **82 passed**; the 52 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
+- Tests: 9-file suite **83 passed**; the 53 in `test_lab_v0.py` include RFC8785 key-order/number tests, signature tamper/unknown-key/self-assert checks, and inclusion-proof/root/checkpoint negatives. Test-only dependency: `cryptography==50.0.1` (Ed25519).
 
 
 ## LGD claim-outcome layer — a receipt is not yet a claim decision (2026-12-20 prototype)
@@ -184,7 +184,7 @@ Gates, checked in this fixed order and stopped at the first non-PASS gate:
 
 The result carries `outcome`, `first_blocking_gate`, five gate rows (`PASS`/`FAIL`/`NOT_EVALUATED`), an actionable `next_action` (what would change a blocked result) and `not_claimed`. Gates after the blocking gate are recorded `NOT_EVALUATED` (“not reached”), not a second refusal. `as_of`/`valid_until` live in the claim requirement because the prototype receipts do not yet carry a validity window.
 
-Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). The self-contained 9-file suite is **82 passed**.
+Worked expectations (tests in `test_lab_v0.py`): receipt `LAB-20261219-0001` is E2 same-operator; E2 + not requiring independence + in-window → ALLOW; E3 → NOT EVALUABLE; require_independent → NOT EVALUABLE; `as_of 2027-01-02` (valid_until 2026-12-31) → STALE; tampered body → REFUSE; tamper+low-level+expired → REFUSE (priority holds). The self-contained 9-file suite is **83 passed**.
 
 This is a proposed **claim evaluation** prototype, not an accreditation, not an entitlement, and not a formal proof.
 
@@ -204,7 +204,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - Anchor claims stay visible: `iss`, `receipt_id`, `receipt_payload_sha256`, `receipt_signature_key_id`; the signed receipt itself is still verified with `receipt_integrity`. `check_verified_against_receipt` rejects any disclosed value that differs from the signed receipt.
 - `sdjwt-example.json` discloses only `claim`, `verdict`, `evidence_level` from LAB-20261219-0001; fields such as `limitations`, `evidence_refs`, `counts`, `independence` are not in the presentation. Verification + tamper tests in `test_lab_v0.py`.
 - **Boundary:** this is a demonstration presentation layer on top of the signed receipt, using the 2024 reference implementation. We do not claim final SD-JWT standard adoption; there is no holder key binding (nonce/aud) in this demo; the SD-JWT issuer reuses the public demo Ed25519 key and is not external validation. `sd-jwt==0.10.4` plus pinned deps are test/demo-only dependencies.
-- 9-file suite: **82 passed**; `test_lab_v0.py` 52.
+- 9-file suite: **83 passed**; `test_lab_v0.py` 53.
 
 
 ## Gate 5 — Reliance Record, precommit, sample audit, witness protocol (2026-12-20)
@@ -213,7 +213,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `precommitment.py`: RFC 8785 fingerprint of the defining request fields before execution, signed by demo key; `verify(precommit, request)` detects later claim/test-design change. Timestamp ordering still needs an external anchor. No historical precommit is claimed.
 - `sample_audit.py` + `sample-audit-example.json`: deterministic sample selection from the signed receipt-log root (`sha256(root||uint32be(index))`), status `selected_not_reviewed`. It is a sampling plan, not an audit result.
 - `witness.py` + `witness-registry.json` + `witness-example-demo.json`: Ed25519 witness statement over tree_size/root; local demo witness key, explicitly **not an external witness**. A real witness must be the external party's own key. No external witness exists yet.
-- Tests: **82 passed**, `test_lab_v0.py` 52, including reliance/precommit/sample-audit/witness positive and negative controls.
+- Tests: **83 passed**, `test_lab_v0.py` 53, including reliance/precommit/sample-audit/witness positive and negative controls.
 
 
 ## Gate 6 — signed withdrawal / supersession lifecycle (2026-12-20)
@@ -221,7 +221,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `lifecycle.py`: signed events (`withdraw` or `supersede`, target_report_id, effective_at, reason, optional replacement_report_id); history is never deleted. Signature binds the statement; **signer authority to withdraw is not verified**.
 - `state_of(report_id, events, as_of)` returns active/withdrawn/superseded at the date; `apply(outcome, report_id, events, as_of)` attaches lifecycle state and downgrades an ALLOW to **STALE** with `first_blocking_gate="lifecycle"` + next_action (use replacement or re-evaluate). REFUSE / NOT EVALUABLE keep priority.
 - Tests: withdrawing after an ALLOW yields STALE; before effective_at still active; supersede points at replacement; missing E3 remains NOT EVALUABLE; tampered event fails. No active event is applied to the current sample receipts.
-- 9-file suite: **82 passed** (`test_lab_v0.py` 52).
+- 9-file suite: **83 passed** (`test_lab_v0.py` 53).
 
 **Still not done:** structured scope matching, dispute/appeal, instrument qualification registry, larger evaluation catalogue, real external witness/adoption.
 
@@ -230,7 +230,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 
 - `claim_outcome` now has a `scope_match` gate second in order: the optional nested `scope` requirement must match the receipt exactly on every leaf; missing/mismatched scope gives NOT EVALUABLE (not REFUSE), with a next_action naming the subject/version problem. `reliance-example-allow.json` / `reliance-example-blocked.json` were re-signed to include the scope gate and a sample scope.
 - `dispute.py` + `dispute-example.json`: signed challenge record pointing at a reliance id, challenged gate, counterexample sha256, reason; `verify`/`open_disputes`. Status is `open`. A dispute is an allegation, **not a finding**, and does not by itself downgrade a decision; a separate adjudicator response is not implemented yet.
-- Tests: 9-file suite **82 passed**; `test_lab_v0.py` 52.
+- Tests: 9-file suite **83 passed**; `test_lab_v0.py` 53.
 - Still open: instrument qualification registry, larger evaluation catalogue, real external witness/adoption. No external adjudication exists.
 
 
@@ -239,7 +239,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `instrument_qualification.py` builds a signed qualification record for the narrow scope **`negative_control_sensitivity`** only, from an AITB selftest receipt: `negative_control.required=true`, `observed>0`, `FAIL>=observed`.
 - `instrument-qualification-example.json` (from LAB-20261219-0003: 3 expected-FAIL negative controls, evidence E1) and `instrument-qualification-registry.json` (demo registry). `verify(record, receipt)` recomputes and rejects tampered record / wrong receipt; `assess(demo)` / `assess(ORB receipt)` return no qualification.
 - Boundary: this is *not* a general instrument certification, not independent validation, not proof of truth. It only records demonstrated negative-control sensitivity for the AITB selftest; evidence remains same-operator E1.
-- Tests: **82 passed**; `test_lab_v0.py` 52.
+- Tests: **83 passed**; `test_lab_v0.py` 53.
 - Still open: larger evaluation catalogue, real external witness/adoption, adjudication of disputes.
 
 
@@ -248,7 +248,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `adjudication.py` + `adjudication-example.json`: signed response to a dispute (`upheld` or `rejected`, rationale, decided_at). `verify`, `latest_for`, `dispute_status`, `apply`.
 - A **rejected** dispute leaves the original ALLOW unchanged (example). An **upheld** one downgrades ALLOW/STALE to **STALE**, sets `first_blocking_gate="dispute"` and next_action to re-evaluate. No original record or dispute is deleted.
 - Boundary: the adjudicator's authority is not verified; no real external adjudicator exists. The example adjudication is a demo `rejected` response, not a real appeal.
-- Tests: **82 passed**; `test_lab_v0.py` 52.
+- Tests: **83 passed**; `test_lab_v0.py` 53.
 - Still open: larger evaluation catalogue and real external witness/adoption.
 
 
@@ -256,7 +256,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 
 - `evaluation-catalogue.json` is a **coverage map, not a capacity claim**. It records 3 Lab-executable entries, 73 ORB acceptance stations (ids/stations/source statuses only), and 23 ORB gap cards: total **99 catalogue entries**. Sources: pinned ORB `a64b1f4` snapshot (acceptance station metadata tested_commit `3aeca12`) + `lab-catalog.json`; source file sha256 recorded.
 - Only the 3 under `executable` are runnable by Lab today (`orb.probe`, `aitb.demo`, `aitb.selftest`). The 73 station entries are copied source-report metadata and were NOT re-run by Lab; the 23 gap cards are known gaps, not checks the Lab can decide. Gap status mix: 3 covered / 11 analogous / 9 out_of_scope.
-- `catalogue.py` validates schema, group counts, total, ids and source hashes; tests catch wrong total/duplicate id. Tests: **82 passed**; `test_lab_v0.py` 52.
+- `catalogue.py` validates schema, group counts, total, ids and source hashes; tests catch wrong total/duplicate id. Tests: **83 passed**; `test_lab_v0.py` 53.
 - Do not describe this as “Inspect-scale 73 new tests” or as “Lab covers 99 checks”.
 - Still open: real external witness / real external adoption only.
 
@@ -264,7 +264,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 ## Audit remediation P0 — full-repository test coverage (2026-12-20)
 
 - `test-inventory.json` enumerates **12** `test_lab_*.py` files: snapshot (9 files), runner (1), security (1), docker (1); no test file is outside a profile.
-- `record_test_run.py --profile snapshot|runner|security|docker` records profile, scope, requires, inventory sha256, file hashes, environment, exit code/result. Local run on 2026-12-20: **snapshot 82, runner 5, security 5, docker 4 = 96 passed across all 12 files**. Running the snapshot profile again after the others stays 82 passed (artifact cleanup).
+- `record_test_run.py --profile snapshot|runner|security|docker` records profile, scope, requires, inventory sha256, file hashes, environment, exit code/result. Local run on 2026-12-20: **snapshot 83, runner 5, security 5, docker 4 = 97 passed across all 12 files**. Running the snapshot profile again after the others stays 83 passed (artifact cleanup).
 - `.github/workflows/tests.yml` keeps the snapshot job and adds a `profile-tests` matrix (runner/security/docker) that checks out pinned ORB `a64b1f4…` and AITB `eec2fd28…`, makes the pinned AITB importable, sets `LAB_ORB_DIR`/`LAB_AITB_SRC`/`LAB_AITB_SERVER`/`PYTHONPATH`, and uploads a manifest for each profile. `lab-v0/aitb_cli_bridge.py` is the CI bridge (same allowlist semantics as the DSH plugin); `test_lab_docker.py` skips if Docker is unavailable (SKIP, never PASS).
 - `conftest.py` removes artifact dirs created by a test so one checkout can run all profiles without breaking the public-snapshot privacy scan.
 - Boundary: 94 is the local all-file result; CI evidence is per-profile artifacts. It does not prove production security or third-party independence.
@@ -274,7 +274,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 
 - `signers.json` is schema 0.2: each signer has `identity`, `key_class`, `status`, `valid_from`/`valid_until`, `permissions`; registry has `revision` and `history`. Per the owner directive, the public demo key `lab-demo-20261220` is **active** again with all sign_* permissions for the prototype phase (it remains a public test key, not a real identity). The operator key `lgd-lab-operator-20261220` remains in the registry as **retired/unused**; its private seed is outside the repo and is not used for signing.
 - `signer_authority.py`: `check_authority(key_id, action, as_of)`, `check_object_authority(obj, as_of)` (schema→action map), `revoke_signer(registry, key_id, at, reason)`, `rotate_signer(registry, old_key_id, new_signer, at, reason)`.
-- Tests prove: the active demo key passes authority for a signed receipt on 2026-12-20; the retired operator key is rejected; expired, revoked and missing-permission demo-key states fail; rotation retires old + appends successor/history; revoking twice raises. Snapshot **82 passed** / 52 in `test_lab_v0.py`; all 12 files **96 passed**.
+- Tests prove: the active demo key passes authority for a signed receipt on 2026-12-20; the retired operator key is rejected; expired, revoked and missing-permission demo-key states fail; rotation retires old + appends successor/history; revoking twice raises. Snapshot **83 passed** / 52 in `test_lab_v0.py`; all 12 files **96 passed**.
 - **Boundaries / not done:** authority validation remains a separate layer from `receipt_integrity.check_integrity` (signature ≠ authority) and is not yet enforced on every signing path. Public demo seed still signs all current sample fixtures and is NOT a real identity. The operator private seed is outside the repo and must be protected/rotated by the owner; there is no signed append-only audit ledger yet (history is registry JSON).
 
 
@@ -284,3 +284,12 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - We then signed `reliance-self-use.json` (Reliance Record REL-20261220-0010): receipt LAB-20261219-0003 + scope (project/commit/preset) + requirement E1/same-operator/valid_until 2026-12-31 → ALLOW, `first_blocking_gate` null; verify() passes and authority check passes for the active demo key.
 - This is **internal, same-operator E1 use** — not independent verification, not an external claim, and not a certification. It shows our own request→response→Reliance Record path in use.
 - The workflow response confirms the selftest's 3 negative-control items; it does not validate unrelated claims about LGD Lab.
+
+
+## Nine-voice routing in the automated workflow (2026-12-20)
+
+- Before this fix, only manual `lab_submit.submit()` wrote a `routing/` file; the `lab-auto` issue path called `lab_submit.validate()` and `run_request()` directly, so the nine-voice router was **not** active there. (The previous self-use issue #21 had no routing file.)
+- `lab_auto.build_request` result now goes through `nine_voice_lab.route(req)` **before** any instrument runs. The workflow artifact contains `route.json` / `route.md`; `comment.md` shows routed seats and lex gate; `lab-auto-result.json` includes `routed_seats` and `lex_blocked`.
+- If `lex_gate.blocked` is true, **no instrument runs**: the run ends with an error comment that names the blocked wording; route is retained in the artifact.
+- The nine seats (didaskalos, ops, lex base + domain seats medical/itu/w3c/witness/nomos/core) are a deterministic roster-based **routing rule**, not nine autonomous LLM reviewers; no seat may approve, sign for a human, change expected values, or count an AI as a third-party witness.
+- Tests: snapshot **83 passed**; all 12 files **97 passed**. The route for the previous self-use request text is didaskalos/ops/lex.
