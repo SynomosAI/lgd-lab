@@ -24,6 +24,34 @@ or signs. The plugin metadata is in `dsh-plugin/README.md`.
 
 ![LGD Lab local receipt verifier, ALLOW example](docs/assets/lgd-lab-verify-20261220.png)
 
+## The path through the lab — flowchart
+
+```mermaid
+flowchart TD
+  A["Lab test request<br/>GitHub issue form · lab_submit.py"] --> B["REQ-… queued"]
+  B --> C["nine-seat routing<br/>didaskalos · ops · lex"]
+  C --> D{"registered<br/>execution?"}
+  D -->|"HIT — orb.probe / aitb.demo"| E["response — not a verdict"]
+  D -->|"MISS / HUMAN"| F["author ticket<br/>AT-… draft_needs_author"]
+  F --> G["lab-spec<br/>positive · negative control · oracle · stop"]
+  G --> H["register in lab-catalog"]
+  H --> D
+  E --> I["receipt: per-gate result<br/>→ report wall"]
+  I --> J["next request · reuse"]
+  J --> A
+```
+
+```mermaid
+flowchart LR
+  R["receipt + stated requirement"] --> G1["1 receipt_integrity"] --> G2["2 scope_match"] --> G3["3 evidence_level"] --> G4["4 independence"] --> G5["5 freshness"] --> L["ALLOW"]
+  X["REFUSE · NOT_EVALUABLE · STALE<br/>first_blocking_gate = this gate<br/>later gates: NOT_EVALUATED"]
+  G1 -.-> X
+  G2 -.-> X
+  G3 -.-> X
+  G4 -.-> X
+  G5 -.-> X
+```
+
 ## Start here
 
 - **Public site** — https://synomosai.github.io/lgd-lab/ — interactive overview: what LGD adds, four-outcome explorer, reports, boundaries and how to try (`site/`; design notes: `docs/LGD-LAB-SITE-DESIGN-BRIEF-20261220.md`).
