@@ -1,0 +1,30 @@
+LGD Lab 文档、报告、数据与非代码材料
+Copyright (c) 2026 Xinghua Zhao (Steven Zhao) · ORCID 0009-0001-0512-1237
+
+本仓库中的文档、报告、说明文本、数据、夹具、收据及其他非代码材料，
+除文件自身另有声明外，以 Creative Commons Attribution 4.0 International
+(CC BY 4.0) 许可授权，全文见 https://creativecommons.org/licenses/by/4.0/legalcode
+
+适用示例（按文件性质，不因目录混放而改变）：
+- 根目录及 docs/** 的 *.md、*.txt；
+- lab-v0/** 的 *.json、*.jsonl、*.md、*.csv 等数据与报告；
+- site/** 的说明文本与内容；图片等叙述性材料；
+- receipts / fixtures / schema 中的说明性文本。
+
+引用或再发布时须保留：作者姓名、ORCID、作品标题、来源 URL 与本许可声明。
+允许再发布与演绎；不得暗示作者为你的版本背书。
+
+明确不授予：商标、品牌名或标识的使用权（见 NOTICE.md）。
+
+---
+
+English summary
+
+Documentation, reports, data, fixtures, receipts and other non-code
+materials in this repository are licensed under CC BY 4.0 unless a file
+states otherwise. Attribution must retain the author name, ORCID, title,
+source URL and this notice. Redistribution and adaptation are permitted;
+endorsement may not be implied.
+
+Code and executable scripts are licensed separately under Apache-2.0
+(see LICENSE). Brand names and logos are not licensed (see NOTICE.md).
