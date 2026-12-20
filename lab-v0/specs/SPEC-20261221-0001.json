@@ -1,0 +1,20 @@
+{
+  "schema": "lgd-lab-spec/0.1",
+  "spec_id": "SPEC-20261221-0001",
+  "request_id": "REQ-20261221-0001",
+  "title": "uc65: 13 rows from Venkat Chintha under the six-value wg0 judge (WG0 53/53)",
+  "instrument": "ORB",
+  "claim_scope": "Under the six-value profile (ALLOW/REFUSE/NOT EVALUABLE/STALE/ALLOW_CONDITIONAL/ESCALATE; priority REFUSE > NOT EVALUABLE > STALE > ESCALATE > ALLOW_CONDITIONAL > ALLOW; an obligation-incomplete conditional/escalate degrades to NOT EVALUABLE), the 13 uc65 rows match expected in the pinned wg0_hardest_check judge: uc65 13/13 and WG0 total 53/53.",
+  "positive_case": "the uc65 suite in fg-tida-20261216/wg0_hardest_check.py: for each of the 13 rows judge(findings, obligations_ok) equals expected — incl. in_scope_bound_approval_checks_satisfied -> ALLOW; element_outside_declared_scope -> REFUSE; validated_only_at_proposal_time -> STALE; pre_change_check_indeterminate -> NOT EVALUABLE; second_agent_targets_same_resource -> ESCALATE; reversal_with_own_approval -> ALLOW_CONDITIONAL.",
+  "negative_control": "Obligation-incomplete rows (conflict_escalation_no_role_named, reversal_restoration_not_verified) must give NOT EVALUABLE, never ALLOW; reversal_on_original_approval must give REFUSE (negative control: reversal attempted on the original approval).",
+  "oracle": "For each of the 13 rows judge equals expected; the summary prints uc65: 13/13 and total: 53/53. Any mismatch is FAIL.",
+  "stop_condition": "Missing row, unknown finding or fewer than 13 rows -> NOT_EVALUABLE, not counted as pass. If the obligations flag is dropped the two incomplete rows must not pass.",
+  "does_not_cover": [
+    "the author's implementation (same-operator synthetic rows)",
+    "a live operator network",
+    "whether the use-case text is the right requirement",
+    "certification"
+  ],
+  "author": "Xinghua Zhao (zhaoxinghua09-cell), LGD Lab — same-operator, self-authored",
+  "status": "proposed"
+}
