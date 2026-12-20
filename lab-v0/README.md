@@ -3,7 +3,7 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
-**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 116 items** (Snapshot 102, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 120 items** (Snapshot 106, Runner 5, Security 5, Docker 4). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
 
 > **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
 
@@ -35,7 +35,7 @@ Boundary:
 - These are examples only. Origin ORB has evidence_level E2/maintainer, NOT_GRANTED; AITB samples are E1 maintainer local.
 - The AITB selftest is `EXPECTED_RED` (3 negative controls expected to FAIL), not PASS.
 - The wall does not yet include the external receipts already in ORB `REPORTS.md`; those must be read from that ledger and kept separate.
-- No automatic remediation JSON yet; that is the next piece in the plan.
+- A remediation registry checker exists (`remediation_check.py`, P2): 37 reason codes, 5 `actionable_v1`, 32 `text_only_v0`; it never auto-edits records or turns one cleared code into PASS.
 
 Files: `lab-receipt.schema.json`, `lab_v0.py`, `receipts/*.json`, `wall.html`, `lab-index.json`.
 
@@ -281,7 +281,7 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - `signers.json` is schema 0.2: each signer has `identity`, `key_class`, `status`, `valid_from`/`valid_until`, `permissions`; registry has `revision` and `history`. Per the owner directive, the public demo key `lab-demo-20261220` is **active** again with all sign_* permissions for the prototype phase (it remains a public test key, not a real identity). The operator key `lgd-lab-operator-20261220` remains in the registry as **retired/unused**; its private seed is outside the repo and is not used for signing.
 - `signer_authority.py`: `check_authority(key_id, action, as_of)`, `check_object_authority(obj, as_of)` (schema→action map), `revoke_signer(registry, key_id, at, reason)`, `rotate_signer(registry, old_key_id, new_signer, at, reason)`.
 - Tests prove: the active demo key passes authority for a signed receipt on 2026-12-20; the retired operator key is rejected; expired, revoked and missing-permission demo-key states fail; rotation retires old + appends successor/history; revoking twice raises. Snapshot **85 passed** / 52 in `test_lab_v0.py`; all 12 files **96 passed**.
-- **Boundaries / not done:** authority validation remains a separate layer from `receipt_integrity.check_integrity` (signature ≠ authority) and is not yet enforced on every signing path. Public demo seed still signs all current sample fixtures and is NOT a real identity. The operator private seed is outside the repo and must be protected/rotated by the owner; there is no signed append-only audit ledger yet (history is registry JSON).
+- **Boundaries / updated 2026-12-21 (PR #48):** signature verification is still distinct from authority, but authority is now enforced before signing on the six object builders, `sign_receipt.sign_file`, and `receipt_log.build_log` via `signer_authority.sign_object` / `require_authority`. `witness.make_statement` uses its separate witness registry. Public demo seed still signs current sample fixtures and is NOT a real identity. The operator private seed is outside the repo; there is no signed append-only audit ledger yet (history is registry JSON).
 
 
 ## Self-use — dogfooding the Lab on our own AITB selftest request (2026-12-20)
@@ -299,3 +299,12 @@ Boundary: the label path is a maintainer-triggered alpha prototype, not a public
 - If `lex_gate.blocked` is true, **no instrument runs**: the run ends with an error comment that names the blocked wording; route is retained in the artifact.
 - The nine seats (didaskalos, ops, lex base + domain seats medical/itu/w3c/witness/nomos/core) are a deterministic roster-based **routing rule**, not nine autonomous LLM reviewers; no seat may approve, sign for a human, change expected values, or count an AI as a third-party witness.
 - Tests: snapshot **85 passed**; all 12 files **99 passed**. The route for the previous self-use request text is didaskalos/ops/lex.
+
+
+## Audit remediation P2 — remediation registry checker (2026-12-21)
+
+- `remediation_check.py` joins an observed reason code to `remedies-v0.json` and returns `ready` (actionable, command + field + expected text), `manual` (`text_only_v0`), or `not_evaluable` (missing/unknown code or malformed entry).
+- `--audit-registry` verifies the registry itself: 37 codes = 5 `actionable_v1` + 32 `text_only_v0`, each with change text, and every actionable entry has command/where/expected.
+- `--findings CODE1,CODE2 [--after CODE3]` reports whether the same reason code is still present after a supplied recheck list: `still_present` or `cleared_on_recheck`. The latter says explicitly **this is not a PASS**; it does not run the checker or certify the overall record.
+- Tests: 4 new tests (registry audit, ready/manual/not_evaluable classification, after-state not a pass, malformed actionable → not_evaluable). Snapshot tests now 106 in `test_lab_v0.py` = 64 passed; total 120.
+- Boundary: registry semantic coverage, not a truthful-verdict engine. It never auto-applies a fix; executable commands were not executed by this checker. No external claims.
