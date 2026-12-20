@@ -24,6 +24,7 @@ if str(HERE) not in sys.path:
 
 import lab_runner  # noqa: E402
 import lab_submit  # noqa: E402
+import nine_voice_lab  # noqa: E402
 
 LABEL_TO_KEY = {
     "claim": "claim",
@@ -93,7 +94,7 @@ def _summarize(req: dict, response: dict) -> dict:
     }
 
 
-def format_comment(req: dict, response: dict, run_url: str | None = None) -> str:
+def format_comment(req: dict, response: dict, run_url: str | None = None, route: dict | None = None) -> str:
     s = _summarize(req, response)
     lines = [
         "## LGD Lab auto response",
@@ -106,6 +107,9 @@ def format_comment(req: dict, response: dict, run_url: str | None = None) -> str
         "certification, independent review, or an authorisation. The full response JSON is in the "
         "workflow artifact.",
     ]
+    if route is not None:
+        lines.insert(4, "- routed seats: `%s`" % ", ".join(x.get("id", "") for x in route.get("seats", [])))
+        lines.insert(5, "- lex gate: `%s`" % ("BLOCK" if route.get("lex_gate", {}).get("blocked") else "pass"))
     if run_url:
         lines += ["", "Workflow run: %s" % run_url]
     return "\n".join(lines) + "\n"
@@ -118,12 +122,21 @@ def process_issue(body: str, issue_number: int, out_dir: Path, *, today: dt.date
     out.mkdir(parents=True, exist_ok=True)
     try:
         req = build_request(body, issue_number, today=today)
+        route = nine_voice_lab.route(req)
+        (out / "route.json").write_text(
+            json.dumps(route, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        (out / "route.md").write_text(nine_voice_lab.render_md(route), encoding="utf-8", newline="\n")
+        if route.get("lex_gate", {}).get("blocked"):
+            raise ValueError("nine-voice lex gate blocked this request wording: "
+                             + ", ".join(route["lex_gate"].get("hits", [])))
         p = lab_runner.run_request(req, responses=out, orb_out=out, sandbox=True)
         response = json.loads(Path(p).read_text(encoding="utf-8"))
-        comment = format_comment(req, response, run_url)
+        comment = format_comment(req, response, run_url, route=route)
         doc = {"status": "answered", "request_id": req["request_id"],
                "instrument": req.get("requested_instrument"), "response_file": Path(p).name,
-               "summary": _summarize(req, response)}
+               "summary": _summarize(req, response),
+               "routed_seats": [x.get("id") for x in route.get("seats", [])],
+               "lex_blocked": bool(route.get("lex_gate", {}).get("blocked"))}
         code = 0
     except Exception as exc:  # keep an audit-able comment for validation/run failures
         comment = (

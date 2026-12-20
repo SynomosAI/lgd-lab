@@ -31,6 +31,7 @@ import adjudication
 import catalogue
 import record_test_run
 import signer_authority
+import nine_voice_lab
 
 
 def _rs():
@@ -388,6 +389,27 @@ def test_auto_process_writes_a_response_comment_without_claiming_a_verdict(monke
     assert "LGD Lab auto response" in comment
     assert "not a verdict" in comment.lower()
     assert "PASS" in comment
+    route = json.loads((tmp_path / "route.json").read_text(encoding="utf-8"))
+    assert route["schema"] == "lgd-lab-routing/0.1"
+    assert [s["id"] for s in route["seats"]][:3] == ["didaskalos", "ops", "lex"]
+    assert "medical" in [s["id"] for s in route["seats"]]
+    assert doc["routed_seats"] == [s["id"] for s in route["seats"]]
+    assert "routed seats" in comment.lower()
+
+
+def test_auto_lex_gate_blocks_execution_but_keeps_the_route(tmp_path, monkeypatch):
+    banned = nine_voice_lab.roster()["voice_rules"]["banned_phrases"][0]
+    body = _ISSUE_BODY.replace(
+        "The AITB demo preset at the recorded commit has three checks that pass.",
+        "The AITB demo preset at the recorded commit has three checks that pass; " + banned + ".")
+    called = []
+    monkeypatch.setattr(lab_auto.lab_runner, "run_request", lambda *a, **k: called.append(1))
+    code, doc = lab_auto.process_issue(body, 42, tmp_path, today=date(2026, 12, 20))
+    assert code == 1 and doc["status"] == "error"
+    assert called == []
+    route = json.loads((tmp_path / "route.json").read_text(encoding="utf-8"))
+    assert route["lex_gate"]["blocked"] is True
+    assert "lex gate blocked" in (tmp_path / "comment.md").read_text(encoding="utf-8")
 
 
 def test_auto_process_writes_an_error_comment_for_a_bad_request(tmp_path):
