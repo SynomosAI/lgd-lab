@@ -55,6 +55,11 @@ jobs:
           ref: eec2fd28b0af1368a7f65d3add49cf6f99a7e182
           path: aitb-current-20261219
           persist-credentials: false
+      - name: Pull digest-pinned Python image for Docker profile
+        if: matrix.profile == 'docker'
+        run: |
+          docker pull python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50
+          docker image inspect python:3.13-slim@sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50 >/dev/null
       - name: Run test profile
         env:
           LAB_ORB_DIR: ${{ github.workspace }}/orb-current-20261219

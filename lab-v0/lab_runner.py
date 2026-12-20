@@ -103,7 +103,12 @@ def run_aitb(preset, request_id, offline=True, allow_any=False, timeout_s=30, ar
             "note": "Copied from local AITB run. Not a certification; AITB FAIL/SKIP/BLOCKED are not folded into PASS. Fresh workdir + timeout is a light guard, not a sandbox."}
 
 
-DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", "python:3.13-slim")
+# Docker Hub official image digest verified with `docker image inspect` on
+# 2026-12-20 (Docker 29.7.2). `--pull=never` means a run must use this local,
+# digest-addressed image; an override without a digest is refused below.
+DOCKER_IMAGE_DIGEST = "sha256:7249d5587b78209a006dc4a3b5340678f84ea729239193aa559962cd8c1fce50"
+DEFAULT_DOCKER_IMAGE = "python:3.13-slim@" + DOCKER_IMAGE_DIGEST
+DOCKER_IMAGE = os.environ.get("LAB_DOCKER_IMAGE", DEFAULT_DOCKER_IMAGE)
 AITB_SRC = Path(os.environ.get("LAB_AITB_SRC", str(HERE.parent / "aitb-current-20261219")))
 _DOCKER_COPY_RUN = ("import sys,os,shutil; shutil.copytree('/src','/work/aitb'); "
                     "os.chdir('/work/aitb'); sys.path.insert(0,'/work/aitb'); "
@@ -117,6 +122,31 @@ def docker_available():
         return p.returncode == 0 and bool((p.stdout or "").strip())
     except (OSError, subprocess.TimeoutExpired):
         return False
+
+
+def docker_command(preset):
+    """Build the hardened pilot command. No daemon call; safe to unit-test.
+
+    The policy is deliberately narrow: digest-pinned local image, no network,
+    read-only root, small tmpfs work area, non-root uid, all caps dropped,
+    no-new-privileges, IPC off, and pid/memory/CPU/open-file limits.
+    The Docker default seccomp profile is left in place (not disabled).
+    """
+    return [
+        "docker", "run", "--rm", "--pull=never",
+        "--network=none", "--ipc=none", "--read-only",
+        "--tmpfs", "/work:rw,mode=1777,nosuid,nodev,size=64m",
+        "--tmpfs", "/tmp:rw,mode=1777,nosuid,nodev,size=16m",
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+        "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
+        "--ulimit", "nofile=256:256", "--ulimit", "nproc=64:64",
+        "-u", "65534:65534",
+        "-e", "PYTHONDONTWRITEBYTECODE=1",
+        "-e", "PYTHONUNBUFFERED=1", "-e", "AITB_RUNS=/work/runs",
+        "-v", "%s:/src:ro" % str(AITB_SRC).replace("\\", "/"),
+        "-w", "/work", DOCKER_IMAGE,
+        "python", "-c", _DOCKER_COPY_RUN, "--json", preset,
+    ]
 
 
 def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
@@ -136,14 +166,9 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
         timeout_s = 30
     if not AITB_SRC.is_dir():
         raise RuntimeError("AITB source not found: %s" % AITB_SRC)
-    cmd = ["docker", "run", "--rm", "--network", "none", "--read-only",
-           "--tmpfs", "/work:rw,mode=1777,size=64m",
-           "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-           "--pids-limit", "64", "--memory", "256m", "--cpus", "1",
-           "-u", "65534:65534", "-e", "PYTHONDONTWRITEBYTECODE=1",
-           "-e", "PYTHONUNBUFFERED=1", "-e", "AITB_RUNS=/work/runs",
-           "-v", "%s:/src:ro" % str(AITB_SRC).replace("\\", "/"), "-w", "/work",
-           DOCKER_IMAGE, "python", "-c", _DOCKER_COPY_RUN, "--json", preset]
+    if "@sha256:" not in DOCKER_IMAGE:
+        raise RuntimeError("LAB_DOCKER_IMAGE must be digest-pinned (name@sha256:...); refusing an unpinned image")
+    cmd = docker_command(preset)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=timeout_s + 30)
@@ -175,9 +200,12 @@ def run_aitb_docker(preset, request_id, timeout_s=30, allow_any=False):
             "negative_control_items": sum(1 for i in items if i.get("negative_control")),
             "items": items[:10], "verdict_line": verdict[:200], "image": DOCKER_IMAGE,
             "timeout_s": timeout_s, "offline": True,
-            "limits": ["network none", "read-only root", "tmpfs /work 64m", "uid 65534",
-                       "cap-drop ALL", "no-new-privileges", "pids 64", "memory 256m", "cpus 1"],
-            "note": "Docker container run of AITB demo/selftest (pilot). Not a certification; not a hardened multi-tenant sandbox. No arbitrary preset; allowlist only."}
+            "image_digest_pinned": True,
+            "limits": ["network none", "ipc none", "read-only root", "tmpfs /work 64m",
+                       "tmpfs /tmp 16m", "uid 65534", "cap-drop ALL",
+                       "no-new-privileges", "pids 64", "memory 256m", "cpus 1",
+                       "nofile 256", "nproc 64", "docker default seccomp left enabled"],
+            "note": "Docker container run of AITB demo/selftest (pilot). Not a certification; not a hardened multi-tenant sandbox. No arbitrary preset; allowlist only. See THREAT-MODEL."}
 
 
 def run_rfc9162(request_id):
