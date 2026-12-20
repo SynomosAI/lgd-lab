@@ -22,6 +22,8 @@ uses WebCrypto Ed25519 and reports `NOT EVALUABLE` when the browser cannot check
 the signature. The MCP `make_request` tool only validates/drafts; it never submits
 or signs. The plugin metadata is in `dsh-plugin/README.md`.
 
+![LGD Lab local receipt verifier, ALLOW example](docs/assets/lgd-lab-verify-20261220.png)
+
 ## Start here
 
 - **Public site** — https://synomosai.github.io/lgd-lab/ — interactive overview: what LGD adds, four-outcome explorer, reports, boundaries and how to try (`site/`; design notes: `docs/LGD-LAB-SITE-DESIGN-BRIEF-20261220.md`).
