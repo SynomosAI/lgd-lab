@@ -55,3 +55,8 @@ The bench-health snapshot records several states of ORB, including our own obser
 - AITB: https://github.com/AITB-Bench/aitb-bench
 - The external ledgers in this snapshot are copied from ORB's public `claims/outside_receipts.jsonl` and kept separate from our sample receipts.
 - No license file has been added to this draft. Treat as a review draft; do not assume reuse permission beyond whatever the source repositories allow.
+
+
+## Receipt integrity (2026-12-20)
+
+The sample receipts now include a deterministic `payload_sha256` digest and an explicit **unsigned** signature state. There is no signer or signature verifier in this alpha; `lab_v0.check` rejects a tampered body and any receipt claiming a verified signature. The public sample paths were also redacted; six new tests put the self-contained 9-file suite at **44 passed** (Gate 0 baseline at `2b1edaf` was 38). Details and bounds: `lab-v0/README.md` Gate 1 section.

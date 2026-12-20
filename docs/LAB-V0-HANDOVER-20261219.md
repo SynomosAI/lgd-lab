@@ -57,3 +57,10 @@
 
 
 **Public alpha snapshot (2026-12-19):** https://github.com/zhaoxinghua09-cell/lgd-lab — snapshot only, not a service/certification; 36 self-contained snapshot tests passed, 50 in the full original workspace.
+
+
+## Gate 1 追加（2026-12-20）：receipt 完整性与隐私收口
+
+- 三份样例 receipt 增加 `integrity.canonicalization = "lgd-lab-cjson/1"`、`payload_sha256`（除 integrity 外全字段的 deterministic JSON 的 sha256）与 `signature = {state:"unsigned", verified:false, reason}`；`lab_v0.check` 会拒篡改、拒缺 integrity、拒声称 verified。没有签名器/验签器，**不要把这说成已签名或已独立验证**。
+- 公开样例中的本地绝对路径与个人主机名已改相对引用/显式 `[redacted local host]`；`lab-v0` 测试会扫描公开 JSON/MD/HTML/TXT。运行时 runner 输出仍是本地工作记录，提交前仍需同样的红线检查。
+- 自包含 9-file 测试套件：**44 passed**（Gate 0 的 38 + 6 条 integrity/privacy 负控）。

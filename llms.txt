@@ -17,7 +17,7 @@
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
-- Tests run in CI: 38 tests at baseline 2b1edaf (the snapshot's self-contained 9-file subset), published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The historical full local workspace suite was 52 passed but needs ORB/AITB checkouts; it is not a public snapshot result.
+- Tests run in CI: 44 tests now (38 at baseline 2b1edaf; six Gate-1 receipt-integrity/privacy tests added on 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The sample receipts carry a deterministic payload_sha256 and an explicit unsigned signature state; no signer/verifier exists in this alpha. The historical full local workspace suite was 52 passed but needs ORB/AITB checkouts; it is not a public snapshot result.
 
 ## Hard limits
 

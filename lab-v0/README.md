@@ -41,7 +41,7 @@ Files: `lab-receipt.schema.json`, `lab_v0.py`, `receipts/*.json`, `wall.html`, `
 ## v0.2 additions (2026-12-19)
 
 - `external-receipts.json`: ORB `claims/outside_receipts.jsonl` snapshot (23 rows) — bench_outside_run 6, sister_repo_outside_run 16, pending_classification 1. The wall renders only the 6 bench runs in a separate "ORB external receipts — ledger, kept separate" section. Sister runs are not counted as runs of this bench; pending isn't counted.
-- `remedies-v0.json`: export of ORB's `uc30/remedies.json` — 37 reason codes, en + zh text. All 37 are `text_only_v0`; `next_command / where_to_fix / expected_when_fixed` are null, not invented. Spot check: STAGE_EVIDENCE_MISSING and INCLUSION_MISMATCH (our UC30 D5 examples) both resolve to real remedy text.
+- `remedies-v0.json`: export of ORB's `uc30/remedies.json` — 37 reason codes, en + zh text. Five high-value codes are `actionable_v1` with a real checker command, JSON field path and bounded expected result; 32 remain `text_only_v0` with nulls. See root README for the five codes. Spot check: STAGE_EVIDENCE_MISSING and INCLUSION_MISMATCH both resolve to real remedy text.
 
 The sample stats (3 receipts) and the external ledger are deliberately separate. Do not add them together to claim an "independent" count for our own receipts.
 
@@ -151,3 +151,11 @@ This is still an allowlist/light guard, not a security sandbox.
 ## Manual Lab Digest v0 (2026-12-19)
 
 `lab_digest.py --write` writes `digests/20261219.md/.json` from the local ledgers: sample receipt counts, external ledger counts, requests total/answered/pending, latest ORB health, and the three human gates (new scope/permission, outward post/certification language, human counter-sign/owner approval). Current digest: 2 requests total, 1 answered, 1 pending (`REQ-20261219-0001`); latest ORB health `a64b1f4` 70/74, 4 FAIL. It explicitly says no scheduler/daemon implied. 2 tests; current suite (12 files): **52 passed in 12.77s**.
+
+
+## Gate 1 — receipt integrity + public snapshot hygiene (2026-12-20)
+
+- Every sample receipt now carries `integrity`: `canonicalization: "lgd-lab-cjson/1"`, a `payload_sha256` over the deterministic JSON of every top-level field except `integrity`, and `signature: {state: "unsigned", verified: false, reason: ...}`. `lab_v0.check` requires the block, recomputes the digest and rejects a changed body or any claim of a verified signature. This prototype has no signing key and no signature verifier: the only accepted state is **unsigned / verified false**. The digest is tamper-evident, not tamper-proof.
+- Canonicalization is a small deterministic JSON encoding (UTF-8, sort_keys, compact separators, no NaN/Infinity); it does **not** claim RFC 8785 conformance. Negative controls in `test_lab_v0.py` cover a tampered claim, a missing integrity block, a claimed `verified` state, and `verified: true` on an unsigned receipt.
+- Public snapshot hygiene: sample receipts, `lab-index.json`, dossier JSON, `nine-voices.json` and the response example no longer expose absolute local paths or the personal hostname; the values are relative references or explicit redaction markers. A test scans non-hidden JSON/MD/HTML/TXT files under `lab-v0/` for local drive paths and the old hostname. Runtime runner output is still a local working record — do not commit it without the same redaction check.
+- `python lab_v0.py render` is accepted again (the documented subcommand had been missing; no-argument render still works).
