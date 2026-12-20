@@ -17,7 +17,7 @@
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
-- Tests run in CI: 80 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
+- Tests run in CI: 82 tests now (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
 
 ## Hard limits
 
@@ -49,4 +49,7 @@
 - evaluation-catalogue.json: 99-entry coverage map (3 Lab executable + 73 ORB station metadata from pinned a64b1f4/3aeca12 + 23 ORB gap cards); not a capacity claim. Only executable 3 are runnable by Lab. Tests 79.
 
 ## Audit P0 test coverage
-- test-inventory.json: all 12 test_lab_*.py in profiles snapshot(9), runner, security, docker. record_test_run.py --profile; local run: snapshot 80 + runner 5 + security 5 + docker 4 = 94 passed. CI: tests.yml snapshot job + profile-tests matrix. conftest.py cleans artifacts. Docker unavailable => SKIP not PASS.
+- test-inventory.json: all 12 test_lab_*.py in profiles snapshot(9), runner, security, docker. record_test_run.py --profile; local run: snapshot 82 + runner 5 + security 5 + docker 4 = 96 passed. CI: tests.yml snapshot job + profile-tests matrix. conftest.py cleans artifacts. Docker unavailable => SKIP not PASS.
+
+## Audit P1 signer authority
+- signers.json schema 0.2 adds identity/key_class/status/validity/permissions/revision/history. signer_authority.py checks active+valid+permission, and rotate/revoke helpers. Still public demo key only; authority is a separate layer from cryptographic receipt_integrity and is not yet enforced on every signing path. Tests: snapshot 82, all 12 files 96.

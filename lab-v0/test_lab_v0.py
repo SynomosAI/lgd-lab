@@ -17,6 +17,7 @@ import lab_v0
 import claim_outcome
 import lab_auto
 import receipt_integrity
+import receipt_signing
 import receipt_log
 import sdjwt_receipt
 import reliance_record
@@ -29,6 +30,7 @@ import instrument_qualification
 import adjudication
 import catalogue
 import record_test_run
+import signer_authority
 
 
 def _rs():
@@ -656,3 +658,42 @@ def test_test_inventory_covers_every_test_lab_file_exactly_once():
     assert sorted(listed) == on_disk
     assert len(listed) == len(set(listed)) == 12
     assert set(record_test_run.PROFILES) == {"snapshot", "runner", "security", "docker"}
+
+
+def test_signer_authority_requires_active_permitted_key_in_validity_window():
+    receipt = lab_v0.load()[0]
+    assert signer_authority.check_object_authority(receipt, "2026-12-20") == []
+    signers = receipt_signing.load_signers()
+
+    expired = copy.deepcopy(signers)
+    expired["lab-demo-20261220"]["valid_until"] = "2026-12-19"
+    assert any("expired" in e for e in
+               signer_authority.check_object_authority(receipt, "2026-12-20", expired))
+
+    revoked = copy.deepcopy(signers)
+    revoked["lab-demo-20261220"]["status"] = "revoked"
+    assert any("status is 'revoked'" in e for e in
+               signer_authority.check_object_authority(receipt, "2026-12-20", revoked))
+
+    narrow = copy.deepcopy(signers)
+    narrow["lab-demo-20261220"]["permissions"] = ["sign_reliance"]
+    assert any("not permitted to sign_receipt" in e for e in
+               signer_authority.check_object_authority(receipt, "2026-12-20", narrow))
+
+
+def test_signer_rotation_and_revocation_append_history_and_retire_old_key():
+    registry = json.loads((HERE / "signers.json").read_text(encoding="utf-8"))
+    new_signer = copy.deepcopy(registry["signers"][0])
+    new_signer["key_id"] = "lab-demo-rotated"
+    rotated = signer_authority.rotate_signer(registry, "lab-demo-20261220", new_signer,
+                                             "2026-12-20", "test rotation")
+    old = [s for s in rotated["signers"] if s["key_id"] == "lab-demo-20261220"][0]
+    assert old["status"] == "retired" and old["successor"] == "lab-demo-rotated"
+    assert rotated["history"][-1]["event"] == "rotate"
+    assert rotated["revision"] == registry.get("revision", 1) + 1
+
+    revoked = signer_authority.revoke_signer(registry, "lab-demo-20261220", "2026-12-20", "test revoke")
+    assert revoked["signers"][0]["status"] == "revoked"
+    assert revoked["history"][-1]["event"] == "revoke"
+    with pytest.raises(ValueError):
+        signer_authority.revoke_signer(revoked, "lab-demo-20261220", "2026-12-20", "twice")
