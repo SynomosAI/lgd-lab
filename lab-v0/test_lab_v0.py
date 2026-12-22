@@ -289,6 +289,32 @@ def test_claim_outcome_stale_after_the_validity_window():
     assert out["first_blocking_gate"] == "freshness"
 
 
+def test_missing_ed25519_backend_is_not_evaluable_not_pass_not_refuse(monkeypatch):
+    """Without cryptography nothing was verified: the verdict must say so.
+
+    A missing backend is the silent-failure case this lab exists to name. It is
+    not a pass (no signature was checked) and not a refusal (no author was
+    contradicted), so it must land on NOT EVALUABLE with receipt_integrity named
+    as the blocking gate.
+    """
+    import receipt_signing
+
+    monkeypatch.setattr(receipt_signing, "CRYPTO_AVAILABLE", False)
+    monkeypatch.setattr(receipt_signing, "BACKEND_MISSING", "signature check NOT EVALUABLE: backend absent (test)")
+
+    out = claim_outcome.evaluate_claim(lab_v0.load()[0], _claim_req())
+    assert out["outcome"] == "NOT EVALUABLE"
+    assert out["first_blocking_gate"] == "receipt_integrity"
+    gate = out["gates"][0]
+    assert gate["status"] == "NOT_EVALUATED"
+    assert "NOT EVALUABLE" in gate["detail"]
+
+    # the same absence must not be reported as a finding by the sample checker
+    errs = lab_v0.check(lab_v0.load())
+    assert any("NOT_EVALUABLE" in e for e in errs)
+    assert not any("signature verification failed" in e for e in errs)
+
+
 def test_claim_outcome_refuse_on_a_tampered_receipt():
     r = _rs()[0]
     r["claim"] += " [tampered]"
