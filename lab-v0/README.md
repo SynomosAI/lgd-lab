@@ -3,7 +3,8 @@
 This is a small prototype of the first missing piece in the ORB/AITB "lab": **one receipt shape and one report wall**.
 It is not a service, not a certification, and not an independent review.
 
-**Numbers (2026-12-21).** Current headline counts live in `numbers.json`: **13 test files, 124 items** (Snapshot 108, Runner 5, Security 5, Docker 6). Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+**Numbers (2026-12-22).** Current headline counts live in `numbers.json`: **13 test files, 125 items** (snapshot 109, all passing; runner 5, security 5, docker 6). `items` is a collection count and `passed` is what actually ran; the two are not the same measurement and are never to be quoted interchangeably. Figures in the Gate sections below (85/99, 9/12 files) are historical Gate-era numbers and not the current state.
+<!-- numbers:snapshot_passed=109 items_total=125 generated_by=lab-v0/record_numbers.py -->
 
 > **Historical scope note (Gate 0, 2026-12-19):** the 50/52 passed figures in the dated report below are original local-workspace observations (11/12 files, with ORB/AITB checkouts and Docker artifacts). The public snapshot baseline at commit `2b1edaf` is 38 passed on the self-contained 9-file subset; see root README and the CI test-run manifest.
 

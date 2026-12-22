@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from receipt_integrity import check_integrity
+from receipt_integrity import check_integrity, NotEvaluable
 
 SCHEMA = "lgd-lab-claim-outcome/0.1"
 GATE_ORDER = ("receipt_integrity", "scope_match", "evidence_level", "independence", "freshness")
@@ -69,11 +69,17 @@ def evaluate_claim(receipt: dict, requirement: dict) -> dict:
         gates.append(_gate("receipt_integrity", "NOT_EVALUATED", "integrity block is missing"))
         blocking, outcome = "receipt_integrity", "NOT EVALUABLE"
     else:
-        errs = check_integrity(receipt)
+        try:
+            errs = check_integrity(receipt)
+        except NotEvaluable as exc:
+            # the Ed25519 backend is absent: nothing was verified, so nothing is decided
+            gates.append(_gate("receipt_integrity", "NOT_EVALUATED", str(exc)))
+            blocking, outcome = "receipt_integrity", "NOT EVALUABLE"
+            errs = None
         if errs:
             gates.append(_gate("receipt_integrity", "FAIL", "; ".join(errs)))
             blocking, outcome = "receipt_integrity", "REFUSE"
-        else:
+        elif errs is not None:
             gates.append(_gate("receipt_integrity", "PASS", "payload_sha256 and Ed25519 signature verify; authorship is not truth"))
 
     # 2. Scope: is this receipt about the subject/version the requirement names?

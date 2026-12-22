@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-from receipt_integrity import check_integrity, seal
+from receipt_integrity import check_integrity, seal, NotEvaluable
 
 HERE = Path(__file__).resolve().parent
 RECEIPTS = HERE / "receipts"
@@ -126,8 +126,13 @@ def check(receipts):
                 errs.append("%s: missing %s" % (rid, k))
         if r.get("schema") != SCHEMA:
             errs.append("%s: bad schema %r" % (rid, r.get("schema")))
-        for e in check_integrity(r):
-            errs.append("%s: %s" % (rid, e))
+        try:
+            for e in check_integrity(r):
+                errs.append("%s: %s" % (rid, e))
+        except NotEvaluable as exc:
+            # a check that could not run is neither a pass nor a failure; it is
+            # reported with its own prefix so no reader mistakes it for a finding
+            errs.append("%s: NOT_EVALUABLE: %s" % (rid, exc))
         if r.get("verdict") == "PASS" and r.get("counts", {}).get("not_passed", 0) not in (0, None):
             errs.append("%s: PASS with not_passed=%r" % (rid, r.get("counts", {}).get("not_passed")))
         if r.get("verdict") == "PASS":

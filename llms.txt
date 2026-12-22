@@ -9,7 +9,8 @@
 - CLI (uvx): `uvx --from git+https://github.com/SynomosAI/lgd-lab lgd-lab demo` → `lgd-lab check receipt.json --requirement requirement.json`; `lgd-lab explain` lists outcomes and gate order. Python 3.10+.
 - MCP (stdio): `lgd-lab-mcp` exposes `lgd_lab_explain`, `lgd_lab_check_receipt`, `lgd_lab_make_request`. `make_request` only validates and drafts; it never submits, signs or runs an instrument.
 - DSH bundle: `dsh-plugin/` (configuration-only bundle wrapping the MCP server through `uvx`). Requires `uvx` and network on first use.
-- Updated snapshot tests: 97 passed (12 new entry-point tests incl. CLI, MCP, browser-verifier parity; node needed for the parity test and skipped if absent). Runner/security/docker profiles are in CI.
+- Updated snapshot tests: 109 passed (12 new entry-point tests incl. CLI, MCP, browser-verifier parity; node needed for the parity test and skipped if absent). Runner/security/docker profiles are in CI.
+<!-- numbers:snapshot_passed=109 items_total=125 generated_by=lab-v0/record_numbers.py -->
 
 ## Read / inspect
 
@@ -26,7 +27,7 @@
   Required: claim (one sentence), evidence (public URL/path), requested_instrument (ORB or AITB).
   Optional: test_design, domain_hints, preset (only demo/selftest).
 - Local CLI: `python lab-v0/lab_submit.py --request lab-v0/lab-request-example.json`
-- Tests run in CI: updated snapshot 97 passed (10 files; incl. CLI, MCP and browser-verifier parity); previous full-profile baseline was 99 across 12 files (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
+- Tests run in CI: updated snapshot 109 passed (10 files; incl. CLI, MCP and browser-verifier parity); previous full-profile baseline was 99 across 12 files (38 at baseline 2b1edaf; Gate-1, claim-outcome, auto-response and signed-receipt tests added 2026-12-20) on the snapshot's self-contained 9-file subset, published with a per-run manifest artifact (commit, command, environment, pinned dependency hash, file hashes, result). The three sample receipts carry RFC 8785 payload_sha256 digests and Ed25519 signatures from the public demo signer; custom verifier can check them via `lab_v0.check`. This is not independent validation or an identity. receipt-log.json holds 3 leaves with inclusion proofs and a signed checkpoint.
 
 ## Hard limits
 
@@ -76,13 +77,13 @@ artefact is public. It is cited, not copied: no file of it is mirrored into this
 - evaluation-catalogue.json: 99-entry coverage map (3 Lab executable + 73 ORB station metadata from pinned a64b1f4/3aeca12 + 23 ORB gap cards); not a capacity claim. Only executable 3 are runnable by Lab. Tests 79.
 
 ## Audit P0 test coverage
-- test-inventory.json: all 13 test_lab_*.py in profiles snapshot(10), runner, security, docker. record_test_run.py --profile; updated snapshot run: 97 passed; prior local full-profile baseline: snapshot 85 + runner 5 + security 5 + docker 4 = 99 passed. CI: tests.yml snapshot job + profile-tests matrix. conftest.py cleans artifacts. Docker unavailable => SKIP not PASS.
+- test-inventory.json: all 13 test_lab_*.py in profiles snapshot(10), runner, security, docker. record_test_run.py --profile; updated snapshot run: 109 passed; prior local full-profile baseline: snapshot 85 + runner 5 + security 5 + docker 4 = 99 passed. CI: tests.yml snapshot job + profile-tests matrix. conftest.py cleans artifacts. Docker unavailable => SKIP not PASS.
 
 ## Audit P1 signer authority
-- signers.json schema 0.2 adds identity/key_class/status/validity/permissions/revision/history. signer_authority.py checks active+valid+permission, and rotate/revoke helpers. Per owner directive the public demo key lab-demo-20261220 is active with all sign_* permissions for the prototype phase; operator key lgd-lab-operator-20261220 is retired/unused. Authority is separate from cryptographic receipt_integrity and not enforced on every signing path. Historical baseline: snapshot 85, all 12 files 96. Updated snapshot: 97 passed (10 files).
+- signers.json schema 0.2 adds identity/key_class/status/validity/permissions/revision/history. signer_authority.py checks active+valid+permission, and rotate/revoke helpers. Per owner directive the public demo key lab-demo-20261220 is active with all sign_* permissions for the prototype phase; operator key lgd-lab-operator-20261220 is retired/unused. Authority is separate from cryptographic receipt_integrity and not enforced on every signing path. Historical baseline: snapshot 85, all 12 files 96. Updated snapshot: 109 passed (10 files).
 
 ## Self-use
 - Internal Lab request issue #21 (AITB selftest, lab-auto run 50568605741 success); response REQ-20261220-0021 exit_code 0, FAIL 3, PASS 1, negative_control_items 3. reliance-self-use.json REL-20261220-0010 verifies ALLOW for E1 same-operator scope; internal use, not independent validation.
 
 ## Nine-voice auto routing
-- lab_auto now calls nine_voice_lab.route(req) before any instrument; route.json/md artifact; comment shows seats+lex; lex blocked means no instrument run. Nine-seat roster is deterministic routing, not 9 autonomous LLMs or approvals. Prior full-profile baseline: 99 passed across 12 files; updated snapshot: 97 passed (10 files).
+- lab_auto now calls nine_voice_lab.route(req) before any instrument; route.json/md artifact; comment shows seats+lex; lex blocked means no instrument run. Nine-seat roster is deterministic routing, not 9 autonomous LLMs or approvals. Prior full-profile baseline: 99 passed across 12 files; updated snapshot: 109 passed (10 files).

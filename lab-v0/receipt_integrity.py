@@ -26,6 +26,16 @@ UNSIGNED_REASON = "sample receipt is unsigned; no signature was generated or ver
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
+class NotEvaluable(RuntimeError):
+    """The integrity check could not run, so no verdict exists either way.
+
+    Raised when a receipt carries a signature but the Ed25519 backend
+    (cryptography) is absent. Callers must report NOT_EVALUABLE: folding this
+    into PASS would claim a check that never ran, and folding it into FAIL
+    would accuse an author of something nobody examined.
+    """
+
+
 def canonical_json(value) -> str:
     return canonicalize(value).decode("utf-8")
 
@@ -116,6 +126,9 @@ def check_integrity(receipt: dict, signers=None) -> list[str]:
     if not isinstance(signature_b64, str) or not signature_b64:
         errors.append("integrity: signed signature needs a signature value")
         return errors
+
+    if not signing.CRYPTO_AVAILABLE:
+        raise NotEvaluable(signing.BACKEND_MISSING)
 
     registry = signers if signers is not None else signing.load_signers()
     signer = registry.get(key_id)

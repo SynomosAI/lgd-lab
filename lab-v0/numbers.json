@@ -1,16 +1,28 @@
 {
  "schema": "lgd-lab-numbers/1",
- "as_of": "2026-12-21",
- "commit": "1afce83",
+ "as_of": "2026-12-22",
+ "commit": "1e97667",
+ "generated_by": "lab-v0/record_numbers.py",
+ "python": "3.13.16",
  "test_files": 13,
  "items": {
-  "snapshot": 108,
+  "snapshot": 109,
   "runner": 5,
   "security": 5,
   "docker": 6,
-  "total": 124
+  "total": 125
  },
- "note": "Single source of truth for the headline counts quoted in README.md and lab-v0/README.md. Update this file in the same change as the run that produced the numbers; old figures are history only.",
+ "snapshot_run": {
+  "passed": 109,
+  "failed": 0,
+  "skipped": 0
+ },
+ "definitions": {
+  "items": "tests collected in a profile; collection does not mean execution",
+  "passed": "snapshot-profile tests that ran and passed in this run",
+  "total": "items summed over every profile; not a pass count"
+ },
+ "note": "Single source of truth for the headline counts quoted in README.md, lab-v0/README.md, llms.txt and index.html. Regenerate with lab-v0/record_numbers.py in the same change as the run that produced the numbers; old figures are history only.",
  "superseded_historical": {
   "files": [
    9,
@@ -18,6 +30,7 @@
   ],
   "values": [
    85,
+   97,
    99
   ]
  }
