@@ -36,6 +36,24 @@
 - Do not count an AI as a third-party witness; do not treat any seat as approval.
 - Refer to docs/LAB-COMPETITOR-LANDSCAPE-20261219.md for how this prototype relates to AI Verify, Inspect, AILuminate and accreditation.
 
+## Sealed artefact this lab points at (record, not service)
+
+The lab runs instruments; it does not own the record of what an instrument produced. One sealed
+artefact is public. It is cited, not copied: no file of it is mirrored into this repository.
+
+- Presentation: https://zhaoxinghua09-cell.github.io/attestrail/ (a presentation layer, not the record)
+- Shelf: https://zhaoxinghua09-cell.github.io/attestrail/shelf/ (six ports, five gates, six verdict values)
+- Machine entry: https://zhaoxinghua09-cell.github.io/attestrail/llms.txt (alias resolution, reading order)
+- The record: zhaoxinghua09-cell/lgd-evaluation-report-v1 pinned at 3b47764189543b46ad3458bfeb4fd8d043368408
+  MANIFEST.sha256 = 22 sealed files, self-digest 356daf24bfa622f3324f658d2eeedfe2ef601b3c68707c8d1132a8d7d103235a
+  chain 46/46, root 9f7f3d8865bfe6bbc152fe7001aee2e79033ada2ffd520741467e77e5c949c6f
+  gate: AITB strict 20261222T175929_attestrail-site, 9/9 gates + 7/7 negative controls; served bytes = gated bytes.
+- Limits carried with the citation: not a service, not an accredited laboratory, not a certification, not
+  externally reviewed; not adopted, endorsed or approved by any organization; not a standard; not
+  independent (same-operator E1, no signature, no external witness).
+- Do not read this citation as a finding by LGD Lab about that artefact, and do not read the artefact as an
+  endorsement of this lab. If the README here and that package's CLAIMS.json disagree, CLAIMS.json wins.
+
 ## Selective disclosure (demo)
 - sdjwt-example.json: SD-JWT presentation from signed receipt, discloses claim/verdict/evidence_level only. Uses sd-jwt 0.10.4 reference library; not final-standard adoption, no holder key binding, demo key only. Tests: 61.
 
