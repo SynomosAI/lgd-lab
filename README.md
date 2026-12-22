@@ -73,6 +73,31 @@ Template (Chinese, six-row card / table): [docs/TEMPLATES-REPLY-20261220.md](doc
 - The Docker path is a pilot, not a hardened multi-tenant sandbox.
 - No claim of accreditation (ISO/IEC 17025 etc.), certification or "leading".
 
+## Sealed artefacts this lab points at (records, not services)
+
+The lab runs instruments; it does not own the record of what an instrument produced. One sealed
+artefact is public today. It is **cited here, not copied here**: no file of it is mirrored into this
+repository, and the citation is not a finding by this lab about that artefact.
+
+| | |
+|---|---|
+| **Presentation** | [Attestrail / 证迹链](https://zhaoxinghua09-cell.github.io/attestrail/) — a presentation layer, not the record |
+| **Shelf** | [LGD Shelf](https://zhaoxinghua09-cell.github.io/attestrail/shelf/) — six ports, five gates, six verdict values |
+| **The record** | [`zhaoxinghua09-cell/lgd-evaluation-report-v1`](https://github.com/zhaoxinghua09-cell/lgd-evaluation-report-v1), pinned at `3b47764189543b46ad3458bfeb4fd8d043368408` |
+| **Seal** | `MANIFEST.sha256` — 22 sealed files, self-digest `356daf24bfa622f3324f658d2eeedfe2ef601b3c68707c8d1132a8d7d103235a` |
+| **Chain** | 46 of 46 links, root `9f7f3d8865bfe6bbc152fe7001aee2e79033ada2ffd520741467e77e5c949c6f` |
+| **Gate it went through** | AITB strict run `20261222T175929_attestrail-site`: 9 of 9 gates, plus 7 of 7 negative controls required to go red. The served bytes were then compared against the gated bytes: identical. |
+| **Machine entry** | [llms.txt](https://zhaoxinghua09-cell.github.io/attestrail/llms.txt) — alias resolution and reading order |
+
+The citation carries the same three limits the artefact states about itself:
+
+- not a service, not an accredited laboratory, not a certification, and not externally reviewed;
+- not adopted, endorsed or approved by any organization, and not a standard;
+- not independent: every run recorded there was performed by the same operator (E1), with no
+  signature and no external witness.
+
+If this README and that package's `CLAIMS.json` ever disagree, `CLAIMS.json` wins.
+
 ## Running the snapshot
 
 Python 3.10+; test dependencies are pinned in `requirements-test.txt` (runtime modules are stdlib-only):
