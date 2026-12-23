@@ -5,9 +5,10 @@ Date: 2026-12-23. Status: proposal, for review by the lab maintainer.
 ## What it is
 
 A separate public repository, [stevenzhao07/verdict-gates](https://github.com/stevenzhao07/verdict-gates),
-holds fifteen checks over the five Internet-Drafts that describe verdict records, state
-comparison binding, point-in-time verdicts, lifecycle closure, and the agent evidence
-profile. It has no dependencies, needs no network after cloning, and finishes in about two
+holds fifteen checks over six Internet-Drafts: verdict records, state comparison binding,
+point-in-time verdicts, lifecycle closure, the agent evidence profile, and — posted
+2026-12-23 — authority to dispatch being established before the act rather than recovered
+after it. It has no dependencies, needs no network after cloning, and finishes in about two
 seconds.
 
     git clone https://github.com/stevenzhao07/verdict-gates
